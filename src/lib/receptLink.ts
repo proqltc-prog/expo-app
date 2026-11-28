@@ -6,7 +6,7 @@
 //    Een dubbel of synoniem (meervoud, "rijpe", "verse", andere taal) gebruikt altijd het bestaande ingrediënt: geen dubbels;
 //  - hoeveelheden worden omgerekend naar de eenheid van de app en naar één volwassene.
 import { keukenMaatUitBron, telKeukenMaatOp } from '@/lib/eenheden';
-import { eenheidVan, gewichtPerStuk, ingredientenLijstVersie, ingredientInfo, ingredientNaam, INGREDIENT_CODES, IngredientCode, isIngredient as isIngredientCode, isVoorraad } from '@/data/ingredienten';
+import { eenheidVan, gewichtPerStuk, ingredientenLijstVersie, ingredientInfo, ingredientNaam, INGREDIENT_CODES, IngredientCode, isIngredient as isIngredientCode, isVoorraad, OUDE_NAMEN } from '@/data/ingredienten';
 import type { Eenheid, Soort } from '@/data/recept';
 import { TALEN, Taal } from '@/i18n';
 import type { EigenIngredient } from '@/lib/eigenrecepten';
@@ -424,6 +424,9 @@ const SYNONIEMEN: Readonly<Record<string, IngredientCode>> = {
   look: 'knoflook',
   lookteentje: 'knoflook',
   lookteentjes: 'knoflook',
+  // WEEK-343: de oude Nederlandse vorm blijft herkend.
+  knoflookteentje: 'knoflook',
+  knoflookteentjes: 'knoflook',
   ei: 'eieren',
   oeuf: 'eieren',
   egg: 'eieren',
@@ -510,9 +513,13 @@ function bouwIndex(): Index {
   // WEEK-252: de lijst kan bij het opstarten groeien; dan wordt de index opnieuw opgebouwd.
   if (!index || indexVersie !== ingredientenLijstVersie()) {
     indexVersie = ingredientenLijstVersie();
-    index = INGREDIENT_CODES.flatMap((code) =>
-      TALEN.map((taal) => ({ code, taal, stammen: woorden(ingredientNaam(code, taal)).map(stam), volledig: NORM(ingredientNaam(code, taal)).trim() })).filter((x) => x.stammen.length)
-    );
+    index = [
+      ...INGREDIENT_CODES.flatMap((code) =>
+        TALEN.map((taal) => ({ code, taal, stammen: woorden(ingredientNaam(code, taal)).map(stam), volledig: NORM(ingredientNaam(code, taal)).trim() })).filter((x) => x.stammen.length)
+      ),
+      // WEEK-343: de oude Nederlandse namen (knoflook, sperziebonen, …) blijven herkend, bv. bij recepten van Nederlandse websites.
+      ...OUDE_NAMEN.filter(([, code]) => isIngredientCode(code)).map(([naam, code]) => ({ code: code as IngredientCode, taal: 'nl' as Taal, stammen: woorden(naam).map(stam), volledig: NORM(naam).trim() })),
+    ];
   }
   return index;
 }
