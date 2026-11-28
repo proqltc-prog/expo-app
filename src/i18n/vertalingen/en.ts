@@ -323,7 +323,7 @@ export const en: Vertalingen = {
   'planning.verwijderen': 'Remove',
   'planning.annuleer': 'Cancel',
   'kies.titel': 'Choose a dish',
-  'kies.zoek': 'Search for a dish',
+  'kies.zoek': 'Search by dish or ingredient',
   'kies.geenGerecht': 'No dish this day',
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Our family',

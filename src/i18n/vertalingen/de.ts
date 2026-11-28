@@ -323,7 +323,7 @@ export const de: Vertalingen = {
   'planning.verwijderen': 'Entfernen',
   'planning.annuleer': 'Abbrechen',
   'kies.titel': 'Gericht wählen',
-  'kies.zoek': 'Gericht suchen',
+  'kies.zoek': 'Nach Gericht oder Zutat suchen',
   'kies.geenGerecht': 'Kein Gericht an diesem Tag',
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Unsere Familie',

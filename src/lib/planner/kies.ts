@@ -16,6 +16,60 @@ import { vermijdtRecept } from './vermijden';
 export const zoeksleutel = (t: string) =>
   t.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLocaleLowerCase();
 
+// ---------------------------------------------------------------- WEEK-342: zoeken op naam én ingrediënten
+
+/** De zoekwoorden: kleine letters zonder accenten, losse woorden van minstens 2 tekens. */
+export function zoekwoorden(zoek: string): string[] {
+  return zoeksleutel(zoek)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 2);
+}
+
+/** Meervoud of enkelvoud maakt niet uit: "tomaten" ↔ "tomaat", "aardappelen" ↔ "aardappel". Dubbele klinkers tellen als één. */
+function stam(woord: string): string {
+  const kort = woord.length >= 5 ? woord.replace(/(eren|en|es|s|n|e)$/u, '') : woord;
+  return kort.replace(/([aeiou])\1/gu, '$1');
+}
+
+/** Komt dit zoekwoord voor in de tekst? Als deel van een woord, of een woord dat met dezelfde stam begint. */
+function komtVoor(woord: string, tekst: string): boolean {
+  if (tekst.includes(woord)) return true;
+  const st = stam(woord);
+  if (st.length < 3) return false;
+  return tekst.split(/[^\p{L}\p{N}]+/u).some((t) => t && stam(t).startsWith(st));
+}
+
+/** Een gerecht zoals het zoeken het ziet: de naam (eventueel in elke taal) en de ingrediënten (in elke taal). */
+export type Doorzoekbaar = {
+  naam: string;
+  titels?: Partial<Record<string, string>>;
+  ingredienten: readonly { naam: string; code?: string; namen?: Partial<Record<string, string>> }[];
+};
+
+/**
+ * Hoe goed past een gerecht bij de zoekterm? 0 = niet; 1 = elk woord in de naam of een ingrediënt; 2 = elk woord in de naam.
+ * Leeg zoekveld: alles past (2).
+ */
+export function zoekTreffer(g: Doorzoekbaar, zoek: string): 0 | 1 | 2 {
+  const woorden = zoekwoorden(zoek);
+  if (!woorden.length) return 2;
+  const naam = zoeksleutel([g.naam, ...Object.values(g.titels ?? {})].join(' '));
+  if (woorden.every((w) => komtVoor(w, naam))) return 2;
+  const ingredienten = zoeksleutel(
+    g.ingredienten.flatMap((i) => [i.naam, ...(i.code ? [i.code.replace(/_/g, ' ')] : []), ...Object.values(i.namen ?? {})]).join(' | ')
+  );
+  return woorden.every((w) => komtVoor(w, naam) || komtVoor(w, ingredienten)) ? 1 : 0;
+}
+
+/** Sorteert op treffer (eerst de naam), de oorspronkelijke volgorde blijft binnen dezelfde treffer. */
+function opTreffer<T>(lijst: readonly T[], treffer: (x: T) => number): T[] {
+  return lijst
+    .map((x, i) => ({ x, i, t: treffer(x) }))
+    .filter((y) => y.t > 0)
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .map((y) => y.x);
+}
+
 export type KiesFilter = {
   moment: Moment;
   kooktijden: readonly KooktijdCode[];
@@ -52,16 +106,16 @@ export function wisselSoort(soorten: readonly Soort[], soort: Soort): Soort[] {
  * Het moment, de kooktijd, de stijl, de vermijd-ingrediënten en de zoekterm bepalen de lijst.
  */
 export function kiesbarePoolRecepten(pool: readonly DbPoolRecept[], f: KiesFilter): DbPoolRecept[] {
-  const zoek = zoeksleutel(f.zoek);
-  return pool.filter(
+  const passend = pool.filter(
     (k) =>
       k.moment === f.moment &&
       (!f.kooktijden.length || f.kooktijden.includes(k.kooktijd)) &&
       (!f.stijlen.length || k.stijlen.some((s) => f.stijlen.includes(s))) &&
       !vermijdtRecept({ ingredienten: k.recept.ingredienten, soort: k.soort }, f.vermijd) &&
-      soortToegelaten(k.soort, f) &&
-      (!zoek || zoeksleutel(k.recept.naam).includes(zoek))
+      soortToegelaten(k.soort, f)
   );
+  // WEEK-342: zoeken op woorden uit de naam én op ingrediënten; eerst de gerechten met alle woorden in de naam.
+  return opTreffer(passend, (k) => zoekTreffer(k.recept, f.zoek));
 }
 
 /**
@@ -69,16 +123,16 @@ export function kiesbarePoolRecepten(pool: readonly DbPoolRecept[], f: KiesFilte
  * De gezinsstijl (WEEK-192) laat het stijl-filter altijd door; andere eigen recepten vallen onder de gekozen stijlen.
  */
 export function kiesbareEigenRecepten(lijst: readonly EigenRecept[], f: KiesFilter): EigenRecept[] {
-  const zoek = zoeksleutel(f.zoek);
-  return lijst.filter(
+  const passend = lijst.filter(
     (r) =>
       f.moment === 'avond' &&
       (!f.kooktijden.length || f.kooktijden.includes(kooktijdVan(r.minuten))) &&
       (!f.stijlen.length || r.gezinStijl === true || r.stijlen.some((s) => f.stijlen.includes(s))) &&
       !vermijdtRecept(r, f.vermijd) &&
-      soortToegelaten(r.soort, f) &&
-      (!zoek || zoeksleutel(r.naam).includes(zoek))
+      soortToegelaten(r.soort, f)
   );
+  // WEEK-342: ook bij de eigen gerechten op naam én ingrediënten.
+  return opTreffer(passend, (r) => zoekTreffer(r, f.zoek));
 }
 
 /** Zet een eigen recept om naar een planrecept, met de gezinsgrootte als schaal (zoals de databank). */
