@@ -32,10 +32,12 @@ Per product:
 - tekst: de regel precies zoals op het ticket (afkortingen mogen blijven).
 - product: een korte algemene productnaam in het ${TALEN_NAAM(taal)}, zonder merk, zonder verpakking, enkelvoud of zoals in de winkel
   (bv. "melk", "kippenfilet", "bananen", "volkorenbrood", "wc-papier"). Weet je niet wat het is, neem dan de tekst van het ticket.
-- aantal: hoeveel stuks (1 als het er niet staat).
+- aantal: hoeveel stuks, enkel als het op het ticket staat (bv. "2x" of "2 x 1,09"); anders null. Verzin geen aantal.
 - hoeveelheid en eenheid: het gewicht of volume van één stuk, enkel als het op het ticket staat (bv. "MELK 1L 2x" wordt aantal 2, 1000 en "ml";
   gewogen "0,532 kg" wordt aantal 1, 532 en "g"); anders null.
 - voeding: true voor eten en drinken, false voor al de rest (poetsmiddelen, verzorging, papier, huisdieren...).
+- afdeling: de winkelafdeling, een van: groenten-fruit, vlees-vis, zuivel-eieren, brood, droge-voeding, conserven-sauzen,
+  diepvries, dranken, overig (al wat geen voeding is, en wat in geen enkele afdeling past).
 Is het geen kasticket of is het onleesbaar, zet dan gevonden op false.`;
 const SCHEMA = {
   type: 'OBJECT',
@@ -49,13 +51,17 @@ const SCHEMA = {
         properties: {
           tekst: { type: 'STRING' },
           product: { type: 'STRING' },
-          aantal: { type: 'INTEGER' },
+          aantal: { type: 'INTEGER', nullable: true },
           hoeveelheid: { type: 'NUMBER', nullable: true },
           eenheid: { type: 'STRING', nullable: true },
           voeding: { type: 'BOOLEAN' },
+          afdeling: {
+            type: 'STRING',
+            enum: ['groenten-fruit', 'vlees-vis', 'zuivel-eieren', 'brood', 'droge-voeding', 'conserven-sauzen', 'diepvries', 'dranken', 'overig'],
+          },
         },
-        required: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding'],
-        propertyOrdering: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding'],
+        required: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'afdeling'],
+        propertyOrdering: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'afdeling'],
       },
     },
   },

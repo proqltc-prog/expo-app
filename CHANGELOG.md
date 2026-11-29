@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.176.0] – 2026-11-29
+
+**Jira:** [WEEK-357](https://proqltc-1791495894841.atlassian.net/browse/WEEK-357) (afdeling en hoeveelheid) · **Confluence:** [WEEK-357](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146609)
+
+- Kasticket: producten die de app niet kent, komen in de juiste afdeling (bv. frisdrank bij Dranken, pizza bij Diepvries).
+- Geen verzonnen "1 stuk" meer: staat er geen aantal of gewicht op het ticket, dan vraagt In huis de hoeveelheid.
+- In huis toont opvallend "Hoeveelheid ontbreekt" bij producten die meetellen voor de gerechten maar nog geen hoeveelheid hebben; tik om ze in te vullen.
+
 ## [0.175.0] – 2026-11-29
 
 **Jira:** [WEEK-356](https://proqltc-1791495894841.atlassian.net/browse/WEEK-356) (kasticket) · **Confluence:** [WEEK-356](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30343169)

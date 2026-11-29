@@ -1,7 +1,7 @@
 // WEEK-356: een kasticket inlezen. De Supabase-functie kasticket laat Google Gemini de foto lezen; het antwoord komt van een
 // AI en wordt hier nagekeken en begrensd. De gebruiker krijgt een nakijklijst en zet alles met één tik in In huis.
 // Pure logica, zonder opslag of React.
-import { afdelingVan, eenheidVan, ingredientNaam, type Afdeling } from '@/data/ingredienten';
+import { AFDELINGEN, afdelingVan, eenheidVan, ingredientNaam, type Afdeling } from '@/data/ingredienten';
 import type { Taal } from '@/i18n';
 import { herkenIngredient, voegZelfToe, type FrigoItem } from '@/lib/frigo';
 import { schoneTekst } from '@/lib/receptLink';
@@ -30,7 +30,8 @@ export type TicketRegel = {
   /** De naam in In huis: de naam van het gekende ingrediënt, anders de algemene productnaam. */
   naam: string;
   code?: string;
-  aantal: number;
+  /** Het aantal stuks, enkel als het op het ticket staat. */
+  aantal?: number;
   hoeveelheid?: number;
   eenheid?: string;
   afdeling: Afdeling | 'overig';
@@ -67,19 +68,22 @@ export function leesKasticket(x: unknown, taal: Taal): TicketRegel[] | undefined
     const product = tekstVan(q.product) || tekst;
     if (!product) return [];
     const code = herkenIngredient(product) ?? (tekst ? herkenIngredient(tekst) : undefined);
-    const aantal = typeof q.aantal === 'number' && Number.isFinite(q.aantal) ? Math.min(MAX_AANTAL, Math.max(1, Math.round(q.aantal))) : 1;
+    // WEEK-357: enkel een aantal dat op het ticket staat; geen verzonnen "1 stuk".
+    const aantal = typeof q.aantal === 'number' && Number.isFinite(q.aantal) ? Math.min(MAX_AANTAL, Math.max(1, Math.round(q.aantal))) : undefined;
     // Het gewicht of volume is per stuk: "MELK 1L 2x" is samen 2 liter.
     const perStuk = maat(q.hoeveelheid, q.eenheid);
-    const m = perStuk ? { hoeveelheid: perStuk.hoeveelheid * aantal, eenheid: perStuk.eenheid } : undefined;
+    const m = perStuk ? { hoeveelheid: perStuk.hoeveelheid * (aantal ?? 1), eenheid: perStuk.eenheid } : undefined;
+    // WEEK-357: een gekend ingrediënt houdt de afdeling van de app; anders de afdeling die Gemini koos.
+    const gekozen = typeof q.afdeling === 'string' && (AFDELINGEN as string[]).includes(q.afdeling) ? (q.afdeling as Afdeling) : undefined;
     const voeding = q.voeding !== false;
     return [{
       id: `ticket-${i}`,
       tekst: tekst || product,
       naam: code ? ingredientNaam(code, taal) : product,
       ...(code ? { code } : {}),
-      aantal,
+      ...(aantal !== undefined ? { aantal } : {}),
       ...(m ?? {}),
-      afdeling: code ? afdelingVan(code) : 'overig',
+      afdeling: code ? afdelingVan(code) : gekozen ?? 'overig',
       voeding,
       gekozen: voeding,
     }];
@@ -87,11 +91,18 @@ export function leesKasticket(x: unknown, taal: Taal): TicketRegel[] | undefined
   return regels.length ? regels : undefined;
 }
 
-/** Wat er bij een regel als hoeveelheid staat: het gewicht of volume, anders het aantal stuks (vanaf 2). */
+/**
+ * Wat er bij een regel als hoeveelheid staat: het gewicht of volume, anders het aantal stuks dat op het ticket staat.
+ * WEEK-357: staat er niets op het ticket, dan blijft de hoeveelheid leeg (In huis vraagt ze dan op).
+ */
 export function hoeveelheidVan(r: TicketRegel): { hoeveelheid?: number; eenheid?: string } {
   if (r.hoeveelheid !== undefined && r.eenheid) return { hoeveelheid: r.hoeveelheid, eenheid: r.eenheid };
-  if (r.code && eenheidVan(r.code) === 'stuk') return { hoeveelheid: r.aantal, eenheid: 'stuk' };
-  return r.aantal > 1 ? { hoeveelheid: r.aantal, eenheid: 'stuk' } : {};
+  return r.aantal !== undefined ? { hoeveelheid: r.aantal, eenheid: 'stuk' } : {};
+}
+
+/** WEEK-357: telt deze regel mee voor de gerechten maar heeft ze nog geen hoeveelheid? Dan vraagt de app ze op. */
+export function ticketMistHoeveelheid(r: TicketRegel): boolean {
+  return !!r.code && hoeveelheidVan(r).hoeveelheid === undefined;
 }
 
 export function wisselKeuze(regels: readonly TicketRegel[], id: string): TicketRegel[] {
@@ -116,7 +127,8 @@ export function ticketNaarInHuis(frigo: readonly FrigoItem[], regels: readonly T
     uit = voegZelfToe(uit, r.naam, nu, {
       afdeling: r.afdeling,
       ...(hoeveelheid !== undefined ? { hoeveelheid } : {}),
-      ...(eenheid ? { eenheid } : {}),
+      // WEEK-357: een gekend ingrediënt zonder hoeveelheid krijgt al zijn vaste eenheid; dan vul je in In huis enkel het getal in.
+      ...(eenheid ? { eenheid } : r.code ? { eenheid: eenheidVan(r.code) } : {}),
       ...(r.code ? { code: r.code, bron: 'planner' as const } : {}),
     });
   }

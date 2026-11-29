@@ -351,6 +351,14 @@ export function teltVoorRecepten(f: FrigoItem): boolean {
   return frigoBron(f) === 'planner' || codeVan(f) !== undefined;
 }
 
+/**
+ * WEEK-357: dit product telt mee voor de gerechten maar heeft geen hoeveelheid. Het telt dan als "genoeg" en gaat bij Gekookt
+ * helemaal weg; met een hoeveelheid kiest de app beter. In huis toont het daarom opvallend "Hoeveelheid ontbreekt".
+ */
+export function mistHoeveelheid(f: FrigoItem): boolean {
+  return teltVoorRecepten(f) && f.hoeveelheid === undefined;
+}
+
 /** De producten in huis die meetellen voor de gerechten (WEEK-353: alle gekende ingrediënten). */
 export function receptFrigo(frigo: readonly FrigoItem[]): FrigoItem[] {
   return frigo.filter(teltVoorRecepten);
