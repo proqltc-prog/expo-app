@@ -770,6 +770,9 @@ export const nl = {
   'leeg.huis': 'Nog niets in huis',
   'los.nieuw': '+ „{naam}” toevoegen als nieuw product',
   'frigo.zoekIngredient': 'Typ om te zoeken…',
+  // WEEK-357: ontbrekende hoeveelheid
+  'frigo.hoeveelheidOntbreekt': 'Hoeveelheid ontbreekt',
+  'frigo.hoeveelheidOntbreektLabel': 'Vul de hoeveelheid in van {naam}',
   // WEEK-356: kasticket inlezen
   'kasticket.knop': 'Kasticket inlezen',
   'kasticket.titel': 'Kasticket inlezen',

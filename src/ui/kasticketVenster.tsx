@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hoeveelheidTekst, type Sleutel } from '@/i18n';
-import { hoeveelheidVan, KASTICKETS_PER_DAG, wisselKeuze, type TicketFout, type TicketRegel } from '@/lib/kasticket';
+import { hoeveelheidVan, KASTICKETS_PER_DAG, ticketMistHoeveelheid, wisselKeuze, type TicketFout, type TicketRegel } from '@/lib/kasticket';
 import { leesKasticketUitFoto } from '@/opslag/kasticket';
 import { kiesFoto, type FotoBron } from '@/opslag/receptFoto';
 import { useTaal } from '@/ui/taal';
@@ -111,6 +111,8 @@ export function KasticketVenster({ zichtbaar, onSluit, onToevoegen }: Props) {
                         </Text>
                       </View>
                       {h.hoeveelheid !== undefined && <Text style={s.hoeveel}>{hoeveelheidTekst(taal, h.hoeveelheid, h.eenheid)}</Text>}
+                      {/* WEEK-357: telt mee voor gerechten, maar het ticket vermeldt geen aantal of gewicht. */}
+                      {ticketMistHoeveelheid(r) && <Text style={s.ontbreekt}>{t('frigo.hoeveelheidOntbreekt')}</Text>}
                     </Pressable>
                   );
                 })}
@@ -152,4 +154,5 @@ const s = StyleSheet.create({
   naam: { fontSize: 15, fontWeight: '700', color: INKT },
   tekst: { fontSize: 12, color: MUTED, marginTop: 2 },
   hoeveel: { fontSize: 14, color: MUTED, flexShrink: 0 },
+  ontbreekt: { fontSize: 12, fontWeight: '700', color: ORANJE, flexShrink: 0, maxWidth: 110, textAlign: 'right' },
 });

@@ -769,6 +769,9 @@ export const fr: Vertalingen = {
   'leeg.huis': 'Rien à la maison pour l’instant',
   'los.nieuw': '+ Ajouter « {naam} » comme nouveau produit',
   'frigo.zoekIngredient': 'Tapez pour chercher…',
+  // WEEK-357: ontbrekende hoeveelheid
+  'frigo.hoeveelheidOntbreekt': 'Quantité manquante',
+  'frigo.hoeveelheidOntbreektLabel': 'Indiquez la quantité de {naam}',
   // WEEK-356: kasticket inlezen
   'kasticket.knop': 'Lire un ticket de caisse',
   'kasticket.titel': 'Lire un ticket de caisse',

@@ -2,7 +2,7 @@ import { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIngredient, LosWijziging, regelsInTaal, teltVoorRecepten, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
+import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIngredient, LosWijziging, mistHoeveelheid, regelsInTaal, teltVoorRecepten, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
 import { datumToestel, houdbaarStatus, vandaag } from '@/lib/houdbaarheid';
 import { DatumKiezer } from '@/ui/datumKiezer';
 import { markeerOntbrekend } from '@/lib/planner/status';
@@ -379,6 +379,10 @@ export default function Frigo() {
             {/* WEEK-293: een lange titel wrapt, zodat het aantal en het pijltje altijd zichtbaar blijven. */}
             <Text style={[s.kop, s.kopKrimp]}>{section.title}</Text>
             <Text style={s.groepTeller}>{section.regels.length}</Text>
+            {/* WEEK-357: ook bij een dichte afdeling zie je dat er een hoeveelheid ontbreekt. */}
+            {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
+              <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
+            )}
             <Ionicons name={(uitgeklapt.has(section.sleutel) ? 'chevron-up' : 'chevron-down') as IoniconNaam} size={16} color={MUTED} />
           </Pressable>
         )}
@@ -394,6 +398,23 @@ export default function Frigo() {
                     const datum = datumKort(taal, item.houdbaarTot);
                     const tekst = status === 'verlopen' ? t('frigo.verlopen', { datum }) : status === 'bijnaVerlopen' ? t('frigo.bijnaVerlopen', { datum }) : t('frigo.houdbaarTot', { datum });
                     return <Text style={[s.houdbaar, status === 'verlopen' && s.verlopen, status === 'bijnaVerlopen' && s.bijna]}>{tekst}</Text>;
+                  })()}
+                  {/* WEEK-357: telt mee voor de gerechten maar zonder hoeveelheid: opvallend, tik om ze in te vullen. */}
+                  {(() => {
+                    const eerste = perId.get(item.ids[0]);
+                    if (!eerste || !mistHoeveelheid(eerste) || item.hoeveelheid !== undefined) return null;
+                    return (
+                      <Pressable
+                        style={s.ontbreekt}
+                        onPress={() => (vasteEenheid(item) ? openBewerkRecept(item) : openBewerk(item))}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('frigo.hoeveelheidOntbreektLabel', { naam: item.naam })}
+                        hitSlop={6}
+                      >
+                        <Ionicons name="alert-circle" size={14} color="#fff" />
+                        <Text style={s.ontbreektTekst}>{t('frigo.hoeveelheidOntbreekt')}</Text>
+                      </Pressable>
+                    );
                   })()}
                 </View>
                 {item.hoeveelheid ? <Text style={s.hoeveelheid}>{hoeveelheidTekst(taal, item.hoeveelheid, item.eenheid)}</Text> : null}
@@ -467,6 +488,8 @@ const s = StyleSheet.create({
   vensterLijst: { borderColor: ORANJE, backgroundColor: ORANJE },
   vensterLijstTekst: { color: '#fff', fontSize: 15, fontWeight: '700', textAlign: 'center' },
   uitleg: { color: MUTED },
+  ontbreekt: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, backgroundColor: '#B54708' },
+  ontbreektTekst: { color: '#fff', fontWeight: '700', fontSize: 12 },
   ticketKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 12, borderRadius: 14, borderWidth: 1.5, borderColor: KLEUR, backgroundColor: '#fff' },
   ticketKnopTekst: { color: KLEUR, fontWeight: '700', fontSize: 15 },
   ticketMelding: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: KLEUR },
