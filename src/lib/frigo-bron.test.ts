@@ -35,7 +35,7 @@ describe('vrij toevoegen maakt losse producten', () => {
   });
 });
 
-describe('verbruik telt alleen de planner-frigo mee', () => {
+describe('verbruik bij koken (WEEK-353: alle gekende ingrediënten)', () => {
   const ingredient = [{ naam: 'Kipfilet', hoeveelheid: 300, eenheid: 'g' }];
   test('een planner-item gaat weg bij koken', () => {
     const resultaat = verbruik([item({ bron: 'planner' })], ingredient);
@@ -43,16 +43,22 @@ describe('verbruik telt alleen de planner-frigo mee', () => {
     assert.equal(resultaat.frigo[0].hoeveelheid, 200);
     assert.equal(resultaat.verbruikt.length, 1);
   });
-  test('een los product met dezelfde naam blijft staan', () => {
+  // WEEK-353: een ander product dat een gekend ingrediënt is (kipfilet), telt nu ook mee; een onbekend product niet.
+  test('WEEK-353: een ander product met een gekende naam wordt nu ook verbruikt', () => {
     const resultaat = verbruik([item({ bron: 'los' })], ingredient);
+    assert.deepEqual(resultaat.frigo.map((f) => f.hoeveelheid), [200]);
+    assert.equal(resultaat.verbruikt.length, 1);
+  });
+  test('WEEK-353 negatief: een onbekend product blijft staan', () => {
+    const resultaat = verbruik([item({ bron: 'los', naam: 'Mijn eigen jam' })], [{ naam: 'Mijn eigen jam', hoeveelheid: 300, eenheid: 'g' }]);
     assert.deepEqual(resultaat.frigo.map((f) => f.hoeveelheid), [500]);
     assert.deepEqual(resultaat.verbruikt, []);
   });
-  test('bij gemengde frigo wordt enkel het planner-item aangesproken', () => {
-    const frigo = [item({ id: 'los', bron: 'los', hoeveelheid: 500 }), item({ id: 'pl', bron: 'planner', hoeveelheid: 500 })];
+  test('bij gemengde frigo gaat het oudste exemplaar eerst', () => {
+    const frigo = [item({ id: 'los', bron: 'los', hoeveelheid: 500, toegevoegdOp: '2026-10-17T10:00:00Z' }), item({ id: 'pl', bron: 'planner', hoeveelheid: 500 })];
     const resultaat = verbruik(frigo, ingredient);
-    assert.equal(resultaat.frigo.find((f) => f.id === 'los')?.hoeveelheid, 500);
-    assert.equal(resultaat.frigo.find((f) => f.id === 'pl')?.hoeveelheid, 200);
+    assert.equal(resultaat.frigo.find((f) => f.id === 'los')?.hoeveelheid, 200);
+    assert.equal(resultaat.frigo.find((f) => f.id === 'pl')?.hoeveelheid, 500);
   });
   test('oude items met lijstId blijven meetellen (regressie)', () => {
     const resultaat = verbruik([item({ lijstId: 'l1', hoeveelheid: 300 })], ingredient);

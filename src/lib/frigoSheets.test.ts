@@ -193,9 +193,12 @@ describe('WEEK-204: koppelBronnen laat lijst- en code-items met rust', () => {
     assert.deepEqual(koppelBronnen(f).map((x) => x.bron), ['planner', 'planner', 'planner']);
   });
 
-  test('een los product van de lijst blijft los, ook als de naam in de catalogus staat', () => {
+  // WEEK-353: In huis is één lijst; een gekend ingrediënt van de lijst krijgt nu zijn code en telt mee (vroeger bleef het los).
+  test('een los product van de lijst met een gekende naam krijgt nu zijn code (WEEK-353)', () => {
     const f = [uitLijst('ui', undefined, 'los')];
-    assert.equal(koppelBronnen(f)[0].bron, 'los');
+    assert.equal(koppelBronnen(f)[0].bron, 'planner');
+    assert.equal(koppelBronnen(f)[0].code, 'ui');
+    assert.equal(koppelBronnen([uitLijst('Fil dentaire', undefined, 'los')])[0].bron, 'los', 'een onbekend product blijft los');
   });
 
   test('een item met code dat eerder verkeerd als los stond, wordt hersteld naar planner', () => {

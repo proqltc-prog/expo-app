@@ -5,7 +5,7 @@
 import { afdelingVan, dbCodeVan, eenheidVan, ingredientNaam, INGREDIENT_CODES, IngredientCode } from '@/data/ingredienten';
 import type { Afdeling } from '@/data/ingredienten';
 import { TALEN, Taal } from '@/i18n';
-import { aantalProducten, FrigoItem, frigoBron, voegZelfToe, ZelfExtra } from '@/lib/frigo';
+import { aantalProducten, FrigoItem, frigoBron, herkenIngredient, voegZelfToe, ZelfExtra } from '@/lib/frigo';
 
 export type CatalogusItem = { code: IngredientCode; naam: string; afdeling: Afdeling };
 
@@ -145,8 +145,12 @@ export function koppelBronnen(frigo: readonly FrigoItem[]): FrigoItem[] {
   // WEEK-204: een item met een code komt altijd uit een recept of de catalogus en hoort in de planner-frigo, ook als
   // het eerder verkeerd als los werd ingedeeld. Wat via de boodschappenlijst kwam (lijstId), houdt zijn bron. Anders
   // belandden receptingrediënten die niet in de lokale ingrediëntenlijst staan (gember, shiitake…) bij de losse producten.
+  // WEEK-353: In huis is één lijst. Elk product dat een gekend ingrediënt is (in elke taal, enkel- of meervoud), krijgt zijn
+  // code en telt mee voor de gerechten. De naam blijft zoals ze ingegeven werd; niets wordt verwijderd.
   return frigo.map((f) => {
     if (f.code) return f.bron === 'planner' ? f : { ...f, bron: 'planner' };
+    const herkend = herkenIngredient(f.naam);
+    if (herkend) return { ...f, bron: 'planner', code: herkend };
     if (f.lijstId) return f.bron ? f : { ...f, bron: frigoBron(f) };
     const code = inCatalogus(f.naam);
     return { ...f, bron: code !== undefined && inDatabank(code) ? 'planner' : 'los' };

@@ -57,8 +57,9 @@ describe('WEEK-340: score', () => {
     assert.equal(inHuisScore([{ naam: 'prei', code: 'prei' }], frigo, NU, new Set(['prei'])), 0);
     assert.equal(inHuisScore([{ naam: 'prei', code: 'prei' }, { naam: 'prei', code: 'prei' }], frigo, NU), inHuisScore([{ naam: 'prei', code: 'prei' }], frigo, NU));
   });
-  test('regressie WEEK-158: losse producten tellen niet', () => {
-    assert.equal(inHuisScore([{ naam: 'prei', code: 'prei' }], [f('prei', 1, 'stuk', { bron: 'los' })], NU), 0);
+  test('WEEK-353: een ander product dat een gekend ingrediënt is, telt nu mee; een onbekend niet', () => {
+    assert.ok(inHuisScore([{ naam: 'prei', code: 'prei' }], [f('prei', 1, 'stuk', { bron: 'los' })], NU) > 0);
+    assert.equal(inHuisScore([{ naam: 'prei', code: 'prei' }], [f('mysterieus kruid', 1, 'stuk', { bron: 'los' })], NU), 0);
   });
 });
 
