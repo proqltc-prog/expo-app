@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.184.0] – 2026-11-29
+
+**Jira:** [WEEK-369](https://proqltc-1791495894841.atlassian.net/browse/WEEK-369) · **Confluence:** [WEEK-369](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30703617)
+
+- Liggen er kant-en-klare gerechten in huis (soep, pizza's, vissticks, cordons bleus …), dan meldt het weekmenu dat bij het kiezen van de dagen: je kiest zelf of je een avond minder kookt.
+
 ## [0.183.0] – 2026-11-29
 
 **Jira:** [WEEK-368](https://proqltc-1791495894841.atlassian.net/browse/WEEK-368) · **Confluence:** [WEEK-368](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670850)

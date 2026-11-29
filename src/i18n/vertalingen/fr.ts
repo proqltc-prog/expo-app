@@ -738,6 +738,7 @@ export const fr: Vertalingen = {
   'planning.kalenderVolgende': 'Mois suivant',
   'planning.periodeSamenvatting': 'du {van} au {tot}',
   'planning.periodeHint': 'Touchez un jour pour le sélectionner ou le désélectionner.',
+  'planning.kantEnKlaar': 'Vous avez des plats tout prêts à la maison : {namen}. Une soirée sans cuisiner ? Désélectionnez ce jour ci-dessous.',
   'planning.meld.kooktijd': 'Choisissez d’abord un temps de cuisson.',
   'planning.meld.stijl': 'Choisissez d’abord au moins une cuisine.',
   'planning.kalender': 'Choisir la période',

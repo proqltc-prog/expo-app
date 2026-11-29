@@ -738,6 +738,7 @@ export const de: Vertalingen = {
   'planning.kalenderVolgende': 'Nächster Monat',
   'planning.periodeSamenvatting': '{van} bis {tot}',
   'planning.periodeHint': 'Tippe auf einen Tag, um ihn an- oder abzuwählen.',
+  'planning.kantEnKlaar': 'Du hast Fertiggerichte zu Hause: {namen}. Einen Abend weniger kochen? Tippe den Tag unten ab.',
   'planning.meld.kooktijd': 'Wähle zuerst eine Kochzeit.',
   'planning.meld.stijl': 'Wähle zuerst mindestens eine Küche.',
   'planning.kalender': 'Zeitraum wählen',

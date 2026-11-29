@@ -21,6 +21,7 @@ import { IconenUitleg } from '@/ui/iconenUitleg';
 import { WEEKMENU_ICONEN } from '@/lib/planner/weekmenuIconen';
 import { trekFrigoAf, type FrigoItem } from '@/lib/frigo';
 import { alInHuisNamen } from '@/lib/planner/frigovoorrang';
+import { kantEnKlaarInHuis } from '@/lib/kantEnKlaar';
 import { Weekplan } from '@/lib/planner/types';
 import { PERIODE_STANDAARD } from '@/lib/planner/periode';
 import { bereikDatums, dagenTussen, kortDatum, vandaagIso } from '@/lib/planner/datums';
@@ -219,6 +220,7 @@ export default function Weekplanning() {
   // WEEK-261: zonder ingesteld en bewaard gezin (volwassenen en adres) geen weekmenu en geen recepten.
   const gezinIngesteld = !!profiel && isProfielIngesteld(profiel);
   const kaarten = gezinIngesteld ? zichtbaarWeekmenu(plan) : null;
+  const kantEnKlaar = kantEnKlaarInHuis(inHuis, taal);
   const toonEerstKoken = eerstKoken && blokkadeNieuwPlan(plan, gezinIngesteld) === 'nietGekookt';
   const beheerTekst = plan?.beheerder
     ? beheerderNaam(leden, plan.beheerder)
@@ -460,6 +462,8 @@ export default function Weekplanning() {
           {periodeVan && periodeTot && (
             <Text style={s.hint}>{t('planning.periodeSamenvatting', { van: kortDatum(periodeVan, taal), tot: kortDatum(periodeTot, taal) })}</Text>
           )}
+          {/* WEEK-369: kant-en-klare maaltijden in huis: het gezin kiest zelf of het een avond minder kookt. */}
+          {kantEnKlaar.length > 0 && <Text style={s.melding}>{t('planning.kantEnKlaar', { namen: kantEnKlaar.join(', ') })}</Text>}
           {keuzes.datums.length > 0 && (
             <>
               <Text style={s.hint}>{t('planning.periodeHint')}</Text>
