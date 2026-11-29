@@ -412,6 +412,8 @@ export const fr: Vertalingen = {
   'frigo.zoekGevonden_1': '{n} trouvé à la maison',
   'frigo.zoekGevonden_n': '{n} trouvés à la maison',
   'frigo.zoekNietsInHuis': 'Pas encore à la maison',
+  'frigo.twijfelStuks': '{tekst}, cela semble beaucoup. Est-ce correct ?',
+  'frigo.twijfelKilo': '{tekst}, cela semble beaucoup. Vouliez-vous dire {voorstel} ?',
   'frigo.toevoegen': 'Tapez ici…',
   'frigo.sinds': 'depuis le {datum}',
   'frigo.verwijder': 'Retirer {naam} de « À la maison »',

@@ -9,6 +9,7 @@ import { leesHoeveelheid } from '@/lib/frigo';
 import type { CatalogusItem } from '@/lib/frigoSheets';
 import { inHuisVoorstellen, voorstelBijEnter, type InHuisVoorstel } from '@/lib/inHuisZoeken';
 import type { LosVoorstel } from '@/lib/losVoorstellen';
+import { TwijfelMelding } from '@/ui/twijfelMelding';
 import { useTaal } from '@/ui/taal';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
 
@@ -123,6 +124,7 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
                       </Pressable>
                     </View>
                   )}
+                  {isOpen && <TwijfelMelding hoeveelheid={leesHoeveelheid(hoeveelheid)} eenheid={eenheidVan(v.item.code)} />}
                 </View>
               );
             }

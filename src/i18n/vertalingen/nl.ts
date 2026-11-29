@@ -413,6 +413,8 @@ export const nl = {
   'frigo.zoekGevonden_1': '{n} gevonden in huis',
   'frigo.zoekGevonden_n': '{n} gevonden in huis',
   'frigo.zoekNietsInHuis': 'Nog niet in huis',
+  'frigo.twijfelStuks': '{tekst} lijkt veel. Klopt dit?',
+  'frigo.twijfelKilo': '{tekst} lijkt veel. Bedoel je {voorstel}?',
   'frigo.toevoegen': 'Typ hier…',
   'frigo.sinds': 'sinds {datum}',
   'frigo.verwijder': '{naam} weghalen uit In huis',
