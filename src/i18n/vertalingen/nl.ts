@@ -828,6 +828,7 @@ export const nl = {
   // WEEK-353: één zoekveld in In huis
   'frigo.zoekOfVoegToe': 'Zoek of voeg toe…',
   'frigo.toevoegenNaam': '{naam} toevoegen',
+  'frigo.toevoegKnop': 'Toevoegen',
   'frigo.geenIngredient': 'Geen ingrediënt gevonden.',
   'frigo.alIngevoegd': 'Al in huis',
   'pagina.infoKnop': 'Uitleg over deze pagina',

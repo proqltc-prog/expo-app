@@ -1,6 +1,6 @@
 // WEEK-353: één zoekveld in In huis met aanvulling: gekende ingrediënten (tellen mee voor de gerechten), wat het gezin
 // eerder toevoegde, en "toevoegen als nieuw product". Een ingrediënt kies je met een hoeveelheid in zijn vaste eenheid.
-import { ReactNode, useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { eenheidVan } from '@/data/ingredienten';
@@ -32,11 +32,10 @@ type Props = {
   /** WEEK-365: wat al in huis ligt (✓) wijzigen of verwijderen, vanuit de voorstellen. */
   onWijzigInHuis?: (v: { code: string } | { naam: string }) => void;
   onVerwijderInHuis?: (v: { code: string } | { naam: string }) => void;
-  scanKnop?: ReactNode;
   autoFocus?: boolean;
 };
 
-export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, productInHuis, onIngredient, onProduct, onZoek, onWijzigInHuis, onVerwijderInHuis, scanKnop, autoFocus }: Props) {
+export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, productInHuis, onIngredient, onProduct, onZoek, onWijzigInHuis, onVerwijderInHuis, autoFocus }: Props) {
   const { t, taal } = useTaal();
   const [zoek, setZoek] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -86,7 +85,6 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
           autoFocus={autoFocus}
           accessibilityLabel={t('frigo.zoekOfVoegToe')}
         />
-        {scanKnop}
       </View>
       {voorstellen.length > 0 && (
         <ScrollView style={s.lijst} nestedScrollEnabled keyboardShouldPersistTaps="handled">
@@ -101,8 +99,14 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
                     <Pressable style={s.rijKop1} onPress={() => (inHuis ? onWijzigInHuis?.({ code: v.item.code }) : kies(v))} accessibilityRole="button" accessibilityLabel={inHuis ? t('frigo.bewerkNaam', { naam: v.item.naam }) : `${v.item.naam}, ${eenheid}`} accessibilityState={{ expanded: isOpen }}>
                       <Ionicons name="restaurant-outline" size={16} color={accent} />
                       <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.item.naam}`}</Text>
-                      {!inHuis && <Text style={s.detail}>{eenheid}</Text>}
+                      {!inHuis && !isOpen && <Text style={s.detail}>{eenheid}</Text>}
                     </Pressable>
+                    {/* WEEK-370: een geopend resultaat sluit je met het kruisje. */}
+                    {isOpen && (
+                      <Pressable style={s.knop} onPress={() => setOpen(null)} accessibilityRole="button" accessibilityLabel={t('pagina.sluiten')} hitSlop={10}>
+                        <Ionicons name="close" size={22} color={MUTED} />
+                      </Pressable>
+                    )}
                     {inHuis && <InHuisKnoppen naam={v.item.naam} kleur={accent} onWijzig={() => onWijzigInHuis?.({ code: v.item.code })} onVerwijder={() => onVerwijderInHuis?.({ code: v.item.code })} />}
                   </View>
                   {isOpen && (
@@ -119,8 +123,9 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
                         accessibilityLabel={t('frigo.hoeveelheid')}
                       />
                       <Text style={s.detail}>{eenheid}</Text>
-                      <Pressable style={[s.plus, { backgroundColor: accent }]} onPress={() => kies(v)} accessibilityRole="button" accessibilityLabel={t('frigo.toevoegenNaam', { naam: v.item.naam })}>
-                        <Text style={s.plusTekst}>+</Text>
+                      <Pressable style={[s.toevoegKnop, { backgroundColor: accent }]} onPress={() => kies(v)} accessibilityRole="button" accessibilityLabel={t('frigo.toevoegenNaam', { naam: v.item.naam })}>
+                        <Ionicons name="add" size={18} color="#fff" />
+                        <Text style={s.toevoegTekst}>{t('frigo.toevoegKnop')}</Text>
                       </Pressable>
                     </View>
                   )}
@@ -174,7 +179,7 @@ const s = StyleSheet.create({
   invoer: { flexDirection: 'row', gap: 8, marginTop: 6, alignItems: 'center' },
   veld: { ...VELD, minWidth: 0 },
   veldFlex: { flex: 1 },
-  getal: { width: 110 },
+  getal: { flex: 1, minWidth: 110, maxWidth: 170 },
   lijst: { maxHeight: 300, borderRadius: 10 },
   rij: { borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
   rijKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -184,6 +189,6 @@ const s = StyleSheet.create({
   naam: { flex: 1, minWidth: 0, fontSize: 15, color: INKT, fontWeight: '600' },
   detail: { fontSize: 13, color: MUTED },
   hoeveelheidRij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  plus: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700' },
+  toevoegKnop: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 14, borderRadius: 22, marginLeft: 'auto', flexShrink: 0 },
+  toevoegTekst: { color: '#fff', fontSize: 15, fontWeight: '700' },
 });

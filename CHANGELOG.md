@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.185.0] – 2026-11-29
+
+**Jira:** [WEEK-370](https://proqltc-1791495894841.atlassian.net/browse/WEEK-370) · **Confluence:** [WEEK-370](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670870)
+
+- In huis: de scanner (nu met een scan-icoon) en het kasticket staan altijd bovenaan naast elkaar; de teller staat op een eigen regel.
+- Een aangetikt zoekresultaat sluit je met het kruisje; de toevoegknop heet nu "+ Toevoegen" en het veld voor de hoeveelheid is breder.
+
 ## [0.184.0] – 2026-11-29
 
 **Jira:** [WEEK-369](https://proqltc-1791495894841.atlassian.net/browse/WEEK-369) · **Confluence:** [WEEK-369](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30703617)
