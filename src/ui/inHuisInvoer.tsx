@@ -1,6 +1,6 @@
 // WEEK-353: één zoekveld in In huis met aanvulling: gekende ingrediënten (tellen mee voor de gerechten), wat het gezin
 // eerder toevoegde, en "toevoegen als nieuw product". Een ingrediënt kies je met een hoeveelheid in zijn vaste eenheid.
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { eenheidVan } from '@/data/ingredienten';
@@ -26,19 +26,27 @@ type Props = {
   onIngredient: (item: CatalogusItem, hoeveelheid: number | undefined) => void;
   /** Een eerder product of een nieuwe naam: de pagina opent de popup om het in te vullen. */
   onProduct: (naam: string, voorstel?: LosVoorstel) => void;
+  /** WEEK-365: de zoekterm, zodat de pagina ook de producten in huis filtert. */
+  onZoek?: (zoek: string) => void;
+  /** WEEK-365: wat al in huis ligt (✓) wijzigen of verwijderen, vanuit de voorstellen. */
+  onWijzigInHuis?: (v: { code: string } | { naam: string }) => void;
+  onVerwijderInHuis?: (v: { code: string } | { naam: string }) => void;
   scanKnop?: ReactNode;
   autoFocus?: boolean;
 };
 
-export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, productInHuis, onIngredient, onProduct, scanKnop, autoFocus }: Props) {
+export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, productInHuis, onIngredient, onProduct, onZoek, onWijzigInHuis, onVerwijderInHuis, scanKnop, autoFocus }: Props) {
   const { t, taal } = useTaal();
   const [zoek, setZoek] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [hoeveelheid, setHoeveelheid] = useState('');
-  const voorstellen = useMemo(() => inHuisVoorstellen(zoek, taal, eerder), [zoek, taal, eerder]);
+  // WEEK-365: het veld volgt elke toets meteen; de voorstellen mogen een fractie later volgen (vlot typen op een smartphone).
+  const uitgesteld = useDeferredValue(zoek);
+  const voorstellen = useMemo(() => inHuisVoorstellen(uitgesteld, taal, eerder), [uitgesteld, taal, eerder]);
 
   const leeg = () => {
     setZoek('');
+    onZoek?.('');
     setOpen(null);
     setHoeveelheid('');
   };
@@ -70,6 +78,7 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
           onChangeText={(v) => {
             setZoek(v);
             setOpen(null);
+            onZoek?.(v);
           }}
           onSubmitEditing={() => kies(voorstelBijEnter(voorstellen, zoek, taal))}
           returnKeyType="done"
@@ -87,11 +96,14 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
               const eenheid = eenheidNaam(taal, eenheidVan(v.item.code));
               return (
                 <View key={`i:${v.item.code}`} style={[s.rij, isOpen && { borderColor: accent, backgroundColor: accentZacht }]}>
-                  <Pressable style={s.rijKop} onPress={() => kies(v)} disabled={inHuis} accessibilityRole="button" accessibilityLabel={`${v.item.naam}, ${eenheid}`} accessibilityState={{ expanded: isOpen, disabled: inHuis }}>
-                    <Ionicons name="restaurant-outline" size={16} color={accent} />
-                    <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.item.naam}`}</Text>
-                    <Text style={s.detail}>{eenheid}</Text>
-                  </Pressable>
+                  <View style={s.rijKop}>
+                    <Pressable style={s.rijKop1} onPress={() => (inHuis ? onWijzigInHuis?.({ code: v.item.code }) : kies(v))} accessibilityRole="button" accessibilityLabel={inHuis ? t('frigo.bewerkNaam', { naam: v.item.naam }) : `${v.item.naam}, ${eenheid}`} accessibilityState={{ expanded: isOpen }}>
+                      <Ionicons name="restaurant-outline" size={16} color={accent} />
+                      <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.item.naam}`}</Text>
+                      {!inHuis && <Text style={s.detail}>{eenheid}</Text>}
+                    </Pressable>
+                    {inHuis && <InHuisKnoppen naam={v.item.naam} kleur={accent} onWijzig={() => onWijzigInHuis?.({ code: v.item.code })} onVerwijder={() => onVerwijderInHuis?.({ code: v.item.code })} />}
+                  </View>
                   {isOpen && (
                     <View style={s.hoeveelheidRij}>
                       <TextInput
@@ -118,11 +130,14 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
               const inHuis = productInHuis(v.voorstel.naam);
               const detail = [v.voorstel.hoeveelheid !== undefined ? String(v.voorstel.hoeveelheid) : '', v.voorstel.eenheid ?? ''].filter(Boolean).join(' ');
               return (
-                <Pressable key={`e:${v.voorstel.naam}`} style={[s.rij, s.rijKop]} onPress={() => kies(v)} accessibilityRole="button" accessibilityLabel={v.voorstel.naam}>
-                  <Ionicons name="time-outline" size={16} color={MUTED} />
-                  <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.voorstel.naam}`}</Text>
-                  {!!detail && <Text style={s.detail}>{detail}</Text>}
-                </Pressable>
+                <View key={`e:${v.voorstel.naam}`} style={[s.rij, s.rijKop]}>
+                  <Pressable style={s.rijKop1} onPress={() => (inHuis ? onWijzigInHuis?.({ naam: v.voorstel.naam }) : kies(v))} accessibilityRole="button" accessibilityLabel={inHuis ? t('frigo.bewerkNaam', { naam: v.voorstel.naam }) : v.voorstel.naam}>
+                    <Ionicons name="time-outline" size={16} color={MUTED} />
+                    <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.voorstel.naam}`}</Text>
+                    {!!detail && !inHuis && <Text style={s.detail}>{detail}</Text>}
+                  </Pressable>
+                  {inHuis && <InHuisKnoppen naam={v.voorstel.naam} kleur={accent} onWijzig={() => onWijzigInHuis?.({ naam: v.voorstel.naam })} onVerwijder={() => onVerwijderInHuis?.({ naam: v.voorstel.naam })} />}
+                </View>
               );
             }
             return (
@@ -137,6 +152,21 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
   );
 }
 
+/** WEEK-365: wat al in huis ligt, wijzig of verwijder je meteen vanuit het zoeken. */
+function InHuisKnoppen({ naam, kleur, onWijzig, onVerwijder }: { naam: string; kleur: string; onWijzig: () => void; onVerwijder: () => void }) {
+  const { t } = useTaal();
+  return (
+    <View style={s.knoppen}>
+      <Pressable style={s.knop} onPress={onWijzig} accessibilityRole="button" accessibilityLabel={t('frigo.bewerkNaam', { naam })} hitSlop={10}>
+        <Ionicons name="create-outline" size={20} color={kleur} />
+      </Pressable>
+      <Pressable style={s.knop} onPress={onVerwijder} accessibilityRole="button" accessibilityLabel={t('frigo.verwijder', { naam })} hitSlop={10}>
+        <Ionicons name="trash-outline" size={20} color="#B42318" />
+      </Pressable>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   blok: { gap: 8, marginTop: 6 },
   invoer: { flexDirection: 'row', gap: 8, marginTop: 6, alignItems: 'center' },
@@ -146,6 +176,9 @@ const s = StyleSheet.create({
   lijst: { maxHeight: 300, borderRadius: 10 },
   rij: { borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
   rijKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rijKop1: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  knoppen: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
+  knop: { width: 36, height: 24, alignItems: 'center', justifyContent: 'center' },
   naam: { flex: 1, minWidth: 0, fontSize: 15, color: INKT, fontWeight: '600' },
   detail: { fontSize: 13, color: MUTED },
   hoeveelheidRij: { flexDirection: 'row', alignItems: 'center', gap: 8 },

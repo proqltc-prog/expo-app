@@ -1,8 +1,9 @@
 // WEEK-353: één zoekveld in In huis. Tijdens het typen: gekende ingrediënten van de app (die tellen mee voor de gerechten),
 // producten die het gezin eerder toevoegde, en als het er niet bij staat: "toevoegen als nieuw product". Pure logica.
 import { afdelingVan, ingredientNaam } from '@/data/ingredienten';
+import { TALEN } from '@/i18n';
 import type { Taal } from '@/i18n';
-import { herkenIngredient } from '@/lib/frigo';
+import { codeVan, herkenIngredient, type FrigoItem } from '@/lib/frigo';
 import { CatalogusItem, normaliseer, zoekDatabank } from '@/lib/frigoSheets';
 import { LosVoorstel, zoekLos } from '@/lib/losVoorstellen';
 
@@ -70,4 +71,33 @@ export function voorstelBijEnter(voorstellen: readonly InHuisVoorstel[], zoek: s
     voorstellen.find((v) => v.soort === 'eerder' && normaliseer(v.voorstel.naam) === q) ??
     voorstellen.find((v) => v.soort === 'nieuw')
   );
+}
+
+/**
+ * WEEK-365: wat er al in huis ligt dat bij de zoekterm past, zodat je tijdens het zoeken ziet wat er al is.
+ * Een product past als zijn naam de zoekterm bevat, als de naam van zijn ingrediënt dat doet in een van de talen
+ * ("haricots" vindt "groene boontjes"), of als de zoekterm hetzelfde ingrediënt is ("Cordons bleus" vindt "cordon bleu").
+ */
+export function filterInHuis(frigo: readonly FrigoItem[], zoek: string, taal: Taal): FrigoItem[] {
+  const q = normaliseer(zoek);
+  if (!q) return [...frigo];
+  const herkend = herkenIngredient(zoek);
+  return frigo.filter((f) => {
+    if (normaliseer(f.naam).includes(q)) return true;
+    const code = codeVan(f);
+    if (!code) return false;
+    if (code === herkend) return true;
+    return [taal, ...TALEN].some((t) => normaliseer(ingredientNaam(code, t)).includes(q));
+  });
+}
+
+/** WEEK-365: welke producten in huis horen bij dit ingrediënt (de ✓ in de voorstellen), om ze te wijzigen of te verwijderen. */
+export function inHuisVoorCode(frigo: readonly FrigoItem[], code: string): FrigoItem[] {
+  return frigo.filter((f) => codeVan(f) === code);
+}
+
+/** WEEK-365: welke producten in huis hebben deze naam (een eerder product met ✓), zonder hoofdletters of accenten. */
+export function inHuisVoorNaam(frigo: readonly FrigoItem[], naam: string): FrigoItem[] {
+  const n = normaliseer(naam);
+  return frigo.filter((f) => normaliseer(f.naam) === n);
 }
