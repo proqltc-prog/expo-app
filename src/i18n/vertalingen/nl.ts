@@ -739,6 +739,7 @@ export const nl = {
   'planning.kalenderVolgende': 'Volgende maand',
   'planning.periodeSamenvatting': '{van} t/m {tot}',
   'planning.periodeHint': 'Tik een dag aan of uit.',
+  'planning.kantEnKlaar': 'Je hebt kant-en-klare gerechten in huis: {namen}. Een avond minder koken? Tik die dag hieronder uit.',
   'planning.meld.kooktijd': 'Kies eerst een kooktijd.',
   'planning.meld.stijl': 'Kies eerst je voorkeuren: minstens één keuken.',
   'planning.kalender': 'Periode kiezen',
