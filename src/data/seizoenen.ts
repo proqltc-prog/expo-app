@@ -49,4 +49,18 @@ export const SEIZOENSPRODUCT: Readonly<Record<string, readonly Seizoen[]>> = {
   boerenkool: ['winter'],
   witlof: ['winter'],
   sinaasappel: ['winter'],
+  // WEEK-355: nieuwe groenten en fruit
+  clementine: ['winter'],
+  kaki: ['herfst', 'winter'],
+  verse_veenbessen: ['herfst', 'winter'],
+  topinamboer: ['herfst', 'winter'],
+  palmkool: ['herfst', 'winter'],
+  spaghettipompoen: ['herfst'],
+  snijbiet: ['zomer', 'herfst'],
+  postelein: ['lente', 'zomer'],
+  hopscheuten: ['lente'],
+  perzik: ['zomer'],
+  zwarte_bessen: ['zomer'],
+  kruisbessen: ['zomer'],
+  physalis: ['zomer', 'herfst'],
 };
