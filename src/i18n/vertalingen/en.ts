@@ -827,6 +827,7 @@ export const en: Vertalingen = {
   // WEEK-353: één zoekveld in In huis
   'frigo.zoekOfVoegToe': 'Search or add…',
   'frigo.toevoegenNaam': 'Add {naam}',
+  'frigo.toevoegKnop': 'Add',
   'frigo.geenIngredient': 'No ingredient found.',
   'frigo.alIngevoegd': 'Already at home',
   'pagina.infoKnop': 'About this page',

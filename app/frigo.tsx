@@ -278,10 +278,6 @@ export default function Frigo() {
   const kop = (
     <View>
       <View style={s.gereedschap}>
-        {/* WEEK-239: een lege tab legt kort uit waarvoor hij dient; de volledige uitleg zit onder het info-icoon. */}
-        <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
-          {filter ? (zichtbaar.length ? tn('frigo.zoekGevonden', aantalProducten(zichtbaar)) : t('frigo.zoekNietsInHuis')) : aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
-        </Text>
         {(
           <Pressable
             style={[s.groepKnop, { backgroundColor: thema.accentZacht }]}
@@ -294,6 +290,7 @@ export default function Frigo() {
             <Ionicons name="swap-vertical" size={14} color={MUTED} />
           </Pressable>
         )}
+        <View style={s.vulling} />
         <IcoonKnop
           naam={zoekOpen ? 'close' : 'search'}
           label={t(zoekOpen ? 'lijst.zoekSluit' : 'lijst.zoekOpen')}
@@ -305,8 +302,15 @@ export default function Frigo() {
           }}
         />
         {/* Scannen vanaf In huis (WEEK-47); WEEK-353: altijd. */}
-        <IcoonKnop naam="camera-outline" label={t('frigo.scan')} kleur={thema.accent} onPress={() => router.navigate('/scan?van=frigo')} />
+        <IcoonKnop naam="scan-outline" label={t('frigo.scan')} kleur={thema.accent} onPress={() => router.navigate('/scan?van=frigo')} />
+        {/* WEEK-370: kasticket inlezen altijd bovenaan, naast de scanner (vroeger enkel naast het open zoekveld). */}
+        <IcoonKnop naam="receipt-outline" label={t('kasticket.knop')} kleur={thema.accent} onPress={() => setKasticketOpen(true)} />
       </View>
+      {/* WEEK-370: de teller op een eigen regel, zodat hij niet afgekapt wordt naast de knoppen. */}
+      {/* WEEK-239: een lege tab legt kort uit waarvoor hij dient; de volledige uitleg zit onder het info-icoon. */}
+      <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
+        {filter ? (zichtbaar.length ? tn('frigo.zoekGevonden', aantalProducten(zichtbaar)) : t('frigo.zoekNietsInHuis')) : aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
+      </Text>
       {zoekOpen && (
         <InHuisInvoer
           accent={thema.accent}
@@ -320,7 +324,6 @@ export default function Frigo() {
           onWijzigInHuis={wijzigInHuisVanuitZoeken}
           onVerwijderInHuis={verwijderInHuisVanuitZoeken}
           autoFocus
-          scanKnop={<IcoonKnop naam="receipt-outline" label={t('kasticket.knop')} kleur={thema.accent} onPress={() => setKasticketOpen(true)} />}
         />
       )}
       {/* WEEK-356: nog niets in huis: meteen een kasticket inlezen. */}
@@ -532,7 +535,8 @@ const s = StyleSheet.create({
   gereedschap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, paddingRight: 2 },
   groepKnop: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 10, flexShrink: 0 },
   groepKnopTekst: { fontWeight: '700', fontSize: 13 },
-  gereedschapTekst: { flex: 1, minWidth: 0, marginVertical: 0 },
+  gereedschapTekst: { marginTop: 8, marginBottom: 0 },
+  vulling: { flex: 1 },
   invoer: { flexDirection: 'row', gap: 8, marginTop: 12 },
   plus: { width: 44, height: 44, borderRadius: 10, backgroundColor: KLEUR, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700' },
