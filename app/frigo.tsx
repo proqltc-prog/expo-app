@@ -17,7 +17,7 @@ import { usePaginaInfo } from '@/ui/paginaInfo';
 import { LosPopup, PopupOpties } from '@/ui/losPopup';
 import { InHuisInvoer } from '@/ui/inHuisInvoer';
 import { KasticketVenster } from '@/ui/kasticketVenster';
-import { AFDELINGEN } from '@/data/ingredienten';
+import { AFDELINGEN, afdelingVan } from '@/data/ingredienten';
 import { ticketNaarInHuis, type TicketRegel } from '@/lib/kasticket';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
@@ -189,7 +189,10 @@ export default function Frigo() {
     setFrigo(
       await wijzigFrigo((f) => {
         const extra = { hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling, houdbaarTot: w.houdbaarTot };
-        return voegLosToe(f, opties.naam, new Date(), extra).map((x, i, alle) => (code && i === alle.length - 1 ? { ...x, bron: 'planner' as const, code } : x));
+        // WEEK-358: koos de gebruiker geen afdeling ("overig"), dan die van het herkende ingrediënt.
+        return voegLosToe(f, opties.naam, new Date(), extra).map((x, i, alle) =>
+          code && i === alle.length - 1 ? { ...x, bron: 'planner' as const, code, ...(x.afdeling === 'overig' ? { afdeling: afdelingVan(code) } : {}) } : x
+        );
       })
     );
   };

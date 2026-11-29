@@ -8,11 +8,11 @@ const p = (product: string, extra: Record<string, unknown> = {}) => ({ tekst: pr
 
 describe('kasticket lezen (WEEK-356)', () => {
   test('gekende ingrediënten krijgen hun naam, code en afdeling; de rest blijft een gewoon product', () => {
-    const r = leesKasticket({ gevonden: true, producten: [p('bananen'), p('melk'), p('chips')] }, 'nl')!;
+    const r = leesKasticket({ gevonden: true, producten: [p('bananen'), p('melk'), p('zakdoekjes')] }, 'nl')!;
     assert.deepEqual(r.map((x) => [x.naam, x.code ?? '', x.afdeling]), [
       ['banaan', 'banaan', 'groenten-fruit'],
       ['melk', 'melk', 'zuivel-eieren'],
-      ['chips', '', 'overig'],
+      ['zakdoekjes', '', 'overig'],
     ]);
   });
 

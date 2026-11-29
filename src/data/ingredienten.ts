@@ -94,7 +94,7 @@ export function afdelingVoorCategorie(categorie: string): Afdeling {
 }
 
 /** Enkele producten horen in een andere winkelafdeling dan hun databankcategorie laat vermoeden. */
-const AFDELING_PER_CODE: Readonly<Partial<Record<IngebouwdeCode, Afdeling>>> = {
+const AFDELING_PER_CODE: Readonly<Partial<Record<string, Afdeling>>> = {
   brood: 'brood',
   naan: 'brood',
   tortilla_wrap: 'brood',
@@ -117,10 +117,58 @@ const AFDELING_PER_CODE: Readonly<Partial<Record<IngebouwdeCode, Afdeling>>> = {
   zwarte_bonen: 'conserven-sauzen',
   'maïs': 'conserven-sauzen',
   olijven: 'conserven-sauzen',
+  // WEEK-358: courante producten
+  rijstdrink: 'zuivel-eieren',
+  kippennuggets: 'diepvries',
+  frikandellen: 'diepvries',
+  wit_brood: 'brood',
+  bruin_brood: 'brood',
+  meergranenbrood: 'brood',
+  speltbrood: 'brood',
+  toastbrood: 'brood',
+  rozijnenbrood: 'brood',
+  suikerbrood: 'brood',
+  croissant: 'brood',
+  chocoladebroodje: 'brood',
+  sandwiches: 'brood',
+  pannenkoeken: 'brood',
+  luikse_wafels: 'brood',
+  brusselse_wafels: 'brood',
+  witte_bonen_tomatensaus: 'conserven-sauzen',
+  perziken_siroop: 'conserven-sauzen',
+  fruitcocktail: 'conserven-sauzen',
+  tomatensoep: 'conserven-sauzen',
+  groentesoep: 'conserven-sauzen',
+  diepvriespizza: 'diepvries',
+  frieten_diepvries: 'diepvries',
+  kroketten: 'diepvries',
+  kaaskroketten: 'diepvries',
+  garnaalkroketten: 'diepvries',
+  bitterballen: 'diepvries',
+  loempias: 'diepvries',
+  rosti: 'diepvries',
+  roomijs: 'diepvries',
+  bladspinazie_diepvries: 'diepvries',
+  spinazie_creme: 'diepvries',
+  lasagne_kant_en_klaar: 'diepvries',
+  spuitwater: 'dranken',
+  cola: 'dranken',
+  limonade: 'dranken',
+  appelsap: 'dranken',
+  multivitaminesap: 'dranken',
+  ijsthee: 'dranken',
+  rose: 'dranken',
+  schuimwijn: 'dranken',
+  tonic: 'dranken',
+  limonadesiroop: 'dranken',
+  energiedrank: 'dranken',
+  tamme_kastanjes: 'groenten-fruit',
+  gedroogde_pruimen: 'droge-voeding',
+  gedroogde_vijgen: 'droge-voeding',
 };
 
 export function afdelingVan(code: IngredientCode): Afdeling {
-  return AFDELING_PER_CODE[code as IngebouwdeCode] ?? afdelingVoorCategorie(ingredientInfo(code)?.[0] ?? '');
+  return AFDELING_PER_CODE[code] ?? afdelingVoorCategorie(ingredientInfo(code)?.[0] ?? '');
 }
 
 export function ingredientNaam(code: IngredientCode, taal: Taal): string {
@@ -206,7 +254,11 @@ export function dbCodeVan(code: string): IngredientCode | undefined {
 const GEWICHT_PER_STUK: Readonly<Record<string, number>> = {
   ui: 150, rode_ui: 150, tomaat: 120, wortel: 80, paprika: 150, prei: 200, sla: 300, courgette: 200, aubergine: 300,
   komkommer: 300, bloemkool: 600, broccoli: 300, witlof: 150, spitskool: 1000, witte_kool: 1200, knolselderij: 500,
-  koolraap: 300, pastinaak: 150, clementine: 70, perzik: 150, kaki: 200, kokosnoot: 600, spaghettipompoen: 1500, selderij: 150, citroen: 100, sjalot: 30, mango: 350, pruimen: 60, andijvie: 400,
+  koolraap: 300, pastinaak: 150, clementine: 70, perzik: 150, kaki: 200, kokosnoot: 600, spaghettipompoen: 1500,
+  // WEEK-358
+  cordon_bleu: 150, frikandellen: 70, boulets: 120, eendenbout: 250, maatjes: 60, oesters: 80, croissant: 60, chocoladebroodje: 70,
+  sandwiches: 45, pannenkoeken: 50, luikse_wafels: 90, brusselse_wafels: 60, thee: 2, diepvriespizza: 400, kroketten: 40,
+  kaaskroketten: 50, garnaalkroketten: 50, bitterballen: 25, loempias: 80, rosti: 60, groene_chili: 15, kropsla: 300, selderij: 150, citroen: 100, sjalot: 30, mango: 350, pruimen: 60, andijvie: 400,
   paksoi: 400, ananas: 1000, eieren: 60, appel: 150, banaan: 120, kiwi: 80, avocado: 170, sinaasappel: 180, limoen: 60, peer: 170,
   // WEEK-270: porties vis en vlees, en knollen, zodat je in een gerecht ook "stuk" kunt kiezen (de lijst blijft in gram).
   kipfilet: 150, kalkoen: 150, varkensfilet: 150, zalm: 125, kabeljauw: 125, tong: 100, schelvishaasjes: 125, aardappel: 150, zoete_aardappel: 250, lente_ui: 15,
@@ -270,6 +322,17 @@ export const WINKELNAMEN: readonly (readonly [string, string])[] = [
   ['sharonfruit', 'kaki'],
   ['cranberry', 'verse_veenbessen'],
   ['cranberries', 'verse_veenbessen'],
+  // WEEK-358: Vlaamse winkelnamen
+  ['ajuin', 'ui'],
+  ['patatten', 'aardappel'],
+  ['selder', 'selderij'],
+  ['blauwe bessen', 'bosbessen'],
+  ['boontjes', 'sperziebonen'],
+  ['kippenwit', 'kipfilet'],
+  ['boerenboter', 'boter'],
+  ['gemalen vlees', 'gehakt'],
+  ['piccalilly', 'pickles'],
+  ['rundsgebraad', 'rosbief'],
 ];
 
 /**

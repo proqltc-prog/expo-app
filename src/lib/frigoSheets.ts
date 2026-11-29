@@ -150,9 +150,14 @@ export function koppelBronnen(frigo: readonly FrigoItem[]): FrigoItem[] {
   // WEEK-353: In huis is één lijst. Elk product dat een gekend ingrediënt is (in elke taal, enkel- of meervoud), krijgt zijn
   // code en telt mee voor de gerechten. De naam blijft zoals ze ingegeven werd; niets wordt verwijderd.
   return frigo.map((f) => {
-    if (f.code) return f.bron === 'planner' ? f : { ...f, bron: 'planner' };
+    if (f.code) {
+      // WEEK-358: een product met code dat nog bij "overig" stond, komt in de afdeling van het ingrediënt.
+      const afdeling = f.afdeling === 'overig' && dbCodeVan(f.code) ? afdelingVan(dbCodeVan(f.code)!) : f.afdeling;
+      return f.bron === 'planner' && afdeling === f.afdeling ? f : { ...f, bron: 'planner', afdeling };
+    }
     const herkend = herkenIngredient(f.naam);
-    if (herkend) return { ...f, bron: 'planner', code: herkend };
+    // WEEK-358: stond het nog bij "overig", dan komt het in de afdeling van het ingrediënt (bv. ajuinen bij groenten & fruit).
+    if (herkend) return { ...f, bron: 'planner', code: herkend, ...(f.afdeling === 'overig' ? { afdeling: afdelingVan(herkend) } : {}) };
     if (f.lijstId) return f.bron ? f : { ...f, bron: frigoBron(f) };
     const code = inCatalogus(f.naam);
     return { ...f, bron: code !== undefined && inDatabank(code) ? 'planner' : 'los' };

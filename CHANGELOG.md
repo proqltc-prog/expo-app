@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.177.0] – 2026-11-29
+
+**Jira:** [WEEK-358](https://proqltc-1791495894841.atlassian.net/browse/WEEK-358) (courante producten) · **Confluence:** [WEEK-358](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146629)
+
+- 101 courante producten met Vlaamse namen: halfvolle melk, halfoude kaas, toastbrood, sandwiches, spuitwater, frieten, kroketten, bolognesesaus (bokaal) en veel meer, in de juiste winkelafdeling.
+- Vlaamse winkelnamen worden herkend, ook in het meervoud: ajuin(en), patatten, selder, blauwe bessen, boontjes, kippenwit, boerenboter.
+- Vertalingen nagekeken en verbeterd; een herkend product dat bij "Overig" stond, komt in de juiste afdeling.
+
 ## [0.176.0] – 2026-11-29
 
 **Jira:** [WEEK-357](https://proqltc-1791495894841.atlassian.net/browse/WEEK-357) (afdeling en hoeveelheid) · **Confluence:** [WEEK-357](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146609)
