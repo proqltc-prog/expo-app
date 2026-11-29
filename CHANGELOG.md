@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.179.3] – 2026-11-29
+
+**Jira:** [WEEK-363](https://proqltc-1791495894841.atlassian.net/browse/WEEK-363) · **Confluence:** [WEEK-363](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30605314)
+
+- Opgelost: wat je bij In huis toevoegt (zoeken, eigen product, potloodje, kasticket of scanner), gaat meteen van de boodschappenlijst. Vroeger bleef het staan tot het weekmenu opnieuw wijzigde (bv. groene boontjes die al in huis lagen). Te weinig in huis: enkel het tekort blijft op de lijst.
+
 ## [0.179.2] – 2026-11-29
 
 **Jira:** [WEEK-362](https://proqltc-1791495894841.atlassian.net/browse/WEEK-362) · **Confluence:** [WEEK-362](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30572545)

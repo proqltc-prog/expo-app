@@ -21,6 +21,7 @@ import { vinkAf, type LijstItem } from '@/lib/lijst';
 import { passendeNamen, zoekOpLijst } from '@/lib/scanLijst';
 import { werkOntbrekendBij } from '@/lib/planner/status';
 import { wijzigPlan } from '@/opslag/plan';
+import { wijzigInHuis } from '@/opslag/lijstBijPlan';
 import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { ScanBlokken } from '@/ui/scanBlokken';
@@ -159,7 +160,7 @@ function ScanInhoud() {
       if (!sessie.current.actueel(mijnSessie)) return;
       if (product) {
         const naam = scanNaam(product, t('scan.onbekend'));
-        await wijzigFrigo((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }));
+        await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }), taal);
         bewaarInHistoriek(product).then(setHistoriek);
         setNa((s) => naToevoegen(s, data, naam));
       } else {
@@ -224,7 +225,7 @@ function ScanInhoud() {
   // Het gescande product rechtstreeks in de frigo, in de juiste afdeling (WEEK-35).
   const naarFrigo = async (product: Product) => {
     const naam = scanNaam(product, t('scan.onbekend'));
-    await wijzigFrigo((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }));
+    await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }), taal);
     opnieuw(); // WEEK-120: de gebruiker blijft op de scanner
     setBevestiging(t('scan.inFrigoGedaan', { naam }));
   };
