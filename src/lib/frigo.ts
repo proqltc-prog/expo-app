@@ -573,7 +573,8 @@ export function trekFrigoAf(items: readonly LijstItem[], frigo: readonly FrigoIt
     if (gekocht.has(i.id)) return [{ ...i, afgevinkt: true }];
     const d = dekking[n];
     if (d.gedekt === 'geheel') return [];
-    if (d.gedekt === 'deels' && d.rest !== undefined) return [{ ...i, hoeveelheid: d.rest }];
+    // WEEK-372: een rest in stuks of teentjes naar boven afgerond: je koopt 1 tomaat, geen 0,33.
+    if (d.gedekt === 'deels' && d.rest !== undefined) return [{ ...i, hoeveelheid: i.eenheid === 'stuk' || i.eenheid === 'teentje' ? Math.ceil(d.rest - 1e-9) : d.rest }];
     return [i];
   });
 }

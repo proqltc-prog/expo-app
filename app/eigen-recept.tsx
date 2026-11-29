@@ -24,6 +24,7 @@ import {
   valideer,
   verwijderEigen,
   zoekIngredienten,
+  stijlUitNaam,
 } from '@/lib/eigenrecepten';
 import { toonGezinsnaam } from '@/lib/gezinbeheer';
 import type { LosWijziging } from '@/lib/frigo';
@@ -348,6 +349,9 @@ export default function EigenReceptScherm() {
       }
     }
     if (ingelezen.naam) setNaam(ingelezen.naam);
+    // WEEK-372: de keuken uit de naam ("Thaise …" → Thais), naast "Ons gezin".
+    const keuken = ingelezen.naam ? stijlUitNaam(ingelezen.naam) : undefined;
+    if (keuken) setStijlen((s) => (s.includes(keuken) ? s : [...s, keuken]));
     setSoort(ingelezen.soort);
     const teLang = ingelezen.minuten !== undefined && ingelezen.minuten > MAX_KOOKTIJD_MIN ? ingelezen.minuten : undefined;
     // WEEK-328: langer dan een uur: meteen "Uitgebreid" (de gebruiker kan het nog aanpassen); vroeger bleef de kooktijd leeg.

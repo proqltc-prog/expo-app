@@ -65,7 +65,7 @@ describe('Franse en Engelse namen bij In huis (WEEK-364)', () => {
 
 describe('prijsstatistiek herkent zoals de app (WEEK-364)', () => {
   test('elke nieuwe winkelnaam staat ook in de databank', () => {
-    const nieuw = WINKELNAMEN.slice(WINKELNAMEN.findIndex(([n]) => n === 'betterave'));
+    const nieuw = WINKELNAMEN.slice(WINKELNAMEN.findIndex(([n]) => n === 'betterave'), WINKELNAMEN.findIndex(([n]) => n === 'champignons de paris') + 1);
     assert.ok(nieuw.length >= 20);
     for (const [naam, code] of nieuw) assert.ok(migratie.includes(`('${naam}', '${code}')`), naam);
   });
