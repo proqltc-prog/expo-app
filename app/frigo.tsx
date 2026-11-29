@@ -32,7 +32,7 @@ import { inTaal } from '@/lib/planner/vertaal';
 import type { Weekplan } from '@/lib/planner/types';
 import { laadPlan } from '@/opslag/plan';
 import { totaleHoeveelheid, verlaagReceptHoeveelheid, type TerugOpLijst } from '@/lib/lijstNaFrigo';
-import { zetLijstNaFrigo } from '@/opslag/lijstBijPlan';
+import { wijzigInHuis, zetLijstNaFrigo } from '@/opslag/lijstBijPlan';
 
 
 // Het goedgekeurde thema van het weekmenu: petrol voor acties, oranje voor aandacht, papier als achtergrond.
@@ -75,7 +75,7 @@ export default function Frigo() {
     setKasticketOpen(false);
     const aantal = regels.filter((r) => r.gekozen).length;
     if (!aantal) return;
-    setFrigo(await wijzigFrigo((f) => ticketNaarInHuis(f, regels, new Date())));
+    await wijzig((f) => ticketNaarInHuis(f, regels, new Date()));
     setTicketToegevoegd(aantal);
     setUitgeklapt(new Set<string>(['overig', ...AFDELINGEN])); // alles open, zodat je ziet wat erbij kwam
     setTimeout(() => setTicketToegevoegd(0), 5000);
@@ -85,6 +85,14 @@ export default function Frigo() {
     const terug = await zetLijstNaFrigo(taal);
     setTerugOpLijst(terug);
     laadLijst().then(setLijstItems);
+  };
+  // WEEK-363: elke wijziging bij In huis die de gerechten raakt (ook toevoegen of verhogen), werkt de lijst bij.
+  const wijzig = async (fn: (f: FrigoItem[]) => FrigoItem[]) => {
+    const { frigo: na, terug } = await wijzigInHuis(fn, taal);
+    setFrigo(na);
+    if (terug.length) setTerugOpLijst(terug);
+    laadLijst().then(setLijstItems);
+    return na;
   };
 
   // Opnieuw laden bij elk bezoek: de lijst kan intussen producten toegevoegd hebben.
@@ -168,38 +176,32 @@ export default function Frigo() {
       if (w.hoeveelheid === undefined) return;
       const nieuw = w.hoeveelheid;
       // WEEK-322: lager dan wat er was → het product telt als gewone voorraad en het tekort komt op de lijst.
-      let verlaagd = false;
-      setFrigo(
-        await wijzigFrigo((f) => {
-          const voor = totaleHoeveelheid(f, ids);
-          verlaagd = voor !== undefined && nieuw < voor;
-          return verlaagd ? verlaagReceptHoeveelheid(f, ids, nieuw) : wijzigReceptHoeveelheid(f, ids, nieuw);
-        })
-      );
-      if (verlaagd) await werkLijstBij();
+      await wijzig((f) => {
+        const voor = totaleHoeveelheid(f, ids);
+        const verlaagd = voor !== undefined && nieuw < voor;
+        return verlaagd ? verlaagReceptHoeveelheid(f, ids, nieuw) : wijzigReceptHoeveelheid(f, ids, nieuw);
+      });
       return;
     }
     if (ids) {
-      setFrigo(await wijzigFrigo((f) => wijzigLos(f, ids, w)));
+      await wijzig((f) => wijzigLos(f, ids, w));
       return;
     }
     onthoudLosVoorstel({ naam: opties.naam, hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling }).then(setBewaardeVoorstellen);
     // WEEK-353: is de naam een gekend ingrediënt, dan krijgt het product zijn code en telt het mee voor de gerechten.
     const code = herkenIngredient(opties.naam);
-    setFrigo(
-      await wijzigFrigo((f) => {
-        const extra = { hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling, houdbaarTot: w.houdbaarTot };
-        // WEEK-358: koos de gebruiker geen afdeling ("overig"), dan die van het herkende ingrediënt.
-        return voegLosToe(f, opties.naam, new Date(), extra).map((x, i, alle) =>
-          code && i === alle.length - 1 ? { ...x, bron: 'planner' as const, code, ...(x.afdeling === 'overig' ? { afdeling: afdelingVan(code) } : {}) } : x
-        );
-      })
-    );
+    await wijzig((f) => {
+      const extra = { hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling, houdbaarTot: w.houdbaarTot };
+      // WEEK-358: koos de gebruiker geen afdeling ("overig"), dan die van het herkende ingrediënt.
+      return voegLosToe(f, opties.naam, new Date(), extra).map((x, i, alle) =>
+        code && i === alle.length - 1 ? { ...x, bron: 'planner' as const, code, ...(x.afdeling === 'overig' ? { afdeling: afdelingVan(code) } : {}) } : x
+      );
+    });
   };
 
   // Een ingrediënt uit de productdatabank in de planner-frigo, met de hoeveelheid (WEEK-160/182).
   const voegCatalogusToe = async (item: CatalogusItem, hoeveelheid: number | undefined) => {
-    setFrigo(await wijzigFrigo((f) => voegPlannerToe(f, item, new Date(), hoeveelheid)));
+    await wijzig((f) => voegPlannerToe(f, item, new Date(), hoeveelheid));
   };
 
   // Op of weggegooid (WEEK-19). Geplande recepten die het product nodig hebben, krijgen "ingrediënt ontbreekt" (WEEK-13).

@@ -2,7 +2,7 @@
 // dan komt wat ontbreekt terug op de boodschappenlijst (bij een lagere hoeveelheid enkel het tekort), met een korte melding.
 // Pure logica: het scherm In huis laadt plan, frigo en lijst en bewaart het resultaat (src/opslag/lijstBijPlan.ts).
 import type { Taal } from '@/i18n';
-import { frigoBron, trekFrigoAf, type FrigoItem } from '@/lib/frigo';
+import { codeVan, frigoBron, teltVoorRecepten, trekFrigoAf, type FrigoItem } from '@/lib/frigo';
 import { basisId, voegPlanToe, type LijstItem } from '@/lib/lijst';
 import type { PlanDag } from '@/lib/planner/types';
 
@@ -64,3 +64,16 @@ export function lijstNaFrigo(
   return { lijst, terug };
 }
 
+
+/**
+ * WEEK-363: raakt deze wijziging bij In huis de boodschappenlijst? Ja als een product dat meetelt voor de gerechten
+ * bijkwam, wegging of een andere hoeveelheid, eenheid of code kreeg. Zo gaat een ingrediënt dat je toevoegt meteen van
+ * de lijst (vroeger enkel bij verwijderen of verlagen, WEEK-322). Losse producten en de houdbaarheid raken de lijst niet.
+ */
+export function raaktLijst(voor: readonly FrigoItem[], na: readonly FrigoItem[]): boolean {
+  const kenmerk = (f: FrigoItem) => `${f.id}|${codeVan(f) ?? ''}|${f.hoeveelheid ?? ''}|${f.eenheid ?? ''}`;
+  const telt = (lijst: readonly FrigoItem[]) => new Set(lijst.filter(teltVoorRecepten).map(kenmerk));
+  const a = telt(voor);
+  const b = telt(na);
+  return a.size !== b.size || [...a].some((k) => !b.has(k));
+}
