@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.171.0] – 2026-11-29
+
+**Jira:** [WEEK-352](https://proqltc-1791495894841.atlassian.net/browse/WEEK-352) (scannen op de website) · **Confluence:** [WEEK-352](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146561)
+
+- Scannen werkt nu ook op de website: streepjescodes van verpakkingen worden herkend in de browser.
+- Cijfers intypen: lukt de camera niet, typ dan de cijfers onder de streepjes. Een foute code geeft een duidelijke melding.
+- Scannen na elkaar: elk gescand product gaat meteen naar In huis, met een teller en de knop Klaar.
+
 ## [0.170.0] – 2026-11-28
 
 **Jira:** [WEEK-343](https://proqltc-1791495894841.atlassian.net/browse/WEEK-343) (Vlaams) · **Confluence:** [WEEK-343](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30048257)

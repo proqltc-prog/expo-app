@@ -1,6 +1,6 @@
 {
   "name": "gezond-boodschappen",
-  "version": "0.170.0",
+  "version": "0.171.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -19,6 +19,8 @@
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.49.0",
+    "@zxing/browser": "0.2.1",
+    "@zxing/library": "0.23.0",
     "expo": "~54.0.0",
     "expo-camera": "~17.0.0",
     "expo-constants": "~18.0.0",
