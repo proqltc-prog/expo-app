@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.169.0] – 2026-11-28
+
+**Jira:** [WEEK-342](https://proqltc-1791495894841.atlassian.net/browse/WEEK-342) (zoeken) · **Confluence:** [WEEK-342](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30015489)
+
+- Zelf kiezen: zoek op woorden uit de naam én op ingrediënten ("kip curry", "kokosmelk", "tomaat"). Eerst de gerechten met het woord in de naam.
+
 ## [0.168.0] – 2026-11-26
 
 **Jira:** [WEEK-338](https://proqltc-1791495894841.atlassian.net/browse/WEEK-338) (gezinsruimte) · [WEEK-339](https://proqltc-1791495894841.atlassian.net/browse/WEEK-339) (bereiding) · [WEEK-340](https://proqltc-1791495894841.atlassian.net/browse/WEEK-340) (weekmenu) · [WEEK-341](https://proqltc-1791495894841.atlassian.net/browse/WEEK-341) (keukens) · **Confluence:** [WEEK-338](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29622273) · [WEEK-339](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29655041) · [WEEK-340](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29687809) · [WEEK-341](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29589506)

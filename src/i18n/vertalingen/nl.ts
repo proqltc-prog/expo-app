@@ -324,7 +324,7 @@ export const nl = {
   'planning.verwijderen': 'Verwijderen',
   'planning.annuleer': 'Annuleren',
   'kies.titel': 'Kies een gerecht',
-  'kies.zoek': 'Zoek een gerecht',
+  'kies.zoek': 'Zoek op gerecht of ingrediënt',
   'kies.geenGerecht': 'Geen gerecht deze dag',
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Ons gezin',
