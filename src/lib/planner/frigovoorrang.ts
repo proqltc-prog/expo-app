@@ -200,6 +200,41 @@ export function gebruikVoorraad(voorraad: Voorraad, ingredienten: readonly (Scor
   }
 }
 
+/**
+ * WEEK-374: welk deel van het gerecht ligt al in huis (0 tot 1)? Enkel de hoofd- en halve ingrediënten tellen (gewicht
+ * ≥ 0,5: geen zout, olie of specerijen), elk volgens zijn gewicht en volgens hoeveel ervan in huis ligt (een restje telt
+ * gedeeltelijk). Wat al door een ander gerecht van het weekmenu opgemaakt wordt (`verbruikt`), telt niet als in huis.
+ * Zo krijgt een gerecht waarvoor je bijna niets meer moet kopen voorrang op een groot gerecht met één product uit huis.
+ */
+export function inHuisDekking(
+  ingredienten: readonly ScoreIngredient[],
+  frigo: readonly FrigoItem[],
+  verbruikt: ReadonlySet<string> = new Set(),
+): number {
+  const gezien = new Set<string>();
+  let totaal = 0;
+  let inHuis = 0;
+  for (const ing of ingredienten) {
+    const sleutel = codeVan(ing) ?? klein(ing.naam);
+    if (gezien.has(sleutel)) continue;
+    gezien.add(sleutel);
+    const gewicht = inHuisGewicht(ing);
+    if (gewicht < 0.5) continue;
+    totaal += gewicht;
+    if (verbruikt.has(sleutel)) continue;
+    const passend = frigo.filter((f) => teltVoorIngredient(f, ing) && zelfdeIngredient(f, ing));
+    if (!passend.length) continue;
+    // genoegInHuis geeft minstens 25% voor een restje; hier telt het echte deel (0,25 → 0).
+    inHuis += gewicht * Math.max(0, (genoegInHuis(ing, passend) - 0.25) / 0.75);
+  }
+  return totaal > 0 ? inHuis / totaal : 0;
+}
+
+/** WEEK-374: de score om te kiezen: wat uit huis gebruikt wordt, verhoogd met het deel van het gerecht dat al in huis ligt. */
+export function inHuisKeuzeScore(score: number, dekking: number): number {
+  return score * (1 + dekking);
+}
+
 /** WEEK-366: hoogstens zoveel namen in het label "♻ Al in huis", zodat het op één of twee regels past. */
 export const AL_IN_HUIS_MAX = 4;
 
