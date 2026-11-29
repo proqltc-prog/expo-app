@@ -2,13 +2,13 @@
 // De oudste producten wegen het zwaarst.
 import { ingredientInfo, ingredientNaam } from '@/data/ingredienten';
 import type { Taal } from '@/i18n';
-import { codeVan, FrigoItem, omrekenFactor, receptFrigo } from '@/lib/frigo';
+import { codeVan, FrigoItem, omrekenFactor, omrekenVoor, receptFrigo } from '@/lib/frigo';
 
 const klein = (t: string) => t.trim().toLocaleLowerCase();
 const DAG_MS = 24 * 60 * 60 * 1000;
 
 /** Een ingrediënt zoals de planner het kent: de naam en, als die er is, de vaste code. */
-export type ScoreIngredient = { naam: string; code?: string };
+export type ScoreIngredient = { naam: string; code?: string; hoeveelheid?: number; eenheid?: string };
 
 /** Zoals frigoScoreIngredienten, maar voor ingrediëntnamen zonder code (bv. van een eigen recept). */
 export function frigoScoreNamen(namen: readonly string[], frigo: readonly FrigoItem[], nu: Date): number {
@@ -70,6 +70,41 @@ const GEWICHT: Record<string, number> = {
   overig: 0.1,
 };
 
+/** WEEK-367: snel bederfbare soorten. Wat al lang in huis ligt, is daarvan misschien al op of bedorven. */
+const BEDERFBAAR = new Set(['zuivel', 'vlees', 'vis', 'ei']);
+/** WEEK-367: zoveel dagen na het toevoegen telt een bederfbaar product niet meer als "dringend op te maken". */
+export const BEDERFBAAR_MAX_DAGEN = 10;
+
+/**
+ * Extra gewicht voor wat al lang in huis ligt (WEEK-340: tot +50% na 14 dagen). WEEK-367: een bederfbaar product
+ * (zuivel, vlees, vis, eieren) krijgt hoogstens +25% (na 7 dagen) en na 10 dagen geen extra gewicht meer: het is
+ * misschien al bedorven (een echte houdbaarheidsdatum telt wel, zie "vervalt").
+ */
+export function ouderdomBonus(ing: ScoreIngredient, dagen: number): number {
+  const code = codeVan(ing);
+  const categorie = code ? ingredientInfo(code)?.[0] : undefined;
+  if (categorie && BEDERFBAAR.has(categorie)) return dagen > BEDERFBAAR_MAX_DAGEN ? 1 : 1 + Math.min(dagen, 7) / 28;
+  return 1 + Math.min(dagen, 14) / 28;
+}
+
+/**
+ * WEEK-367: hoeveel van wat het recept vraagt, ligt in huis? 80 g crème fraîche voor een recept met 190 g telt niet
+ * meer als "alles in huis". Zonder gekende hoeveelheden (of niet om te rekenen) telt het volledig, zoals vroeger.
+ * Een deel in huis telt nog altijd een beetje (minstens 25%): je maakt het toch op.
+ */
+export function genoegInHuis(ing: ScoreIngredient, passend: readonly FrigoItem[]): number {
+  const nodig = ing.hoeveelheid;
+  if (nodig === undefined || !(nodig > 0)) return 1;
+  let beschikbaar = 0;
+  for (const f of passend) {
+    if (f.hoeveelheid === undefined) return 1;
+    const factor = omrekenVoor({ naam: ing.naam, code: ing.code, hoeveelheid: nodig, eenheid: ing.eenheid }, f);
+    if (factor === undefined) return 1;
+    beschikbaar += f.hoeveelheid / factor;
+  }
+  return 0.25 + 0.75 * Math.min(1, beschikbaar / nodig);
+}
+
 /** Gewicht van een ingrediënt; onbekend (bv. een eigen ingrediënt zonder code) telt als hoofdingrediënt. */
 export function inHuisGewicht(ing: ScoreIngredient): number {
   const code = codeVan(ing);
@@ -109,7 +144,7 @@ export function inHuisScore(
       const t = f.houdbaarTot ? Date.parse(f.houdbaarTot) : NaN;
       return !Number.isNaN(t) && (t - nu.getTime()) / DAG_MS <= 3;
     });
-    score += inHuisGewicht(ing) * (1 + Math.min(dagen, 14) / 28) * (vervalt ? 1.5 : 1);
+    score += inHuisGewicht(ing) * ouderdomBonus(ing, dagen) * (vervalt ? 1.5 : 1) * genoegInHuis(ing, passend);
   }
   return score;
 }
