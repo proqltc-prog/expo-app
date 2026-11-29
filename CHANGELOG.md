@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.178.1] – 2026-11-29
+
+**Jira:** [WEEK-360](https://proqltc-1791495894841.atlassian.net/browse/WEEK-360) (bugfixes), [WEEK-223](https://proqltc-1791495894841.atlassian.net/browse/WEEK-223) (al opgelost in WEEK-322) · **Confluence:** [WEEK-360](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30375953)
+
+- Gewone woorden worden herkend als ingrediënt: kaas, bonen, erwten, druif, frietjes, broodjes, kippen. Ook producten die al in huis stonden.
+- De daglimiet voor kastickets kan niet meer omzeild worden: enkel de server geeft een poging terug als Google overbelast is.
+- Prijsstatistiek: een product op een kasticket krijgt ook bij meervoud of een winkelnaam het juiste ingrediënt ("bananen", "kippenwit").
+
 ## [0.178.0] – 2026-11-29
 
 **Jira:** [WEEK-359](https://proqltc-1791495894841.atlassian.net/browse/WEEK-359) (prijsstatistieken) · **Confluence:** [WEEK-359](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146650)

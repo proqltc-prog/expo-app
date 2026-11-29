@@ -333,6 +333,21 @@ export const WINKELNAMEN: readonly (readonly [string, string])[] = [
   ['gemalen vlees', 'gehakt'],
   ['piccalilly', 'pickles'],
   ['rundsgebraad', 'rosbief'],
+  // WEEK-360: gewone woorden zoals mensen ze intypen of zoals ze op een kasticket staan. "Kaas" alleen is meestal de
+  // kaas voor in een gerecht (geraspt); "bonen" zijn in Vlaanderen groene bonen.
+  ['kaas', 'kaas_geraspt'],
+  ['geraspte kaas', 'kaas_geraspt'],
+  ['boon', 'sperziebonen'],
+  ['bonen', 'sperziebonen'],
+  ['erwten', 'doperwten'],
+  ['druif', 'druiven'],
+  ['friet', 'frieten_diepvries'],
+  ['frieten', 'frieten_diepvries'],
+  ['frietjes', 'frieten_diepvries'],
+  ['broodje', 'sandwiches'],
+  ['broodjes', 'sandwiches'],
+  ['kip', 'kipfilet'],
+  ['kippen', 'kipfilet'],
 ];
 
 /**
