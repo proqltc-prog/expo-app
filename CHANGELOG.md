@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.182.0] – 2026-11-29
+
+**Jira:** [WEEK-367](https://proqltc-1791495894841.atlassian.net/browse/WEEK-367) · **Confluence:** [WEEK-367](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30539778)
+
+- De weekplanner kijkt nu ook naar hoeveel je in huis hebt: een restje (bv. 80 g crème fraîche voor een recept met 190 g) geeft minder voorrang dan genoeg in huis.
+- Zuivel, vlees, vis en eieren die al meer dan 10 dagen in huis liggen, krijgen geen extra voorrang meer: ze zijn misschien al op of bedorven. Een houdbaarheidsdatum die bijna verloopt, geeft wel nog voorrang.
+
 ## [0.181.1] – 2026-11-29
 
 **Jira:** [WEEK-366](https://proqltc-1791495894841.atlassian.net/browse/WEEK-366) · **Confluence:** [WEEK-366](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30507011)
