@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.181.1] – 2026-11-29
+
+**Jira:** [WEEK-366](https://proqltc-1791495894841.atlassian.net/browse/WEEK-366) · **Confluence:** [WEEK-366](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30507011)
+
+- Opgelost: bij elk gerecht in het weekmenu staat weer "♻ Al in huis: …" met de ingrediënten die je al hebt, zodat je ziet waarom het gerecht gekozen is.
+
 ## [0.181.0] – 2026-11-29
 
 **Jira:** [WEEK-365](https://proqltc-1791495894841.atlassian.net/browse/WEEK-365) · **Confluence:** [WEEK-365](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179392)

@@ -1,6 +1,7 @@
 // Frigo-voorrang bij het plannen (WEEK-12, WEEK-188): recepten die opmaken wat al in huis is, komen eerst.
 // De oudste producten wegen het zwaarst.
-import { ingredientInfo } from '@/data/ingredienten';
+import { ingredientInfo, ingredientNaam } from '@/data/ingredienten';
+import type { Taal } from '@/i18n';
 import { codeVan, FrigoItem, omrekenFactor, receptFrigo } from '@/lib/frigo';
 
 const klein = (t: string) => t.trim().toLocaleLowerCase();
@@ -153,4 +154,34 @@ export function gebruikVoorraad(voorraad: Voorraad, ingredienten: readonly (Scor
     voorraad.delete(sleutel);
     verbruikt.add(sleutel);
   }
+}
+
+/** WEEK-366: hoogstens zoveel namen in het label "♻ Al in huis", zodat het op één of twee regels past. */
+export const AL_IN_HUIS_MAX = 4;
+
+/**
+ * WEEK-366: welke ingrediënten van dit gerecht liggen nu in huis? Voor het label "♻ Al in huis" bij een gerecht in het
+ * weekmenu: zo zie je waarom het gekozen is. Enkel wat de keuze stuurt (hoofd- en halve ingrediënten, gewicht ≥ 0,5),
+ * niet olie, zout of specerijen. Elke code één keer, in de taal van het toestel, in de volgorde van het recept.
+ */
+export function alInHuisNamen(
+  ingredienten: readonly (ScoreIngredient & { code?: string })[],
+  frigo: readonly FrigoItem[],
+  taal: Taal,
+): string[] {
+  const vanPlanner = receptFrigo(frigo);
+  if (!vanPlanner.length) return [];
+  const gezien = new Set<string>();
+  const namen: string[] = [];
+  for (const ing of ingredienten) {
+    const code = codeVan(ing);
+    const sleutel = code ?? klein(ing.naam);
+    if (gezien.has(sleutel)) continue;
+    gezien.add(sleutel);
+    if (inHuisGewicht(ing) < 0.5) continue;
+    if (!vanPlanner.some((f) => zelfdeIngredient(f, ing))) continue;
+    namen.push(code ? ingredientNaam(code, taal) : ing.naam);
+    if (namen.length === AL_IN_HUIS_MAX) break;
+  }
+  return namen;
 }
