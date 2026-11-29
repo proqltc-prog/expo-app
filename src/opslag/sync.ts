@@ -12,6 +12,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { ikBeheerder } from '@/lib/gezinbeheer';
 import { normaliseerFrigo } from '@/lib/frigo';
 import { normaliseerEigen } from '@/lib/eigenrecepten';
+import { normaliseerGeschiedenis } from '@/lib/kookgeschiedenis';
 import { leesLijstItem, normaliseerLijst } from '@/lib/lijst';
 import { normaliseerWeekplan } from '@/lib/planner/normaliseer';
 import { normaliseerProfiel } from '@/lib/profiel';
@@ -72,6 +73,13 @@ const ITEMBRONNEN: Partial<Record<ItemSoort, ItemBron>> = {
     lees: (d) => normaliseerEigen([d])[0] ?? null,
     normaliseer: normaliseerEigen,
     tijdVan: (i) => (i as { bijgewerkt?: string }).bijgewerkt,
+  },
+  // WEEK-354: de kookgeschiedenis van het gezin; elk lid mag ze aanvullen.
+  gekookt: {
+    sleutel: SLEUTEL.kookgeschiedenis,
+    lees: (d) => normaliseerGeschiedenis([d])[0] ?? null,
+    normaliseer: normaliseerGeschiedenis,
+    tijdVan: (i) => (i as { datum?: string }).datum,
   },
 };
 
