@@ -21,7 +21,7 @@ import { LosPopup, PopupOpties } from '@/ui/losPopup';
 import { InHuisInvoer } from '@/ui/inHuisInvoer';
 import { KasticketVenster } from '@/ui/kasticketVenster';
 import { AFDELINGEN, afdelingVan } from '@/data/ingredienten';
-import { ticketNaarInHuis, type TicketRegel } from '@/lib/kasticket';
+import { zetTicketInHuis as zetTicketInHuisNietDubbel, type IngedeeldeRegel } from '@/lib/kasticketLijst';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
 import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen';
@@ -77,11 +77,12 @@ export default function Frigo() {
   // WEEK-356: kasticket inlezen, en hoeveel producten er net bijkwamen (korte bevestiging).
   const [kasticketOpen, setKasticketOpen] = useState(false);
   const [ticketToegevoegd, setTicketToegevoegd] = useState(0);
-  const zetTicketInHuis = async (regels: TicketRegel[]) => {
+  const zetTicketInHuis = async (regels: IngedeeldeRegel[], dag: string) => {
     setKasticketOpen(false);
     const aantal = regels.filter((r) => r.gekozen).length;
     if (!aantal) return;
-    await wijzig((f) => ticketNaarInHuis(f, regels, new Date()));
+    // WEEK-373: wat al via de boodschappenlijst in huis kwam, telt niet dubbel.
+    await wijzig((f) => zetTicketInHuisNietDubbel(f, regels, dag, new Date()));
     setTicketToegevoegd(aantal);
     setUitgeklapt(new Set<string>(['overig', ...AFDELINGEN])); // alles open, zodat je ziet wat erbij kwam
     setTimeout(() => setTicketToegevoegd(0), 5000);
@@ -381,7 +382,7 @@ export default function Frigo() {
         </Pressable>
       </Modal>
       <LosPopup opties={losPopup} onSluit={() => setLosPopup(null)} onBewaar={bewaarLos} />
-      <KasticketVenster zichtbaar={kasticketOpen} onSluit={() => setKasticketOpen(false)} onToevoegen={zetTicketInHuis} />
+      <KasticketVenster zichtbaar={kasticketOpen} frigo={frigo} onSluit={() => setKasticketOpen(false)} onToevoegen={zetTicketInHuis} />
       {kalenderVoor && (
         <DatumKiezer
           waarde={kalenderVoor.waarde}
