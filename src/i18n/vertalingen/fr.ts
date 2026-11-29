@@ -328,6 +328,7 @@ export const fr: Vertalingen = {
   'kies.filterSoort': 'Filtre : {soort}',
   'kies.tabGezin': 'Notre famille',
   'kies.gezinLeeg': 'Pas encore de plats de la famille. Ajoutez-les dans « Nos plats », en bas.',
+  'kies.gezinBuitenFilter': 'Aucun plat de la famille ne correspond au temps de cuisson ou à la cuisine sélectionnés. Ils sont quand même tous affichés ci-dessous.',
   'mijn.titel': 'Plats de notre famille',
   'mijn.zoek': 'Chercher un plat',
   'mijn.uitleg': 'Les plats de votre famille. Choisissez-les au menu de la semaine via « Choisir moi-même ».',

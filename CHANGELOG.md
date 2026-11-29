@@ -8,6 +8,18 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.186.0] – 2026-11-29
+
+**Jira:** [WEEK-371](https://proqltc-1791495894841.atlassian.net/browse/WEEK-371) · **Confluence:** [WEEK-371](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30539799)
+
+- Uitgebreide testronde In huis ↔ boodschappenlijst ↔ weekmenu (43 scenario's als vaste tests) en zes oplossingen:
+- Een gescand product (bv. een pak spaghetti) telt nu mee voor de gerechten; de naam met het merk blijft.
+- Een eigen product met dezelfde naam als een ingrediënt van een eigen gerecht telt mee (lijst en Gekookt).
+- Boter en melk in huis sturen het weekmenu niet meer (vroeger werden het allemaal stoemp en puree).
+- Zelf kiezen toont de gerechten van het gezin ook als ze niet bij de gekozen kooktijd of keuken passen, met uitleg.
+- Enter in het zoekveld van In huis kiest het juiste product, ook als je snel typt.
+- Een ontbrekend ingrediënt weer toevoegen haalt de melding "ontbreekt" bij het gerecht weg.
+
 ## [0.185.0] – 2026-11-29
 
 **Jira:** [WEEK-370](https://proqltc-1791495894841.atlassian.net/browse/WEEK-370) · **Confluence:** [WEEK-370](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670870)

@@ -131,6 +131,18 @@ export function kiesbareEigenRecepten(lijst: readonly EigenRecept[], f: KiesFilt
   return opTreffer(passend, (r) => zoekTreffer(r, f.zoek));
 }
 
+/**
+ * WEEK-371: de eigen gerechten voor "Zelf kiezen". Past er geen enkel bij de kooktijd en keuken van het weekmenu, dan
+ * toch alle eigen gerechten (nog wel met soort, vermijden en zoekterm), met `buitenFilter` = true zodat het scherm uitlegt
+ * waarom. Vroeger leek het dan alsof het gezin geen gerechten had (gevonden in de testronde).
+ */
+export function eigenKeuzes(lijst: readonly EigenRecept[], f: KiesFilter): { recepten: EigenRecept[]; buitenFilter: boolean } {
+  const passend = kiesbareEigenRecepten(lijst, f);
+  if (passend.length || !lijst.length) return { recepten: passend, buitenFilter: false };
+  const ruimer = kiesbareEigenRecepten(lijst, { ...f, kooktijden: [], stijlen: [] });
+  return { recepten: ruimer, buitenFilter: ruimer.length > 0 };
+}
+
 /** Zet een eigen recept om naar een planrecept, met de gezinsgrootte als schaal (zoals de databank). */
 export function eigenNaarPlanRecept(r: EigenRecept, gezin: Gezin): PlanRecept {
   return {

@@ -328,6 +328,7 @@ export const de: Vertalingen = {
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Unsere Familie',
   'kies.gezinLeeg': 'Noch keine Gerichte der Familie. Füge sie unter „Unsere Gerichte“ unten hinzu.',
+  'kies.gezinBuitenFilter': 'Kein Gericht der Familie passt zur gewählten Kochzeit oder Küche. Hier sind trotzdem alle.',
   'mijn.titel': 'Gerichte unserer Familie',
   'mijn.zoek': 'Gericht suchen',
   'mijn.uitleg': 'Die eigenen Gerichte deiner Familie. Wähle sie im Wochenmenü über „Selbst wählen“.',

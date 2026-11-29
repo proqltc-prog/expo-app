@@ -49,10 +49,14 @@ describe('verbruik bij koken (WEEK-353: alle gekende ingrediënten)', () => {
     assert.deepEqual(resultaat.frigo.map((f) => f.hoeveelheid), [200]);
     assert.equal(resultaat.verbruikt.length, 1);
   });
-  test('WEEK-353 negatief: een onbekend product blijft staan', () => {
-    const resultaat = verbruik([item({ bron: 'los', naam: 'Mijn eigen jam' })], [{ naam: 'Mijn eigen jam', hoeveelheid: 300, eenheid: 'g' }]);
+  test('WEEK-353 negatief: een onbekend product blijft staan bij een ander ingrediënt', () => {
+    const resultaat = verbruik([item({ bron: 'los', naam: 'Mijn eigen jam' })], [{ naam: 'Confituur van oma', hoeveelheid: 300, eenheid: 'g' }]);
     assert.deepEqual(resultaat.frigo.map((f) => f.hoeveelheid), [500]);
     assert.deepEqual(resultaat.verbruikt, []);
+  });
+  test('WEEK-371 (vervangt WEEK-353): een eigen product met exact dezelfde naam als een eigen ingrediënt zonder code wordt verbruikt', () => {
+    const resultaat = verbruik([item({ bron: 'los', naam: 'Mijn eigen jam' })], [{ naam: 'Mijn eigen jam', hoeveelheid: 300, eenheid: 'g' }]);
+    assert.deepEqual(resultaat.frigo.map((f) => f.hoeveelheid), [200]);
   });
   test('bij gemengde frigo gaat het oudste exemplaar eerst', () => {
     const frigo = [item({ id: 'los', bron: 'los', hoeveelheid: 500, toegevoegdOp: '2026-10-17T10:00:00Z' }), item({ id: 'pl', bron: 'planner', hoeveelheid: 500 })];

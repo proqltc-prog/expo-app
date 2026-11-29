@@ -2,7 +2,7 @@
 // De oudste producten wegen het zwaarst.
 import { ingredientInfo, ingredientNaam } from '@/data/ingredienten';
 import type { Taal } from '@/i18n';
-import { codeVan, FrigoItem, omrekenFactor, omrekenVoor, receptFrigo } from '@/lib/frigo';
+import { codeVan, FrigoItem, omrekenFactor, omrekenVoor, receptFrigo, teltVoorIngredient } from '@/lib/frigo';
 
 const klein = (t: string) => t.trim().toLocaleLowerCase();
 const DAG_MS = 24 * 60 * 60 * 1000;
@@ -105,9 +105,17 @@ export function genoegInHuis(ing: ScoreIngredient, passend: readonly FrigoItem[]
   return 0.25 + 0.75 * Math.min(1, beschikbaar / nodig);
 }
 
+/**
+ * WEEK-371: basisvoorraad die in de databank als zuivel staat, maar het weekmenu niet mag sturen. Boter en margarine
+ * wegen zoals vet; melk half zo zwaar als een kruid. Gevonden in de testronde: met 500 g boter in huis werden alle zes
+ * gerechten stoemp of puree met boter, ongeacht de gekozen keukens.
+ */
+export const BASIS_GEWICHT: Readonly<Record<string, number>> = { boter: 0.1, margarine: 0.1, melk: 0.25 };
+
 /** Gewicht van een ingrediënt; onbekend (bv. een eigen ingrediënt zonder code) telt als hoofdingrediënt. */
 export function inHuisGewicht(ing: ScoreIngredient): number {
   const code = codeVan(ing);
+  if (code && BASIS_GEWICHT[code] !== undefined) return BASIS_GEWICHT[code];
   const categorie = code ? ingredientInfo(code)?.[0] : undefined;
   return categorie !== undefined ? (GEWICHT[categorie] ?? 0.1) : 1;
 }
@@ -128,7 +136,8 @@ export function inHuisScore(
   nu: Date,
   verbruikt: ReadonlySet<string> = new Set(),
 ): number {
-  const vanPlanner = receptFrigo(frigo);
+  // WEEK-371: per ingrediënt wat meetelt (ook een eigen product met dezelfde naam als een eigen ingrediënt zonder code).
+  const vanPlanner = frigo;
   if (!vanPlanner.length) return 0;
   const gezien = new Set<string>();
   let score = 0;
@@ -136,7 +145,7 @@ export function inHuisScore(
     const sleutel = codeVan(ing) ?? klein(ing.naam);
     if (gezien.has(sleutel) || verbruikt.has(sleutel)) continue;
     gezien.add(sleutel);
-    const passend = vanPlanner.filter((f) => zelfdeIngredient(f, ing));
+    const passend = vanPlanner.filter((f) => teltVoorIngredient(f, ing) && zelfdeIngredient(f, ing));
     if (!passend.length) continue;
     const tijden = passend.map((f) => Date.parse(f.toegevoegdOp)).filter((t) => !Number.isNaN(t));
     const dagen = tijden.length ? Math.max(0, (nu.getTime() - Math.min(...tijden)) / DAG_MS) : 0;
@@ -204,7 +213,7 @@ export function alInHuisNamen(
   frigo: readonly FrigoItem[],
   taal: Taal,
 ): string[] {
-  const vanPlanner = receptFrigo(frigo);
+  const vanPlanner = frigo;
   if (!vanPlanner.length) return [];
   const gezien = new Set<string>();
   const namen: string[] = [];
@@ -214,7 +223,7 @@ export function alInHuisNamen(
     if (gezien.has(sleutel)) continue;
     gezien.add(sleutel);
     if (inHuisGewicht(ing) < 0.5) continue;
-    if (!vanPlanner.some((f) => zelfdeIngredient(f, ing))) continue;
+    if (!vanPlanner.some((f) => teltVoorIngredient(f, ing) && zelfdeIngredient(f, ing))) continue;
     namen.push(code ? ingredientNaam(code, taal) : ing.naam);
     if (namen.length === AL_IN_HUIS_MAX) break;
   }

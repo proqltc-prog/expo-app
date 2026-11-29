@@ -328,6 +328,7 @@ export const en: Vertalingen = {
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Our family',
   'kies.gezinLeeg': 'No family dishes yet. Add them under Our dishes, at the bottom.',
+  'kies.gezinBuitenFilter': 'None of the family dishes match the chosen cooking time or cuisine. Here they all are anyway.',
   'mijn.titel': 'Our family’s dishes',
   'mijn.zoek': 'Search for a dish',
   'mijn.uitleg': 'Your family’s own dishes. Pick them on the weekly menu via Choose myself.',
