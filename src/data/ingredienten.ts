@@ -228,6 +228,28 @@ const normaliseerNaam = (t: string) =>
   t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /**
+ * WEEK-343: de Nederlandse namen (Nederland) van vóór de overstap naar Vlaams. Ze worden nog altijd herkend: bij het inlezen
+ * van een recept van een Nederlandse website en bij een product dat iemand zo in huis zet. [oude naam, code]
+ */
+export const OUDE_NAMEN: readonly (readonly [string, string])[] = [
+  ['knoflook', 'knoflook'],
+  ['knoflookpoeder', 'knoflookpoeder'],
+  ['zuivelspread knoflook en kruiden', 'zuivelspread_knoflook'],
+  ['sperziebonen', 'sperziebonen'],
+  ['doperwten', 'doperwten'],
+  ['kipfilet', 'kipfilet'],
+  ['gerookte kipfilet', 'gerookte_kip'],
+  ['kipgehakt', 'kipgehakt'],
+  ['kwark', 'kwark'],
+  ['plantaardige kwark', 'kwark_plantaardig'],
+  ['rundergehakt', 'rundergehakt'],
+  ['taugé', 'tauge'],
+  ['zilvervliesrijst', 'volkorenrijst'],
+  ['witlof', 'witlof'],
+  ['hagelslag', 'hagelslag'],
+];
+
+/**
  * De databankcode van een ingrediënt op basis van zijn naam in een van de talen (WEEK-160).
  * Zo koppelt een frigo-product dat in een andere taal is ingegeven toch aan het juiste recept-ingrediënt.
  * Onbekende naam: undefined.
@@ -238,7 +260,9 @@ export function dbCodeVanNaam(naam: string): string | undefined {
   for (const code of INGREDIENT_CODES) {
     if (VOLGORDE.some((taal) => normaliseerNaam(ingredientNaam(code, taal)) === n)) return code;
   }
-  return undefined;
+  // WEEK-343: een oude Nederlandse naam (bv. knoflook) hoort nog altijd bij hetzelfde ingrediënt.
+  const oud = OUDE_NAMEN.find(([naam, code]) => normaliseerNaam(naam) === n && isIngredient(code));
+  return oud?.[1];
 }
 
 /**

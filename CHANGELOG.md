@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.170.0] – 2026-11-28
+
+**Jira:** [WEEK-343](https://proqltc-1791495894841.atlassian.net/browse/WEEK-343) (Vlaams) · **Confluence:** [WEEK-343](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30048257)
+
+- Vlaams in plaats van Nederlands: look, boontjes, stoemp, erwtjes, kippenfilet, witloof, platte kaas, … in de gerechten, ingrediënten en de app.
+- Recepten van Nederlandse websites met "knoflook" of "sperziebonen" worden nog altijd herkend.
+
 ## [0.169.0] – 2026-11-28
 
 **Jira:** [WEEK-342](https://proqltc-1791495894841.atlassian.net/browse/WEEK-342) (zoeken) · **Confluence:** [WEEK-342](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30015489)

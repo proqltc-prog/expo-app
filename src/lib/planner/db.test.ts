@@ -144,7 +144,7 @@ describe('WEEK-253: recepten zonder ingrediëntnamen in de download', () => {
 
   test('de namen komen in alle 4 de talen uit de ingrediëntenlijst', () => {
     const r = leesDbRecept(rij)!;
-    assert.deepEqual(r.ingredienten[0].namen, { nl: 'witlof', fr: 'endive', de: 'Chicorée', en: 'Belgian endive' });
+    assert.deepEqual(r.ingredienten[0].namen, { nl: 'witloof', fr: 'endive', de: 'Chicorée', en: 'Belgian endive' });
     assert.equal(naarPlanRecept(r, 'fr', gezin1)!.ingredienten[0].naam, 'endive');
   });
 
