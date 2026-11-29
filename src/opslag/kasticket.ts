@@ -6,7 +6,6 @@ import { verklein, type Foto } from '@/opslag/receptFoto';
 import { supabase, zorgVoorSessie } from '@/opslag/supabase';
 import { statistiekVelden } from '@/lib/prijsstatistiek';
 import { laadToestemming } from '@/opslag/prijsstatistiek';
-import { laadProfiel } from '@/opslag/profiel';
 
 export async function leesKasticketUitFoto(foto: Foto, taal: Taal): Promise<{ ok: true; regels: TicketRegel[] } | { ok: false; fout: TicketFout }> {
   const sb = supabase();
@@ -20,8 +19,8 @@ export async function leesKasticketUitFoto(foto: Foto, taal: Taal): Promise<{ ok
   if (!beeld) return { ok: false, fout: 'geen_foto' };
   try {
     await zorgVoorSessie();
-    // WEEK-359: enkel met toestemming: de postcode van het gezin voor de anonieme prijsstatistieken. Verder niets.
-    const extra = statistiekVelden(await laadToestemming(), (await laadProfiel().catch(() => undefined))?.adres.postcode);
+    // WEEK-359/361: enkel of de gebruiker toestemming gaf voor de anonieme prijsstatistieken; niets over het gezin.
+    const extra = statistiekVelden(await laadToestemming());
     const { data, error } = await sb.functions.invoke<{ ticket?: unknown }>('kasticket', { body: { beeld, mime: 'image/jpeg', taal, ...extra } });
     if (error) {
       const ctx = (error as { context?: Response }).context;

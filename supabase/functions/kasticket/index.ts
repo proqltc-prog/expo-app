@@ -4,8 +4,8 @@
 // Beveiliging: zoals recept-foto. Enkel aangemelde gebruikers (ook anoniem), enkel JPEG/PNG/WebP tot ~2 MB, een
 // tijdslimiet en een eigen limiet per gebruiker per dag (public.famenu_kasticket_tel). De foto wordt nergens bewaard.
 // Instellen: hetzelfde geheim GEMINI_API_KEY (en eventueel GEMINI_MODEL) als recept-foto.
-// WEEK-359: enkel met toestemming (body.statistiek) bewaart de functie anoniem winkel, dag, postcode van het gezin en
-// producten met prijs (public.famenu_prijsstatistiek_bewaar). Nooit: gebruiker, gezin, uur, klantenkaart, betaalgegevens, foto.
+// WEEK-359: enkel met toestemming (body.statistiek) bewaart de functie anoniem winkel, dag en producten met prijs
+// (public.famenu_prijsstatistiek_bewaar). Nooit: gebruiker, gezin, woonplaats (WEEK-361), uur, klantenkaart, betaalgegevens, foto.
 const MAX_BASE64 = 2_800_000;
 // Per poging; met de tweede poging blijft het geheel ruim onder de grens van een Supabase-functie.
 const TIJDSLIMIET_MS = 25_000;
@@ -131,7 +131,7 @@ const FACTOR: Record<string, [number, 'g' | 'ml']> = { g: [1, 'g'], gr: [1, 'g']
  * WEEK-359: bewaart het ticket anoniem voor de prijsstatistieken (enkel met toestemming). Neemt enkel toegelaten velden
  * over; de databankfunctie controleert en begrenst opnieuw. Een fout houdt het lezen van het ticket niet tegen.
  */
-async function bewaarStatistiek(ticket: Record<string, unknown>, postcode: unknown): Promise<void> {
+async function bewaarStatistiek(ticket: Record<string, unknown>): Promise<void> {
   const sleutel = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!sleutel || ticket.gevonden === false || !Array.isArray(ticket.producten)) return;
   const tekst = (x: unknown, max: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : undefined);
@@ -152,7 +152,6 @@ async function bewaarStatistiek(ticket: Record<string, unknown>, postcode: unkno
     winkelketen: tekst(ticket.winkelketen, 40),
     winkel_gemeente: tekst(ticket.winkelGemeente, 60),
     winkel_postcode: tekst(ticket.winkelPostcode, 4),
-    gezin_postcode: typeof postcode === 'string' && /^[1-9][0-9]{3}$/.test(postcode) ? postcode : undefined,
     lijnen,
   };
   await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/famenu_prijsstatistiek_bewaar`, {
@@ -177,11 +176,12 @@ Deno.serve(async (req) => {
   let beeld = '';
   let mime = '';
   let taal = 'nl';
-  // WEEK-359: enkel aanwezig als de gebruiker toestemming gaf; bevat hoogstens de postcode van het gezin.
-  let statistiek: { postcode?: unknown } | undefined;
+  // WEEK-359: enkel aanwezig als de gebruiker toestemming gaf. WEEK-361: een postcode van het gezin (oudere app-versies)
+  // wordt genegeerd; de plaats van de winkel staat op het ticket.
+  let statistiek = false;
   try {
     const body = await req.json();
-    if (body?.statistiek && typeof body.statistiek === 'object') statistiek = body.statistiek;
+    statistiek = body?.statistiek === true || (!!body?.statistiek && typeof body.statistiek === 'object');
     beeld = typeof body?.beeld === 'string' ? body.beeld : '';
     mime = typeof body?.mime === 'string' ? body.mime : '';
     if (typeof body?.taal === 'string' && body.taal in TAALNAAM) taal = body.taal;
@@ -245,7 +245,7 @@ Deno.serve(async (req) => {
     } catch {
       return antwoord({ fout: 'geen_ticket' }, 422);
     }
-    if (statistiek && ticket && typeof ticket === 'object') await bewaarStatistiek(ticket as Record<string, unknown>, statistiek.postcode);
+    if (statistiek && ticket && typeof ticket === 'object') await bewaarStatistiek(ticket as Record<string, unknown>);
     return antwoord({ ticket });
   } catch {
     await geefTerug(authorization);
