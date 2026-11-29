@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.179.2] – 2026-11-29
+
+**Jira:** [WEEK-362](https://proqltc-1791495894841.atlassian.net/browse/WEEK-362) · **Confluence:** [WEEK-362](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30572545)
+
+- Opgeruimd: de verborgen code om aan te melden met e-mail, Apple of Facebook is weg; die komt er niet. Aanmelden met Google en verder zonder account werken zoals voordien.
+
 ## [0.179.1] – 2026-11-29
 
 **Jira:** [WEEK-351](https://proqltc-1791495894841.atlassian.net/browse/WEEK-351) · **Confluence:** [WEEK-351](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29982758)

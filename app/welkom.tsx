@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { Image, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TerugKnop } from '@/ui/terugKnop';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Sleutel } from '@/i18n';
 import { zetWelkomGezien } from '@/opslag/welkom';
-import { inlogMet, isAnoniem, koppel, stuurAanmeldMail } from '@/opslag/aanmelden';
-import { AANBIEDERS, AANMELDEN_MET_MAIL, Aanbieder, isGeldigEmail } from '@/lib/aanmelden';
+import { inlogMet, isAnoniem, koppel } from '@/opslag/aanmelden';
+import { AANBIEDERS, Aanbieder } from '@/lib/aanmelden';
 import { ROUTE_AANGEMELD, ROUTE_NA_WELKOM, uitlegNaar, UITLEG_SCHERMEN, veegRichting } from '@/lib/welkom';
 import { BORDEN_BOVEN, heroHoogte, merkDelen, START_KENMERKEN, uitlegFoto, WEEKPLAN_BORDEN } from '@/lib/welkomFotos';
 import { WEEK_BORD, WELKOM_FOTO } from '@/ui/welkomFotos';
 import { useTaal } from '@/ui/taal';
-import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD, VELD_FOUT } from '@/ui/invoerStijl';
 
 const KLEUR = '#0F6B66';
 const KLEUR_ZACHT = '#D5EDEA';
@@ -29,13 +28,11 @@ const MUTED = '#5E6B63';
 const LIJN = '#E4E8E1';
 const FOUT = '#B3261E';
 
-type Stap = 'start' | 'uitleg' | 'aanmelden' | 'mail';
+type Stap = 'start' | 'uitleg' | 'aanmelden';
 
 // Icoon en tekst per aanbieder; welke er op het scherm staan, bepaalt AANBIEDERS (WEEK-225).
-const KNOP: Record<Aanbieder, { icoon: 'logo-google' | 'logo-apple' | 'logo-facebook'; tekst: Sleutel }> = {
+const KNOP: Record<Aanbieder, { icoon: 'logo-google'; tekst: Sleutel }> = {
   google: { icoon: 'logo-google', tekst: 'aanmelden.metGoogle' },
-  apple: { icoon: 'logo-apple', tekst: 'aanmelden.metApple' },
-  facebook: { icoon: 'logo-facebook', tekst: 'aanmelden.metFacebook' },
 };
 
 /**
@@ -54,9 +51,6 @@ export default function Welkom() {
   const [uitlegIndex, setUitlegIndex] = useState(0);
   const [bezig, setBezig] = useState(false);
   const [aanmeldFout, setAanmeldFout] = useState(false);
-  const [email, setEmail] = useState('');
-  const [mailFout, setMailFout] = useState(false);
-  const [mailVerzonden, setMailVerzonden] = useState(false);
 
   // Eenmaal het startscherm verlaten telt als gezien: het komt niet meer terug, ook als de app daarna dicht gaat.
   const klaar = () => zetWelkomGezien();
@@ -81,24 +75,6 @@ export default function Welkom() {
   const verderZonder = async () => {
     await klaar();
     router.replace(ROUTE_NA_WELKOM);
-  };
-
-  const stuurMail = async () => {
-    if (!isGeldigEmail(email)) {
-      setMailFout(true);
-      return;
-    }
-    setMailFout(false);
-    setBezig(true);
-    await klaar();
-    try {
-      await stuurAanmeldMail(email.trim(), await isAnoniem());
-      setMailVerzonden(true);
-    } catch {
-      setMailFout(true);
-    } finally {
-      setBezig(false);
-    }
   };
 
   const stippen = (actief: number, totaal: number) => (
@@ -247,57 +223,8 @@ export default function Welkom() {
     );
   }
 
-  if (stap === 'mail') {
-    return (
-      <ScrollView contentContainerStyle={s.schermContainer}>
-        <TerugKnop onPress={() => setStap('aanmelden')} kleur={KLEUR} style={s.terug} />
-        <View style={s.kop}>
-          <Text style={s.titel}>{t('aanmelden.mailTitel')}</Text>
-          <Text style={s.tekst}>{t('aanmelden.mailTekst')}</Text>
-        </View>
-        {mailVerzonden ? (
-          <Text style={s.tekst} accessibilityRole="alert">
-            {t('aanmelden.mailVerzonden')}
-          </Text>
-        ) : (
-          <View style={s.veldBlok}>
-            <TextInput
-              style={[s.veld, mailFout && s.veldFout, !email && LEEG_VELD]}
-              value={email}
-              onChangeText={(tekst) => {
-                setEmail(tekst);
-                setMailFout(false);
-              }}
-              placeholderTextColor={PLACEHOLDER_KLEUR}
-              placeholder={t('aanmelden.mailVeld')}
-              accessibilityLabel={t('aanmelden.mailVeld')}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoComplete="email"
-              returnKeyType="send"
-              onSubmitEditing={stuurMail}
-            />
-            {mailFout && (
-              <Text style={s.fout} accessibilityRole="alert">
-                {t('aanmelden.mailFout')}
-              </Text>
-            )}
-          </View>
-        )}
-        {!mailVerzonden && (
-          <View style={s.onderaan}>
-            <Pressable style={[s.knop, bezig && s.uit]} onPress={stuurMail} disabled={bezig} accessibilityRole="button">
-              <Text style={s.knopTekst}>{t('aanmelden.mailVerstuur')}</Text>
-            </Pressable>
-          </View>
-        )}
-      </ScrollView>
-    );
-  }
-
   // stap 'aanmelden' (WEEK-289: nieuw ontwerp): foto bovenaan, logo en woordmerk, de aanbieders (WEEK-225: enkel Google),
-  // e-mail als dat aanstaat, en verder zonder account met de waarschuwing in een kaartje.
+  // en verder zonder account met de waarschuwing in een kaartje.
   return (
     <ScrollView contentContainerStyle={s.aanmeldContainer}>
       <View style={[s.heroFoto, { height: Math.round(hero * 0.95) }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -327,16 +254,10 @@ export default function Welkom() {
             disabled={bezig}
             accessibilityRole="button"
           >
-            <Ionicons name={KNOP[aanbieder].icoon} size={20} color={aanbieder === 'google' ? '#4285F4' : INKT} />
+            <Ionicons name={KNOP[aanbieder].icoon} size={20} color="#4285F4" />
             <Text style={s.knopWitTekst}>{t(KNOP[aanbieder].tekst)}</Text>
           </Pressable>
         ))}
-        {AANMELDEN_MET_MAIL && (
-          <Pressable style={[s.knopWit, bezig && s.uit]} onPress={() => setStap('mail')} disabled={bezig} accessibilityRole="button">
-            <Ionicons name="mail-outline" size={20} color={KLEUR} />
-            <Text style={s.knopWitTekst}>{t('aanmelden.metMail')}</Text>
-          </Pressable>
-        )}
         <Pressable style={[s.knop, bezig && s.uit]} onPress={verderZonder} disabled={bezig} accessibilityRole="button">
           <Text style={s.knopTekst}>{t('welkom.alternatief')}</Text>
         </Pressable>
@@ -402,28 +323,14 @@ const s = StyleSheet.create({
   knopWitTekst: { color: INKT, fontWeight: '700', fontSize: 17 },
   infoKaart: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF3E6', borderRadius: 14, padding: 14, marginTop: 4 },
   infoTekst: { flex: 1, fontSize: 13, lineHeight: 19, color: '#6B4A23' },
-  schermContainer: { flexGrow: 1, padding: 24, paddingTop: 64, paddingBottom: 32, backgroundColor: PAPIER, gap: 20 },
-  kop: { gap: 8 },
   onderaan: { gap: 14 },
   stippen: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   stip: { width: 8, height: 6, borderRadius: 999, backgroundColor: '#C9D6CF' },
   stipActief: { width: 26, backgroundColor: KLEUR },
-  titel: { fontSize: 27, fontWeight: '800', color: INKT, textAlign: 'center', marginTop: 8 },
-  tekst: { fontSize: 16, color: MUTED, lineHeight: 23, textAlign: 'center' },
   knop: { backgroundColor: KLEUR, borderRadius: 16, paddingVertical: 17, alignItems: 'center' },
-  knopMetIcoon: { backgroundColor: KLEUR, borderRadius: 16, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   knopTekst: { color: '#fff', fontWeight: '700', fontSize: 17 },
   knopZacht: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: KLEUR, borderRadius: 16, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   knopZachtTekst: { color: KLEUR, fontWeight: '700', fontSize: 17 },
-  linkKnop: { alignItems: 'center', paddingVertical: 8 },
-  linkTekst: { color: KLEUR, fontWeight: '700', fontSize: 16 },
-  terug: { alignSelf: 'flex-start', paddingVertical: 8, paddingRight: 16 },
-  alternatief: { gap: 8, alignItems: 'center', marginTop: 8 },
-  waarschuwing: { fontSize: 13, color: MUTED, lineHeight: 18, textAlign: 'center' },
   uit: { opacity: 0.6 },
-  veldBlok: { gap: 8 },
-  // WEEK-329: het gewone invoerveld van de app (src/ui/invoerStijl).
-  veld: { ...VELD },
-  veldFout: { ...VELD_FOUT },
   fout: { fontSize: 13, color: FOUT, lineHeight: 18, textAlign: 'center' },
 });
