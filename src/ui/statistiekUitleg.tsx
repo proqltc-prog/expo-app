@@ -11,7 +11,7 @@ const KLEUR = '#0F6B66';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 
-const BEWAARD: Sleutel[] = ['statistiek.bewaard.winkel', 'statistiek.bewaard.dag', 'statistiek.bewaard.postcode', 'statistiek.bewaard.producten'];
+const BEWAARD: Sleutel[] = ['statistiek.bewaard.winkel', 'statistiek.bewaard.dag', 'statistiek.bewaard.producten'];
 const NOOIT: Sleutel[] = ['statistiek.nooit.jij', 'statistiek.nooit.ticket', 'statistiek.nooit.betalen', 'statistiek.nooit.foto'];
 
 export function StatistiekUitleg({ standaardOpen = false }: { standaardOpen?: boolean }) {

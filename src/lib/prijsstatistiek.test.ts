@@ -1,6 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { leesToestemming, magMeetellen, postcodeVoorStatistiek, statistiekVelden, vraagToestemmingNu } from '@/lib/prijsstatistiek';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { leesToestemming, magMeetellen, statistiekVelden, vraagToestemmingNu } from '@/lib/prijsstatistiek';
+import { VERTALINGEN as vertalingen } from '@/i18n';
 
 describe('toestemming voor anonieme prijsstatistieken (WEEK-359)', () => {
   test('enkel "ja" of "nee" telt als antwoord', () => {
@@ -25,21 +28,46 @@ describe('toestemming voor anonieme prijsstatistieken (WEEK-359)', () => {
     assert.equal(magMeetellen(undefined), false);
   });
 
-  test('enkel een Belgische postcode van 4 cijfers', () => {
-    assert.equal(postcodeVoorStatistiek('9000'), '9000');
-    assert.equal(postcodeVoorStatistiek(' 1000 '), '1000');
-    assert.equal(postcodeVoorStatistiek('0900'), undefined);
-    assert.equal(postcodeVoorStatistiek('90000'), undefined);
-    assert.equal(postcodeVoorStatistiek('Gent'), undefined);
-    assert.equal(postcodeVoorStatistiek(undefined), undefined);
+  test('wat de app meestuurt: enkel of er toestemming is (WEEK-361: geen postcode van het gezin)', () => {
+    assert.deepEqual(statistiekVelden(undefined), {});
+    assert.deepEqual(statistiekVelden('nee'), {});
+    assert.deepEqual(statistiekVelden('ja'), { statistiek: true });
+  });
+});
+
+describe('geen postcode van het gezin in de prijsstatistiek (WEEK-361)', () => {
+  const root = join(__dirname, '..', '..');
+  const lees = (...pad: string[]) => readFileSync(join(root, ...pad), 'utf8');
+
+  test('de app leest het gezinsprofiel niet meer om een kasticket te laten lezen', () => {
+    const opslag = lees('src', 'opslag', 'kasticket.ts');
+    assert.doesNotMatch(opslag, /laadProfiel|postcode/);
   });
 
-  test('wat de app meestuurt: enkel met toestemming, en dan enkel de postcode', () => {
-    assert.deepEqual(statistiekVelden(undefined, '9000'), {});
-    assert.deepEqual(statistiekVelden('nee', '9000'), {});
-    assert.deepEqual(statistiekVelden('ja', '9000'), { statistiek: { postcode: '9000' } });
-    assert.deepEqual(statistiekVelden('ja', 'onbekend'), { statistiek: {} });
-    // Geen gebruiker, geen gezin, geen namen: enkel deze sleutels.
-    assert.deepEqual(Object.keys(statistiekVelden('ja', '9000').statistiek ?? {}), ['postcode']);
+  test('de functie kasticket stuurt geen gezinspostcode door, ook niet als een oudere app ze meestuurt', () => {
+    const functie = lees('supabase', 'functions', 'kasticket', 'index.ts');
+    assert.doesNotMatch(functie, /gezin_postcode/);
+    assert.doesNotMatch(functie, /statistiek\.postcode/);
+    // regressie: de plaats van de winkel blijft wel mee
+    assert.match(functie, /winkel_postcode: tekst\(ticket\.winkelPostcode, 4\)/);
+    assert.match(functie, /winkel_gemeente: tekst\(ticket\.winkelGemeente, 60\)/);
+  });
+
+  test('de databank heeft geen kolom gezin_postcode meer en de bewaarfunctie gebruikt ze niet', () => {
+    const migratie = lees('supabase', 'migrations', '20261129160000_week361_zonder_gezinspostcode.sql');
+    assert.match(migratie, /alter table marktdata\.kasticket drop column if exists gezin_postcode;/);
+    const functie = migratie.slice(migratie.indexOf('create or replace function'), migratie.lastIndexOf('alter table'));
+    assert.doesNotMatch(functie, /gezin_postcode|gp/);
+    assert.match(functie, /marktdata\.provincie\(wp\)/);
+  });
+
+  test('de uitleg in elke taal vermeldt geen postcode van het gezin meer, wel dat we niet bewaren waar je woont', () => {
+    for (const [taal, tekst] of Object.entries(vertalingen)) {
+      assert.equal((tekst as Record<string, string>)['statistiek.bewaard.postcode'], undefined, taal);
+    }
+    assert.match(vertalingen.nl['statistiek.nooit.jij'], /waar je woont/);
+    assert.match(vertalingen.en['statistiek.nooit.jij'], /where you live/);
+    assert.match(vertalingen.fr['statistiek.nooit.jij'], /lieu de résidence/);
+    assert.match(vertalingen.de['statistiek.nooit.jij'], /Wohnort/);
   });
 });

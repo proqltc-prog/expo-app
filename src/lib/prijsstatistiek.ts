@@ -18,18 +18,11 @@ export function magMeetellen(toestemming: Toestemming | undefined): boolean {
   return toestemming === 'ja';
 }
 
-/** De postcode van het gezin, enkel een Belgische postcode van 4 cijfers; al de rest valt weg. */
-export function postcodeVoorStatistiek(postcode: string | undefined): string | undefined {
-  const p = (postcode ?? '').trim();
-  return /^[1-9][0-9]{3}$/.test(p) ? p : undefined;
-}
-
 /**
- * Wat de app naar de functie kasticket meestuurt voor de statistieken: enkel de toestemming en de postcode van het gezin.
+ * Wat de app naar de functie kasticket meestuurt voor de statistieken: enkel of de gebruiker toestemming gaf.
+ * WEEK-361: niets over het gezin, ook niet de postcode (dataminimalisatie); de plaats van de winkel staat op het ticket.
  * Geen gebruiker, geen gezinsruimte, geen namen. Zonder toestemming niets.
  */
-export function statistiekVelden(toestemming: Toestemming | undefined, postcode: string | undefined): { statistiek?: { postcode?: string } } {
-  if (!magMeetellen(toestemming)) return {};
-  const p = postcodeVoorStatistiek(postcode);
-  return { statistiek: p ? { postcode: p } : {} };
+export function statistiekVelden(toestemming: Toestemming | undefined): { statistiek?: true } {
+  return magMeetellen(toestemming) ? { statistiek: true } : {};
 }

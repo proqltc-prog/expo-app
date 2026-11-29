@@ -37,3 +37,20 @@ describe('WEEK-359: privacybeleid en prijsstatistieken', () => {
     assert.ok(!md.includes('De foto wordt nergens bewaard.'));
   });
 });
+
+describe('WEEK-361: privacybeleid zonder postcode van het gezin', () => {
+  const md = readFileSync(join(__dirname, '..', '..', 'store', 'privacybeleid.md'), 'utf8');
+  const html = readFileSync(join(__dirname, '..', '..', 'docs', 'privacybeleid', 'index.html'), 'utf8');
+  test('versie 8 of later, ook in de gepubliceerde pagina', () => {
+    assert.ok(Number(/Versie (\d+)/.exec(md)![1]) >= 8);
+    assert.ok(Number(/Versie (\d+)/.exec(html)![1]) >= 8);
+  });
+  test('de prijsstatistiek bewaart geen postcode van het gezin (nl en en)', () => {
+    for (const tekst of [md, html]) {
+      assert.ok(!tekst.includes('postcode van je gezin'));
+      assert.ok(!/family(&#39;|'|’)s postcode/.test(tekst));
+    }
+    assert.ok(md.includes('woonplaats of postcode'));
+    assert.ok(md.includes('place of residence or postcode'));
+  });
+});

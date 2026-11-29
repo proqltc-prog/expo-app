@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.179.0] – 2026-11-29
+
+**Jira:** [WEEK-361](https://proqltc-1791495894841.atlassian.net/browse/WEEK-361) · **Confluence:** [WEEK-361](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29982738)
+
+- De anonieme prijsstatistieken bewaren geen postcode van je gezin meer: enkel de winkel (keten, gemeente, provincie), de dag en de producten met hun prijs.
+- De uitleg in het venster en in het profiel is daarop aangepast ("waar je woont" staat bij wat we nooit bewaren).
+- Privacybeleid versie 8.
+
 ## [0.178.1] – 2026-11-29
 
 **Jira:** [WEEK-360](https://proqltc-1791495894841.atlassian.net/browse/WEEK-360) (bugfixes), [WEEK-223](https://proqltc-1791495894841.atlassian.net/browse/WEEK-223) (al opgelost in WEEK-322) · **Confluence:** [WEEK-360](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30375953)
