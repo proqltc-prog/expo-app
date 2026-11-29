@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import type { Toestemming } from '@/lib/prijsstatistiek';
 import { laadToestemming, zetToestemming } from '@/opslag/prijsstatistiek';
+import { StatistiekUitleg } from '@/ui/statistiekUitleg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -275,7 +276,8 @@ export default function ProfielScherm() {
               accessibilityLabel={t('statistiek.profielSchakelaar')}
             />
           </View>
-          <Text style={s.hint}>{t('statistiek.profielUitleg')}</Text>
+          {/* Dezelfde uitleg als in het venster bij het eerste openen. */}
+          <StatistiekUitleg />
         </View>
       </Inklapbaar>
 
