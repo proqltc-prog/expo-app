@@ -8,7 +8,8 @@ import { openBevestigdeDagen } from '@/lib/planner/dagBevestigen';
 import type { Weekplan } from '@/lib/planner/types';
 import { laadFrigo, wijzigFrigo } from './frigo';
 import { wijzigLijst } from './lijst';
-import { laadPlan } from './plan';
+import { laadPlan, wijzigPlan } from './plan';
+import { werkOntbrekendBij } from '@/lib/planner/status';
 import { lijstNaFrigo, raaktLijst, type TerugOpLijst } from '@/lib/lijstNaFrigo';
 import type { FrigoItem } from '@/lib/frigo';
 
@@ -45,6 +46,10 @@ export async function wijzigInHuis(fn: (f: FrigoItem[]) => FrigoItem[], taal: Ta
     voor = f;
     return fn(f);
   });
-  const terug = raaktLijst(voor, frigo) ? await zetLijstNaFrigo(taal) : [];
+  if (!raaktLijst(voor, frigo)) return { frigo, terug: [] };
+  const terug = await zetLijstNaFrigo(taal);
+  // WEEK-371: lag een ingrediënt dat "ontbreekt" weer in huis, dan verdwijnt die melding bij het gerecht (gevonden in de testronde).
+  const plan = await laadPlan();
+  if (plan?.dagen.some((d) => d.ontbreekt?.length)) await wijzigPlan((p) => werkOntbrekendBij(p, frigo));
   return { frigo, terug };
 }

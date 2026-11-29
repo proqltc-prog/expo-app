@@ -388,6 +388,16 @@ export function mistHoeveelheid(f: FrigoItem): boolean {
   return teltVoorRecepten(f) && f.hoeveelheid === undefined;
 }
 
+/**
+ * WEEK-371: telt dit product mee voor dit ingrediënt van een gerecht? Alles wat meetelt voor de gerechten (zie
+ * teltVoorRecepten), en daarnaast een eigen product zonder ingrediënt van de app met exact dezelfde naam als een eigen
+ * ingrediënt zonder code (bv. "Oma's kruidenmix" in een eigen gerecht én zelf in huis gezet).
+ */
+export function teltVoorIngredient(f: FrigoItem, ing: Benodigd): boolean {
+  if (teltVoorRecepten(f)) return true;
+  return !codeVan(ing) && klein(f.naam) === klein(ing.naam);
+}
+
 /** De producten in huis die meetellen voor de gerechten (WEEK-353: alle gekende ingrediënten). */
 export function receptFrigo(frigo: readonly FrigoItem[]): FrigoItem[] {
   return frigo.filter(teltVoorRecepten);
@@ -407,7 +417,7 @@ export function verbruik(frigo: readonly FrigoItem[], ingredienten: readonly Ben
     // Hoeveelheid van het recept, in de eenheid van het ingrediënt.
     let nodig = ing.hoeveelheid !== undefined && ing.hoeveelheid > 0 ? ing.hoeveelheid : undefined;
     // WEEK-353: elk product in huis dat een gekend ingrediënt is, telt mee (vroeger enkel die van het weekmenu).
-    const kandidaten = rest.filter((f) => teltVoorRecepten(f) && pastBij(f, ing)).sort((a, b) => a.toegevoegdOp.localeCompare(b.toegevoegdOp));
+    const kandidaten = rest.filter((f) => teltVoorIngredient(f, ing) && pastBij(f, ing)).sort((a, b) => a.toegevoegdOp.localeCompare(b.toegevoegdOp));
     for (const f of kandidaten) {
       if (nodig === undefined) {
         if (f.hoeveelheid !== undefined) continue;
@@ -529,9 +539,9 @@ export type Dekking = { gedekt: 'geheel' | 'deels' | 'niet'; rest?: number };
  * Geeft per behoefte terug of ze geheel, deels of niet gedekt is, en wat er nog gekocht moet worden.
  */
 export function verdeelFrigo(behoeften: readonly Benodigd[], frigo: readonly FrigoItem[]): Dekking[] {
-  const voorraad = receptFrigo(frigo).map((f) => ({ ...f }));
+  const voorraad = frigo.map((f) => ({ ...f }));
   return behoeften.map((b): Dekking => {
-    const passend = voorraad.filter((f) => pastBij(f, b));
+    const passend = voorraad.filter((f) => teltVoorIngredient(f, b) && pastBij(f, b));
     if (!passend.length) return { gedekt: 'niet', ...(b.hoeveelheid !== undefined ? { rest: b.hoeveelheid } : {}) };
     if (b.hoeveelheid === undefined || passend.some((f) => f.hoeveelheid === undefined)) return { gedekt: 'geheel' };
     // `nodig` in de eenheid van het ingrediënt; per product omgerekend naar de eenheid van het product (WEEK-160).

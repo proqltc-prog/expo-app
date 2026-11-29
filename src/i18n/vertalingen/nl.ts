@@ -329,6 +329,7 @@ export const nl = {
   'kies.filterSoort': 'Filter: {soort}',
   'kies.tabGezin': 'Ons gezin',
   'kies.gezinLeeg': 'Nog geen gerechten van het gezin. Voeg ze toe bij Onze gerechten, onderaan.',
+  'kies.gezinBuitenFilter': 'Geen gerecht van het gezin past bij de gekozen kooktijd of keuken. Hieronder staan ze toch allemaal.',
   'mijn.titel': 'Gerechten van ons gezin',
   'mijn.zoek': 'Zoek een gerecht',
   'mijn.uitleg': 'De eigen gerechten van je gezin. Kies ze op het weekmenu via Zelf kiezen.',

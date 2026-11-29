@@ -80,7 +80,7 @@ export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, pr
             setOpen(null);
             onZoek?.(v);
           }}
-          onSubmitEditing={() => kies(voorstelBijEnter(voorstellen, zoek, taal))}
+          onSubmitEditing={() => kies(voorstelBijEnter(inHuisVoorstellen(zoek, taal, eerder), zoek, taal))}
           returnKeyType="done"
           autoFocus={autoFocus}
           accessibilityLabel={t('frigo.zoekOfVoegToe')}

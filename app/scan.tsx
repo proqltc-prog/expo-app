@@ -22,6 +22,17 @@ import { passendeNamen, zoekOpLijst } from '@/lib/scanLijst';
 import { werkOntbrekendBij } from '@/lib/planner/status';
 import { wijzigPlan } from '@/opslag/plan';
 import { wijzigInHuis } from '@/opslag/lijstBijPlan';
+import { ingredientVoorGescand } from '@/lib/scanIngredient';
+import type { ZelfExtra } from '@/lib/frigo';
+
+/**
+ * WEEK-371: een gescand product in In huis. Is het een ingrediënt van de app (bv. een pak spaghetti), dan krijgt het die
+ * code en telt het mee voor de gerechten; de naam met het merk blijft zoals gescand.
+ */
+function gescandExtra(product: Product): ZelfExtra {
+  const code = ingredientVoorGescand(product);
+  return { afdeling: afdelingUitCategorieen(product.categorieen), ...(code ? { code } : {}) };
+}
 import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { ScanBlokken } from '@/ui/scanBlokken';
@@ -160,7 +171,7 @@ function ScanInhoud() {
       if (!sessie.current.actueel(mijnSessie)) return;
       if (product) {
         const naam = scanNaam(product, t('scan.onbekend'));
-        await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }), taal);
+        await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), gescandExtra(product)), taal);
         bewaarInHistoriek(product).then(setHistoriek);
         setNa((s) => naToevoegen(s, data, naam));
       } else {
@@ -225,7 +236,7 @@ function ScanInhoud() {
   // Het gescande product rechtstreeks in de frigo, in de juiste afdeling (WEEK-35).
   const naarFrigo = async (product: Product) => {
     const naam = scanNaam(product, t('scan.onbekend'));
-    await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }), taal);
+    await wijzigInHuis((f) => voegZelfToe(f, naam, new Date(), gescandExtra(product)), taal);
     opnieuw(); // WEEK-120: de gebruiker blijft op de scanner
     setBevestiging(t('scan.inFrigoGedaan', { naam }));
   };

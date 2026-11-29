@@ -13,7 +13,7 @@ import {
   KIES_BRONNEN,
   KiesBron,
   keuzesVoorBron,
-  kiesbareEigenRecepten,
+  eigenKeuzes,
   kiesbarePoolRecepten,
   startSoorten,
   vervangDoorPlanRecept,
@@ -104,6 +104,8 @@ export default function Kies() {
 
   const filter = { moment, kooktijden, stijlen, vermijd, soorten, zoek, taal };
 
+  // WEEK-371: geen eigen gerecht past bij kooktijd en keuken: toch alle eigen gerechten, met uitleg.
+  const eigenGefilterd = useMemo(() => eigenKeuzes(eigen, filter), [eigen, moment, kooktijden, stijlen, vermijd, soorten, zoek, taal]);
   const keuzes = useMemo<Keuze[]>(() => {
     const app: Keuze[] = kiesbarePoolRecepten(dbPool, filter).map((k) => ({
       id: k.recept.id,
@@ -114,7 +116,7 @@ export default function Kies() {
       eigen: false,
     }));
     const gezin = profiel ?? standaardProfiel();
-    const eigenKeuzes: Keuze[] = kiesbareEigenRecepten(eigen, filter).map((r) => ({
+    const gezinKeuzes: Keuze[] = eigenGefilterd.recepten.map((r) => ({
       id: r.id,
       naam: r.naam,
       soort: r.soort,
@@ -122,8 +124,8 @@ export default function Kies() {
       recept: eigenNaarPlanRecept(r, gezin),
       eigen: true,
     }));
-    return keuzesVoorBron(bron, app, eigenKeuzes);
-  }, [bron, dbPool, eigen, profiel, moment, kooktijden, stijlen, vermijd, soorten, zoek, taal]);
+    return keuzesVoorBron(bron, app, gezinKeuzes);
+  }, [bron, dbPool, eigenGefilterd, profiel, moment, kooktijden, stijlen, vermijd, soorten, zoek, taal]);
 
   // WEEK-272: geen gerecht op deze dag. Ingrediënten op de boodschappenlijst gaan weg; wat al in huis is, blijft.
   const geenGerecht = async () => {
@@ -225,6 +227,9 @@ export default function Kies() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.lijst}
         ListEmptyComponent={<Text style={s.leeg}>{bron === 'gezin' ? t('kies.gezinLeeg') : t('kies.leeg')}</Text>}
+        ListHeaderComponent={
+          bron !== 'app' && eigenGefilterd.buitenFilter ? <Text style={s.buitenFilter}>{t('kies.gezinBuitenFilter')}</Text> : null
+        }
         renderItem={({ item }) => (
           <Pressable
             style={s.rij}
@@ -251,6 +256,7 @@ export default function Kies() {
 }
 
 const s = StyleSheet.create({
+  buitenFilter: { color: '#7a3a06', backgroundColor: '#FDEBDD', borderRadius: 10, padding: 10, fontSize: 13, marginBottom: 8 },
   scherm: { flex: 1, padding: 16, gap: 12 },
   moment: { fontSize: 13, color: '#777', fontWeight: '600' },
   melding: { fontSize: 15, lineHeight: 22, color: '#333', backgroundColor: '#fff8e1', padding: 14, borderRadius: 12 },
