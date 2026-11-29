@@ -56,23 +56,6 @@ export async function inlogMet(aanbieder: Aanbieder): Promise<void> {
 }
 
 /**
- * Aanmelden met e-mail (WEEK-185): een anoniem toestel koppelt het adres aan zijn account,
- * anders krijgt de gebruiker een link om in te loggen. Geen wachtwoord nodig.
- */
-export async function stuurAanmeldMail(email: string, anoniem: boolean): Promise<void> {
-  const sb = supabase();
-  if (!sb) throw new Error('geen_backend');
-  const { redirectTo } = terugkeer();
-  if (anoniem) {
-    const { error } = await sb.auth.updateUser({ email });
-    if (error) throw error;
-    return;
-  }
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
-  if (error) throw error;
-}
-
-/**
  * Wacht tot het toestel aangemeld is met een account (niet meer anoniem), hoogstens `maxMs` (WEEK-231).
  * Op het web verwerkt Supabase de terugkeer zelf bij het laden; in de app zet luisterNaarTerugkeer de sessie.
  * Geeft false bij een fout in het terugkeeradres of als de tijd om is (bv. geannuleerd in de browser).

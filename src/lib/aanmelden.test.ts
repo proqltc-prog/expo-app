@@ -1,14 +1,13 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AANBIEDERS, AANMELDEN_MET_MAIL, aanmeldWijze, isAlGekoppeld, isGeldigEmail, leesTokensUitUrl, terugkeerAdres, terugkeerMetFout } from '@/lib/aanmelden';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AANBIEDERS, aanmeldWijze, isAlGekoppeld, leesTokensUitUrl, terugkeerAdres, terugkeerMetFout } from '@/lib/aanmelden';
+import { VERTALINGEN } from '@/i18n';
 
 describe('aanmelden (WEEK-166, WEEK-185, WEEK-225)', () => {
-  test('het aanmeldscherm biedt enkel Google aan (Apple: WEEK-227, Facebook bewust niet)', () => {
+  test('het aanmeldscherm biedt enkel Google aan (WEEK-225, WEEK-362)', () => {
     assert.deepEqual(AANBIEDERS, ['google']);
-  });
-
-  test('aanmelden met e-mail staat uit tot WEEK-226', () => {
-    assert.equal(AANMELDEN_MET_MAIL, false);
   });
 
   test('een anoniem toestel koppelt zijn gegevens aan het account', () => {
@@ -17,18 +16,6 @@ describe('aanmelden (WEEK-166, WEEK-185, WEEK-225)', () => {
 
   test('een toestel zonder anonieme sessie logt in op een bestaand account', () => {
     assert.equal(aanmeldWijze(false), 'inloggen');
-  });
-
-  test('een geldig e-mailadres wordt herkend', () => {
-    assert.equal(isGeldigEmail('naam@voorbeeld.be'), true);
-    assert.equal(isGeldigEmail('  naam@voorbeeld.be  '), true);
-  });
-
-  test('een ongeldig e-mailadres wordt geweigerd', () => {
-    assert.equal(isGeldigEmail(''), false);
-    assert.equal(isGeldigEmail('naam'), false);
-    assert.equal(isGeldigEmail('naam@voorbeeld'), false);
-    assert.equal(isGeldigEmail('na am@voorbeeld.be'), false);
   });
 
   test('op het web keert de aanbieder terug naar de tussenpagina aangemeld onder het basispad (WEEK-230, WEEK-231)', () => {
@@ -73,5 +60,37 @@ describe('WEEK-323: Google-account al gekoppeld aan een andere gebruiker', () =>
     assert.equal(isAlGekoppeld('famenu://aangemeld#access_token=a&refresh_token=b'), false);
     assert.equal(isAlGekoppeld('famenu://aangemeld#error=access_denied&error_code=otp_expired'), false);
     assert.equal(isAlGekoppeld('famenu://aangemeld'), false);
+  });
+});
+
+describe('geen aanmelden met e-mail, Apple of Facebook meer (WEEK-362)', () => {
+  const root = join(__dirname, '..', '..');
+  const welkom = readFileSync(join(root, 'app', 'welkom.tsx'), 'utf8');
+  const opslag = readFileSync(join(root, 'src', 'opslag', 'aanmelden.ts'), 'utf8');
+
+  test('het aanmeldscherm heeft geen e-mailstap en geen knoppen voor Apple of Facebook', () => {
+    assert.doesNotMatch(welkom, /logo-apple|logo-facebook|stuurAanmeldMail|'mail'|TextInput/);
+  });
+
+  test('de app verstuurt geen aanmeldmail meer', () => {
+    assert.doesNotMatch(opslag, /signInWithOtp|stuurAanmeldMail/);
+  });
+
+  test('de teksten voor e-mail, Apple en Facebook zijn weg in alle talen', () => {
+    for (const [taal, tekst] of Object.entries(VERTALINGEN)) {
+      for (const k of ['aanmelden.metApple', 'aanmelden.metFacebook', 'aanmelden.metMail', 'aanmelden.mailTitel', 'aanmelden.mailVeld']) {
+        assert.equal((tekst as Record<string, string>)[k], undefined, `${taal}: ${k}`);
+      }
+    }
+  });
+
+  test('regressie: aanmelden met Google en verder zonder account blijven op het scherm', () => {
+    assert.match(welkom, /AANBIEDERS\.map/);
+    assert.match(welkom, /metAanbieder\(aanbieder\)/);
+    assert.match(welkom, /onPress=\{verderZonder\}/);
+    for (const tekst of Object.values(VERTALINGEN)) {
+      assert.ok((tekst as Record<string, string>)['aanmelden.metGoogle']);
+      assert.ok((tekst as Record<string, string>)['welkom.alternatief']);
+    }
   });
 });

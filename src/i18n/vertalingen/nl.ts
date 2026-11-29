@@ -865,15 +865,6 @@ export const nl = {
   'aangemeld.bezig': 'Je wordt aangemeld…',
   'aangemeld.annuleren': 'Annuleren',
   'aanmelden.metGoogle': 'Aanmelden met Google',
-  'aanmelden.metApple': 'Aanmelden met Apple',
-  'aanmelden.metFacebook': 'Aanmelden met Facebook',
-  'aanmelden.metMail': 'Aanmelden met e-mail',
-  'aanmelden.mailTitel': 'Je e-mailadres',
-  'aanmelden.mailTekst': 'We sturen je een link om aan te melden. Geen wachtwoord nodig.',
-  'aanmelden.mailVeld': 'E-mailadres',
-  'aanmelden.mailVerstuur': 'Stuur link',
-  'aanmelden.mailFout': 'Vul een geldig e-mailadres in.',
-  'aanmelden.mailVerzonden': 'We stuurden een link naar je e-mail. Open die link om aan te melden.',
   'aanmelden.terug': 'Terug',
 } as const;
 
