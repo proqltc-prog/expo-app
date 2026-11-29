@@ -1,6 +1,6 @@
 // Virtuele frigo (WEEK-4): wat het gezin in huis heeft. Pure logica, zonder opslag.
 // Opslag op het toestel staat in src/opslag/frigo.ts.
-import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, INGREDIENT_CODES, ingredientNaam, naarDbCode } from '@/data/ingredienten';
+import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, INGREDIENT_CODES, ingredientNaam, naarDbCode, OUDE_NAMEN, WINKELNAMEN } from '@/data/ingredienten';
 import { TALEN, type Taal } from '@/i18n';
 import { stamSleutel } from '@/lib/stam';
 import { afdelingVan, LijstItem } from '@/lib/lijst';
@@ -291,6 +291,12 @@ function stamIndexNu(): Map<string, string> {
       if (k && !index.has(k)) index.set(k, code);
     }
   }
+  // WEEK-358: ook oude namen en winkelnamen in enkel- of meervoud ("patatten", "appelsienen").
+  const bekend = new Set(INGREDIENT_CODES);
+  for (const [naam, code] of [...OUDE_NAMEN, ...WINKELNAMEN]) {
+    const k = stamSleutel(naam);
+    if (k && bekend.has(code) && !index.has(k)) index.set(k, code);
+  }
   stamIndex = { aantal: INGREDIENT_CODES.length, eerste: INGREDIENT_CODES[0], index };
   return index;
 }
@@ -303,7 +309,10 @@ export function herkenIngredient(naam: string): string | undefined {
   const exact = dbCodeVanNaam(naam);
   if (exact) return exact;
   const k = stamSleutel(naam);
-  return k ? stamIndexNu().get(k) : undefined;
+  if (!k) return undefined;
+  const index = stamIndexNu();
+  // WEEK-358: een meervoud op -en van een woord dat zelf al op -n eindigt ("ajuinen" ↔ "ajuin") krijgt anders een andere stam.
+  return index.get(k) ?? index.get(stamSleutel(naam.trim().replace(/en$/iu, '')));
 }
 
 /** De databankcode van een frigo-item of ingrediënt: de eigen code, anders afgeleid van de naam in een taal (WEEK-160/353). */

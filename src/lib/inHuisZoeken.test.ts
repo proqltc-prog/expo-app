@@ -8,7 +8,7 @@ const label = (v: InHuisVoorstel) => (v.soort === 'ingredient' ? `i:${v.item.cod
 
 describe('één zoekveld in In huis (WEEK-353)', () => {
   test('leeg zoekveld: geen voorstellen', () => {
-    assert.deepEqual(inHuisVoorstellen('', 'nl', [eerder('Chips')]), []);
+    assert.deepEqual(inHuisVoorstellen('', 'nl', [eerder('Zakdoekjes')]), []);
     assert.deepEqual(inHuisVoorstellen('   ', 'nl', []), []);
   });
 
@@ -24,8 +24,8 @@ describe('één zoekveld in In huis (WEEK-353)', () => {
   });
 
   test('wat het gezin eerder toevoegde, verschijnt ook', () => {
-    const v = inHuisVoorstellen('chi', 'nl', [eerder('Chips'), eerder('Wc-papier')]);
-    assert.ok(v.some((x) => label(x) === 'e:Chips'));
+    const v = inHuisVoorstellen('zak', 'nl', [eerder('Zakdoekjes'), eerder('Wc-papier')]);
+    assert.ok(v.some((x) => label(x) === 'e:Zakdoekjes'));
     assert.ok(!v.some((x) => label(x) === 'e:Wc-papier'));
   });
 
@@ -35,7 +35,7 @@ describe('één zoekveld in In huis (WEEK-353)', () => {
   });
 
   test('een eerder product met precies die naam: geen dubbel "nieuw product"', () => {
-    const v = inHuisVoorstellen('chips', 'nl', [eerder('Chips')]);
+    const v = inHuisVoorstellen('zakdoekjes', 'nl', [eerder('Zakdoekjes')]);
     assert.ok(!v.some((x) => x.soort === 'nieuw'));
   });
 
@@ -53,8 +53,8 @@ describe('één zoekveld in In huis (WEEK-353)', () => {
   test('Enter kiest het exacte ingrediënt, anders het eerdere product, anders nieuw', () => {
     const a = inHuisVoorstellen('tomaten', 'nl', []);
     assert.equal(label(voorstelBijEnter(a, 'tomaten', 'nl')!), 'i:tomaat');
-    const b = inHuisVoorstellen('chips', 'nl', [eerder('Chips')]);
-    assert.equal(label(voorstelBijEnter(b, 'chips', 'nl')!), 'e:Chips');
+    const b = inHuisVoorstellen('zakdoekjes', 'nl', [eerder('Zakdoekjes')]);
+    assert.equal(label(voorstelBijEnter(b, 'zakdoekjes', 'nl')!), 'e:Zakdoekjes');
     const c = inHuisVoorstellen('Mijn jam', 'nl', []);
     assert.equal(label(voorstelBijEnter(c, 'Mijn jam', 'nl')!), 'n:Mijn jam');
     assert.equal(voorstelBijEnter([], '', 'nl'), undefined);

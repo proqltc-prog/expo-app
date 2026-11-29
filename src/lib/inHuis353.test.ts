@@ -57,4 +57,16 @@ describe('omzetting van bestaande producten (WEEK-353)', () => {
     assert.equal(f.bron, 'planner');
     assert.equal(f.code, 'spinazie');
   });
+
+  test('WEEK-358: een herkend product dat bij "overig" stond, komt in de afdeling van het ingrediënt; een gekozen afdeling blijft', () => {
+    const [a, b] = koppelBronnen([item('a', 'Ajuinen'), item('b', 'Beurre', { afdeling: 'diepvries' })]);
+    assert.equal(a.code, 'ui');
+    assert.equal(a.afdeling, 'groenten-fruit');
+    assert.equal(b.afdeling, 'diepvries');
+  });
+
+  test('WEEK-358: ook een product dat al een code had maar bij "overig" stond, krijgt de juiste afdeling', () => {
+    const [f] = koppelBronnen([item('a', 'Ajuinen', { code: 'ui', bron: 'planner' })]);
+    assert.equal(f.afdeling, 'groenten-fruit');
+  });
 });
