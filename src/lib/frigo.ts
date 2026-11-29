@@ -312,7 +312,16 @@ export function herkenIngredient(naam: string): string | undefined {
   if (!k) return undefined;
   const index = stamIndexNu();
   // WEEK-358: een meervoud op -en van een woord dat zelf al op -n eindigt ("ajuinen" ↔ "ajuin") krijgt anders een andere stam.
-  return index.get(k) ?? index.get(stamSleutel(naam.trim().replace(/en$/iu, '')));
+  const gevonden = index.get(k) ?? index.get(stamSleutel(naam.trim().replace(/en$/iu, '')));
+  if (gevonden) return gevonden;
+  // WEEK-364: een Frans of Engels meervoud in elk woord ("Cordons bleus" = cordon bleu, "fish sticks").
+  const enkelvoud = zonderMeervoud(naam);
+  return enkelvoud !== naam ? (dbCodeVanNaam(enkelvoud) ?? index.get(stamSleutel(enkelvoud))) : undefined;
+}
+
+/** WEEK-364: de -s of -x weg op het einde van elk woord van minstens 4 letters ("cordons bleus" → "cordon bleu"). */
+export function zonderMeervoud(naam: string): string {
+  return naam.trim().replace(/(\p{L}{3,})[sx](?=$|[^\p{L}\p{N}])/giu, '$1');
 }
 
 /** De databankcode van een frigo-item of ingrediënt: de eigen code, anders afgeleid van de naam in een taal (WEEK-160/353). */
