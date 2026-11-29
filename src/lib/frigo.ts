@@ -327,7 +327,11 @@ function herkenNu(naam: string): string | undefined {
   if (gevonden) return gevonden;
   // WEEK-364: een Frans of Engels meervoud in elk woord ("Cordons bleus" = cordon bleu, "fish sticks").
   const enkelvoud = zonderMeervoud(naam);
-  return enkelvoud !== naam ? (dbCodeVanNaam(enkelvoud) ?? index.get(stamSleutel(enkelvoud))) : undefined;
+  const viaMeervoud = enkelvoud !== naam ? (dbCodeVanNaam(enkelvoud) ?? index.get(stamSleutel(enkelvoud))) : undefined;
+  if (viaMeervoud) return viaMeervoud;
+  // WEEK-373: een enkelvoud van een ingrediënt dat in het meervoud heet ("champignon" = champignons, "kipnugget").
+  const kaal = naam.trim();
+  return /\p{L}$/u.test(kaal) ? (dbCodeVanNaam(`${kaal}s`) ?? dbCodeVanNaam(`${kaal}en`)) : undefined;
 }
 
 /** WEEK-364: de -s of -x weg op het einde van elk woord van minstens 4 letters ("cordons bleus" → "cordon bleu"). */

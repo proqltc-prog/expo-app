@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { hoeveelheidTekst, type Sleutel } from '@/i18n';
-import { hoeveelheidVan, KASTICKETS_PER_DAG, ticketMistHoeveelheid, wisselKeuze, type TicketFout, type TicketRegel } from '@/lib/kasticket';
+import { hoeveelheidVan, KASTICKETS_PER_DAG, ticketMistHoeveelheid, type TicketFout } from '@/lib/kasticket';
+import { deelTicketIn, kiesGroep, type IngedeeldeRegel, type TicketGroep } from '@/lib/kasticketLijst';
+import type { FrigoItem } from '@/lib/frigo';
 import { leesKasticketUitFoto } from '@/opslag/kasticket';
 import { kiesFoto, type FotoBron } from '@/opslag/receptFoto';
 import { useTaal } from '@/ui/taal';
@@ -15,11 +17,16 @@ const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const ORANJE = '#B54708';
 
-type Stand = { soort: 'kies' } | { soort: 'bezig' } | { soort: 'fout'; fout: TicketFout | 'geenToestemming' } | { soort: 'nakijken'; regels: TicketRegel[] };
+type Stand =
+  | { soort: 'kies' }
+  | { soort: 'bezig' }
+  | { soort: 'fout'; fout: TicketFout | 'geenToestemming' }
+  | { soort: 'nakijken'; regels: IngedeeldeRegel[]; dag: string; lijstOpen: boolean };
 
-type Props = { zichtbaar: boolean; onSluit: () => void; onToevoegen: (regels: TicketRegel[]) => void };
+/** WEEK-373: wat al in huis ligt (om te zien wat op de dag van het ticket via de boodschappenlijst kwam). */
+type Props = { zichtbaar: boolean; frigo: readonly FrigoItem[]; onSluit: () => void; onToevoegen: (regels: IngedeeldeRegel[], dag: string) => void };
 
-export function KasticketVenster({ zichtbaar, onSluit, onToevoegen }: Props) {
+export function KasticketVenster({ zichtbaar, frigo, onSluit, onToevoegen }: Props) {
   const { t, tn, taal } = useTaal();
   const [stand, setStand] = useState<Stand>({ soort: 'kies' });
 
@@ -33,7 +40,10 @@ export function KasticketVenster({ zichtbaar, onSluit, onToevoegen }: Props) {
     if (!foto) return;
     setStand({ soort: 'bezig' });
     const uit = await leesKasticketUitFoto(foto, taal);
-    setStand(uit.ok ? { soort: 'nakijken', regels: uit.regels } : { soort: 'fout', fout: uit.fout });
+    if (!uit.ok) return setStand({ soort: 'fout', fout: uit.fout });
+    const regels = deelTicketIn(uit.regels, frigo, uit.dag);
+    // Zijn er ook extra's, dan staat "Al in huis" dicht; anders open.
+    setStand({ soort: 'nakijken', regels, dag: uit.dag, lijstOpen: !regels.some((r) => r.groep === 'extra') });
   };
 
   const gekozen = stand.soort === 'nakijken' ? stand.regels.filter((r) => r.gekozen).length : 0;
@@ -91,36 +101,77 @@ export function KasticketVenster({ zichtbaar, onSluit, onToevoegen }: Props) {
             <>
               <Text style={s.uitleg}>{t('kasticket.nakijkUitleg')}</Text>
               <ScrollView style={s.lijst} contentContainerStyle={{ gap: 6 }}>
-                {stand.regels.map((r) => {
-                  const h = hoeveelheidVan(r);
-                  return (
-                    <Pressable
-                      key={r.id}
-                      style={[s.rij, r.gekozen && s.rijAan]}
-                      onPress={() => setStand({ soort: 'nakijken', regels: wisselKeuze(stand.regels, r.id) })}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: r.gekozen }}
-                      accessibilityLabel={r.naam}
-                    >
-                      <Ionicons name={r.gekozen ? 'checkbox' : 'square-outline'} size={22} color={r.gekozen ? KLEUR : MUTED} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={s.naam} numberOfLines={2}>{r.naam}</Text>
-                        <Text style={s.tekst} numberOfLines={1}>
-                          {r.tekst}
-                          {r.code ? `  ·  ${t('kasticket.teltMee')}` : ''}
-                        </Text>
+                {(() => {
+                  const extra = stand.regels.filter((r) => r.groep === 'extra');
+                  const lijst = stand.regels.filter((r) => r.groep === 'lijst');
+                  // WEEK-373: twee groepen enkel als beide iets bevatten; anders één gewone lijst zoals vroeger.
+                  const metGroepen = extra.length > 0 && lijst.length > 0;
+                  const zet = (regels: IngedeeldeRegel[]) => setStand({ ...stand, regels });
+                  const rij = (r: IngedeeldeRegel) => {
+                    const h = hoeveelheidVan(r);
+                    return (
+                      <Pressable
+                        key={r.id}
+                        style={[s.rij, r.gekozen && s.rijAan]}
+                        onPress={() => zet(stand.regels.map((x) => (x.id === r.id ? { ...x, gekozen: !x.gekozen } : x)))}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: r.gekozen }}
+                        accessibilityLabel={r.naam}
+                      >
+                        <Ionicons name={r.gekozen ? 'checkbox' : 'square-outline'} size={22} color={r.gekozen ? KLEUR : MUTED} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={s.naam} numberOfLines={2}>{r.naam}</Text>
+                          <Text style={s.tekst} numberOfLines={1}>
+                            {r.tekst}
+                            {r.code ? `  ·  ${t('kasticket.teltMee')}` : ''}
+                          </Text>
+                        </View>
+                        {h.hoeveelheid !== undefined && <Text style={s.hoeveel}>{hoeveelheidTekst(taal, h.hoeveelheid, h.eenheid)}</Text>}
+                        {/* WEEK-357: telt mee voor gerechten, maar het ticket vermeldt geen aantal of gewicht. */}
+                        {ticketMistHoeveelheid(r) && <Text style={s.ontbreekt}>{t('frigo.hoeveelheidOntbreekt')}</Text>}
+                      </Pressable>
+                    );
+                  };
+                  const kop = (groep: TicketGroep, regels: IngedeeldeRegel[], open: boolean, wissel?: () => void) => {
+                    const allesAan = regels.every((r) => r.gekozen);
+                    return (
+                      <View style={s.groepKop}>
+                        <Pressable style={s.groepTitel} onPress={wissel} disabled={!wissel} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+                          <Text style={s.groepNaam}>{t(groep === 'extra' ? 'kasticket.groepExtra' : 'kasticket.groepLijst')}</Text>
+                          <Text style={s.groepTeller}>{regels.length}</Text>
+                          {wissel && <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={MUTED} />}
+                        </Pressable>
+                        <Pressable onPress={() => zet(kiesGroep(stand.regels, groep, !allesAan))} accessibilityRole="button" hitSlop={8}>
+                          <Text style={s.alles}>{t(allesAan ? 'kasticket.allesUit' : 'kasticket.allesKiezen')}</Text>
+                        </Pressable>
                       </View>
-                      {h.hoeveelheid !== undefined && <Text style={s.hoeveel}>{hoeveelheidTekst(taal, h.hoeveelheid, h.eenheid)}</Text>}
-                      {/* WEEK-357: telt mee voor gerechten, maar het ticket vermeldt geen aantal of gewicht. */}
-                      {ticketMistHoeveelheid(r) && <Text style={s.ontbreekt}>{t('frigo.hoeveelheidOntbreekt')}</Text>}
-                    </Pressable>
+                    );
+                  };
+                  if (!metGroepen) {
+                    const groep: TicketGroep = lijst.length ? 'lijst' : 'extra';
+                    return (
+                      <>
+                        {lijst.length > 0 && <Text style={s.lijstUitleg}>{t('kasticket.lijstUitleg')}</Text>}
+                        {kop(groep, stand.regels, true)}
+                        {stand.regels.map(rij)}
+                      </>
+                    );
+                  }
+                  return (
+                    <>
+                      {kop('extra', extra, true)}
+                      {extra.map(rij)}
+                      {kop('lijst', lijst, stand.lijstOpen, () => setStand({ ...stand, lijstOpen: !stand.lijstOpen }))}
+                      {stand.lijstOpen && <Text style={s.lijstUitleg}>{t('kasticket.lijstUitleg')}</Text>}
+                      {stand.lijstOpen && lijst.map(rij)}
+                    </>
                   );
-                })}
+                })()}
               </ScrollView>
               <Pressable
                 style={[s.knop, !gekozen && s.knopUit]}
                 disabled={!gekozen}
-                onPress={() => onToevoegen(stand.regels)}
+                onPress={() => onToevoegen(stand.regels, stand.dag)}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !gekozen }}
               >
@@ -154,5 +205,11 @@ const s = StyleSheet.create({
   naam: { fontSize: 15, fontWeight: '700', color: INKT },
   tekst: { fontSize: 12, color: MUTED, marginTop: 2 },
   hoeveel: { fontSize: 14, color: MUTED, flexShrink: 0 },
+  groepKop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  groepTitel: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
+  groepNaam: { fontSize: 15, fontWeight: '800', color: INKT, flexShrink: 1 },
+  groepTeller: { fontSize: 13, fontWeight: '700', color: MUTED },
+  alles: { fontSize: 13, fontWeight: '700', color: KLEUR },
+  lijstUitleg: { fontSize: 12, color: MUTED },
   ontbreekt: { fontSize: 12, fontWeight: '700', color: ORANJE, flexShrink: 0, maxWidth: 110, textAlign: 'right' },
 });

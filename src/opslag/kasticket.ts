@@ -6,8 +6,9 @@ import { verklein, type Foto } from '@/opslag/receptFoto';
 import { supabase, zorgVoorSessie } from '@/opslag/supabase';
 import { statistiekVelden } from '@/lib/prijsstatistiek';
 import { laadToestemming } from '@/opslag/prijsstatistiek';
+import { ticketDag } from '@/lib/kasticketLijst';
 
-export async function leesKasticketUitFoto(foto: Foto, taal: Taal): Promise<{ ok: true; regels: TicketRegel[] } | { ok: false; fout: TicketFout }> {
+export async function leesKasticketUitFoto(foto: Foto, taal: Taal): Promise<{ ok: true; regels: TicketRegel[]; dag: string } | { ok: false; fout: TicketFout }> {
   const sb = supabase();
   if (!sb) return { ok: false, fout: 'geen_verbinding' };
   let beeld: string | undefined;
@@ -28,7 +29,8 @@ export async function leesKasticketUitFoto(foto: Foto, taal: Taal): Promise<{ ok
       return { ok: false, fout: alsTicketFout((body as { fout?: unknown } | undefined)?.fout) };
     }
     const regels = leesKasticket(data?.ticket, taal);
-    return regels ? { ok: true, regels } : { ok: false, fout: 'geen_ticket' };
+    // WEEK-373: de dag van het ticket (of vandaag), om te zien wat die dag al via de boodschappenlijst in huis kwam.
+    return regels ? { ok: true, regels, dag: ticketDag(data?.ticket, new Date()) } : { ok: false, fout: 'geen_ticket' };
   } catch {
     return { ok: false, fout: 'geen_verbinding' };
   }

@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.187.0] – 2026-11-29
+
+**Jira:** [WEEK-373](https://proqltc-1791495894841.atlassian.net/browse/WEEK-373) · **Confluence:** [WEEK-373](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670890)
+
+- Kasticket telt niets dubbel: wat je op de dag van het ticket al afvinkte op je boodschappenlijst, staat apart onder "Al in huis via boodschappenlijst" (niet aangevinkt, dichtgeklapt). Vink je het toch aan, dan neemt In huis de hoeveelheid van het ticket over in plaats van ze erbij te tellen.
+- Extra gekochte producten staan bovenaan onder "Extra gekocht"; per groep kan je alles selecteren of deselecteren.
+- "Champignon" in het enkelvoud wordt nu herkend als champignons.
+
 ## [0.186.1] – 2026-11-29
 
 **Jira:** [WEEK-372](https://proqltc-1791495894841.atlassian.net/browse/WEEK-372) · **Confluence:** [WEEK-372](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30736386)
