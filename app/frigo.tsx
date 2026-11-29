@@ -2,35 +2,32 @@ import { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { aantalProducten, FrigoItem, FrigoRegel, frigoSecties, LosWijziging, regelsInTaal, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
+import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIngredient, LosWijziging, regelsInTaal, teltVoorRecepten, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
 import { datumToestel, houdbaarStatus, vandaag } from '@/lib/houdbaarheid';
 import { DatumKiezer } from '@/ui/datumKiezer';
 import { markeerOntbrekend } from '@/lib/planner/status';
 import { wijzigPlan } from '@/opslag/plan';
 import { koppelingGedaan, laadFrigo, wijzigFrigo, zetKoppelingGedaan } from '@/opslag/frigo';
 import { wisselGroep, zichtbareRegels } from '@/lib/groepen';
-import { aantalSheet, CatalogusItem, koppelBronnen, legeTabUitleg, sheets, sheetThema, voegLosToe, voegPlannerToe } from '@/lib/frigoSheets';
+import { CatalogusItem, koppelBronnen, legeTabUitleg, sheetThema, voegLosToe, voegPlannerToe } from '@/lib/frigoSheets';
 import { bijWijziging } from '@/opslag/sync';
 import { datumKort, dagSleutel, hoeveelheidTekst, Sleutel } from '@/i18n';
-import { ingredientNaam, dbCodeVan } from '@/data/ingredienten';
 import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { LosPopup, PopupOpties } from '@/ui/losPopup';
-import { ProductInvoer } from '@/ui/productInvoer';
-import { SheetSchakelaar } from '@/ui/sheetSchakelaar';
+import { InHuisInvoer } from '@/ui/inHuisInvoer';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
 import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen';
 import { laadLijst } from '@/opslag/lijst';
 import type { LijstItem } from '@/lib/lijst';
-import { andereWeergave, toonGroepering, weergaveVoorSheet, ZOEKEN_STANDAARD_OPEN } from '@/lib/lijstKop';
+import { andereWeergave, ZOEKEN_STANDAARD_OPEN } from '@/lib/lijstKop';
 import type { Weergave } from '@/lib/lijst';
 import { frigoPerGerecht } from '@/lib/frigoPerGerecht';
 import { openBevestigdeDagen } from '@/lib/planner/dagBevestigen';
 import { inTaal } from '@/lib/planner/vertaal';
 import type { Weekplan } from '@/lib/planner/types';
 import { laadPlan } from '@/opslag/plan';
-import { frigoBron } from '@/lib/frigo';
 import { totaleHoeveelheid, verlaagReceptHoeveelheid, type TerugOpLijst } from '@/lib/lijstNaFrigo';
 import { zetLijstNaFrigo } from '@/opslag/lijstBijPlan';
 
@@ -49,8 +46,6 @@ export default function Frigo() {
   // WEEK-177: uitleg via een infoknop rechtsboven in de koptekst; de tekst beschrijft beide sheets.
   const { popup } = usePaginaInfo({ tekst: t('pagina.frigoInfo'), kleur: KLEUR, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [frigo, setFrigo] = useState<FrigoItem[]>([]);
-  // De twee sheets (WEEK-71 deel 2): planner-frigo en losse producten.
-  const [sheet, setSheet] = useState<'planner' | 'los'>('planner');
   // De popup voor een los product (WEEK-181/182): nieuw of bewerken; null = dicht. bewerkIds leeg = nieuw product.
   const [losPopup, setLosPopup] = useState<PopupOpties | null>(null);
   const [bewerkIds, setBewerkIds] = useState<string[] | null>(null);
@@ -104,7 +99,7 @@ export default function Frigo() {
   // WEEK-288: een eerder product neemt de vorige hoeveelheid, eenheid en categorie mee.
   const openNieuwLos = (naam: string, v?: LosVoorstel) => {
     setBewerkIds(null);
-    setLosPopup({ sleutel: `nieuw-${Date.now()}`, titel: t('frigo.toevoegenKop'), naam, hoeveelheid: v?.hoeveelheid, eenheid: v?.eenheid, afdeling: v?.afdeling ?? 'overig', toonEenheid: true, toonCategorie: true, toonHoudbaar: true });
+    setLosPopup({ sleutel: `nieuw-${Date.now()}`, titel: t('frigo.toevoegenKop'), naam, hoeveelheid: v?.hoeveelheid, eenheid: v?.eenheid, afdeling: v?.afdeling ?? 'overig', toonEenheid: true, toonCategorie: true, toonHoudbaar: true, accent: KLEUR });
   };
 
   // Het potloodje naast een los product (WEEK-181): dezelfde popup, met de huidige waarden.
@@ -122,6 +117,7 @@ export default function Frigo() {
       toonEenheid: true,
       toonCategorie: true,
       toonHoudbaar: true,
+      accent: KLEUR, // WEEK-353: één kleur in In huis
     });
   };
 
@@ -173,10 +169,13 @@ export default function Frigo() {
       return;
     }
     onthoudLosVoorstel({ naam: opties.naam, hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling }).then(setBewaardeVoorstellen);
+    // WEEK-353: is de naam een gekend ingrediënt, dan krijgt het product zijn code en telt het mee voor de gerechten.
+    const code = herkenIngredient(opties.naam);
     setFrigo(
-      await wijzigFrigo((f) =>
-        voegLosToe(f, opties.naam, new Date(), { hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling, houdbaarTot: w.houdbaarTot })
-      )
+      await wijzigFrigo((f) => {
+        const extra = { hoeveelheid: w.hoeveelheid, eenheid: w.eenheid, afdeling: w.afdeling, houdbaarTot: w.houdbaarTot };
+        return voegLosToe(f, opties.naam, new Date(), extra).map((x, i, alle) => (code && i === alle.length - 1 ? { ...x, bron: 'planner' as const, code } : x));
+      })
     );
   };
 
@@ -195,8 +194,8 @@ export default function Frigo() {
     });
     setFrigo(na);
     await wijzigPlan((plan) => markeerOntbrekend(plan, verwijderd, na));
-    // WEEK-322: enkel een product van de weekplanner kan een gerecht iets doen missen; losse producten niet.
-    if (verwijderd.some((f) => frigoBron(f) === 'planner')) await werkLijstBij();
+    // WEEK-322/353: enkel een product dat meetelt voor de gerechten, kan een gerecht iets doen missen.
+    if (verwijderd.some(teltVoorRecepten)) await werkLijstBij();
   };
 
   // Houdbaarheid (WEEK-20): geldt voor het oudste exemplaar, dat eerst in de frigo stond (ids[0]).
@@ -210,8 +209,9 @@ export default function Frigo() {
     setFrigo(await wijzigFrigo((f) => zetHoudbaarheid(f, id, undefined)));
   };
 
-  const zichtbaar = sheet === 'planner' ? sheets(frigo).planner : sheets(frigo).los;
-  const groep = weergaveVoorSheet(sheet, weergave);
+  // WEEK-353: één lijst met alles wat in huis is; geen tabbladen meer.
+  const zichtbaar = frigo;
+  const groep = weergave;
   const secties = useMemo(
     () =>
       groep === 'recept'
@@ -224,11 +224,15 @@ export default function Frigo() {
             data: zichtbareRegels(regelsInTaal(g.regels, zichtbaar, taal), g.sleutel, uitgeklapt),
           }))
         : frigoSecties(zichtbaar).map((s) => ({ key: s.afdeling, sleutel: s.afdeling as string, regels: regelsInTaal(s.regels, zichtbaar, taal), title: t(`afdeling.${s.afdeling}` as Sleutel), data: zichtbareRegels(regelsInTaal(s.regels, zichtbaar, taal), s.afdeling, uitgeklapt) })),
-    [frigo, sheet, taal, uitgeklapt, groep, plan]
+    [frigo, taal, uitgeklapt, groep, plan]
   );
   const aantal = aantalProducten(zichtbaar);
-  // Accentkleur van de actieve sheet: petrol voor planner-frigo, oranje voor losse producten (WEEK-75).
-  const thema = sheetThema(sheet);
+  // WEEK-353: één kleur (petrol), zoals het weekmenu.
+  const thema = sheetThema('planner');
+  const perId = useMemo(() => new Map(frigo.map((f) => [f.id, f])), [frigo]);
+  // Het potloodje: een ingrediënt met vaste eenheid (van het weekmenu of uit de app) past enkel de hoeveelheid aan;
+  // al de rest (ook gescande producten) hoeveelheid, eenheid, categorie en houdbaarheid.
+  const vasteEenheid = (regel: FrigoRegel) => regel.ids.every((id) => { const f = perId.get(id); return !!f?.code && !!f.eenheid; });
 
   // WEEK-286: één compacte regel met de teller, het zoekicoon en (bij andere producten) de scanner; het veld klapt open.
   const kop = (
@@ -238,7 +242,7 @@ export default function Frigo() {
         <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
           {aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
         </Text>
-        {toonGroepering(sheet) && (
+        {(
           <Pressable
             style={[s.groepKnop, { backgroundColor: thema.accentZacht }]}
             onPress={() => setWeergave(andereWeergave(weergave))}
@@ -257,19 +261,18 @@ export default function Frigo() {
           aan={zoekOpen}
           onPress={() => setZoekOpen((o) => !o)}
         />
-        {/* Scannen vanaf In huis (WEEK-47), enkel bij andere producten zoals voorheen. */}
-        {sheet === 'los' && <IcoonKnop naam="camera-outline" label={t('frigo.scan')} kleur={thema.accent} onPress={() => router.navigate('/scan?van=frigo')} />}
+        {/* Scannen vanaf In huis (WEEK-47); WEEK-353: altijd. */}
+        <IcoonKnop naam="camera-outline" label={t('frigo.scan')} kleur={thema.accent} onPress={() => router.navigate('/scan?van=frigo')} />
       </View>
       {zoekOpen && (
-        <ProductInvoer
-          sheet={sheet}
+        <InHuisInvoer
           accent={thema.accent}
           accentZacht={thema.accentZacht}
-          staatOp={(code) => sheets(frigo).planner.some((f) => (f.code ? dbCodeVan(f.code) === code : f.naam.toLowerCase() === ingredientNaam(code, taal).toLowerCase()))}
-          onReceptKies={(item, h) => voegCatalogusToe(item, h)}
-          onLosPlus={openNieuwLos}
-          losVoorstellen={voegSamen(bewaardeVoorstellen, uitFrigo(frigo), uitLijst(lijstItems))}
-          losStaatOp={(naam) => staatErAl(sheets(frigo).los.map((f) => f.naam), naam)}
+          eerder={voegSamen(bewaardeVoorstellen, uitFrigo(frigo), uitLijst(lijstItems))}
+          ingredientInHuis={(code) => frigo.some((f) => codeVan(f) === code)}
+          productInHuis={(naam) => staatErAl(frigo.map((f) => f.naam), naam)}
+          onIngredient={(item, h) => voegCatalogusToe(item, h)}
+          onProduct={openNieuwLos}
           autoFocus
         />
       )}
@@ -329,13 +332,7 @@ export default function Frigo() {
       {/* Tabbladen bovenaan: altijd zichtbaar, ook als de lijst scrolt. */}
       {/* Schakelaar met een verhoogd actief vlak; de kleurstreep eronder hoort bij de actieve sheet (WEEK-75). */}
       {/* WEEK-240: geen tweede paginatitel meer; de titel staat al bovenaan het scherm. */}
-      <SheetSchakelaar
-        sheet={sheet}
-        onKies={setSheet}
-        labels={{ planner: t('frigo.sheetPlanner'), los: t('frigo.sheetLos') }}
-        aantallen={{ planner: aantalSheet(frigo, 'planner'), los: aantalSheet(frigo, 'los') }}
-      />
-      <View style={[s.streep, { backgroundColor: thema.accent }]} />
+
       {/* De kop (sheets, zoeken, invoer) scrolt mee met de lijst. */}
       <SectionList
         sections={secties}
@@ -372,13 +369,13 @@ export default function Frigo() {
                 {item.hoeveelheid ? <Text style={s.hoeveelheid}>{hoeveelheidTekst(taal, item.hoeveelheid, item.eenheid)}</Text> : null}
                 {/* Potloodje: los product (WEEK-181) of receptingrediënt, enkel hoeveelheid en eenheid (WEEK-222). */}
                 <Pressable
-                  style={[s.potlood, sheet === 'planner' && s.potloodRecept]}
-                  onPress={() => (sheet === 'los' ? openBewerk(item) : openBewerkRecept(item))}
+                  style={[s.potlood, s.potloodRecept]}
+                  onPress={() => (vasteEenheid(item) ? openBewerkRecept(item) : openBewerk(item))}
                   accessibilityRole="button"
                   accessibilityLabel={t('frigo.bewerkNaam', { naam: item.naam })}
                   hitSlop={8}
                 >
-                  <Ionicons name="create-outline" size={18} color={sheet === 'los' ? ORANJE : KLEUR} />
+                  <Ionicons name="create-outline" size={18} color={KLEUR} />
                 </Pressable>
                 <Pressable
                   style={s.weg}
@@ -393,7 +390,7 @@ export default function Frigo() {
               {/* Houdbaarheid (WEEK-20): een echte datum invullen of van de verpakking overnemen; geen schatting. */}
               {/* WEEK-181: bij losse producten wijzig je houdbaarheid via het potloodje, dus hier enkel bij de planner-frigo. */}
               {/* WEEK-242: een kalendericoon; de gekozen datum staat ernaast in het formaat van het toestel. */}
-              {sheet === 'planner' && (
+              {(
                 <View style={s.houdbaarRij}>
                   <Pressable
                     style={s.houdbaarKies}

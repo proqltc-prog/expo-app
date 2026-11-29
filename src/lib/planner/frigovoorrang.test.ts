@@ -142,7 +142,8 @@ describe('frigoScoreIngredienten: vergelijkt op databankcode (WEEK-206)', () => 
     assert.equal(frigoScoreIngredienten([{ naam: 'mysterieus kruid' }], [f('ander kruid', 1, 'stuk', 1)], NU), 0);
     assert.equal(frigoScoreNamen(['spinazie'], frigo, NU), 4);
   });
-  test('losse producten tellen nooit mee (regressie WEEK-158)', () => {
-    assert.equal(frigoScoreIngredienten([{ naam: 'spinazie', code: 'spinazie' }], [f('spinazie', 200, 'g', 3, { code: 'spinazie', bron: 'los' })], NU), 0);
+  test('WEEK-353: andere producten die een gekend ingrediënt zijn, tellen nu ook mee (vroeger niet, WEEK-158)', () => {
+    assert.ok(frigoScoreIngredienten([{ naam: 'spinazie', code: 'spinazie' }], [f('spinazie', 200, 'g', 3, { code: 'spinazie', bron: 'los' })], NU) > 0);
+    assert.equal(frigoScoreIngredienten([{ naam: 'spinazie', code: 'spinazie' }], [f('Ferrero – Nutella', 200, 'g', 3, { bron: 'los' })], NU), 0);
   });
 });

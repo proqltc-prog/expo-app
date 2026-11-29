@@ -1,7 +1,8 @@
 // Virtuele frigo (WEEK-4): wat het gezin in huis heeft. Pure logica, zonder opslag.
 // Opslag op het toestel staat in src/opslag/frigo.ts.
-import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, ingredientNaam, naarDbCode } from '@/data/ingredienten';
-import type { Taal } from '@/i18n';
+import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, INGREDIENT_CODES, ingredientNaam, naarDbCode } from '@/data/ingredienten';
+import { TALEN, type Taal } from '@/i18n';
+import { stamSleutel } from '@/lib/stam';
 import { afdelingVan, LijstItem } from '@/lib/lijst';
 import type { Product } from '@/lib/openfoodfacts';
 import { isoDatum, leesDatum } from '@/lib/houdbaarheid';
@@ -278,9 +279,36 @@ export function omrekenFactor(van: string | undefined, naar: string | undefined)
   return a.basis / b.basis;
 }
 
-/** De databankcode van een frigo-item of ingrediënt: de eigen code, anders afgeleid van de naam in een taal (WEEK-160). */
+// WEEK-353: de stamsleutels van alle ingrediëntnamen in elke taal. De lijst van ingrediënten kan uit de databank aangevuld
+// worden terwijl de app draait; daarom opnieuw opbouwen als het aantal verandert.
+let stamIndex: { aantal: number; eerste?: string; index: Map<string, string> } | null = null;
+function stamIndexNu(): Map<string, string> {
+  if (stamIndex && stamIndex.aantal === INGREDIENT_CODES.length && stamIndex.eerste === INGREDIENT_CODES[0]) return stamIndex.index;
+  const index = new Map<string, string>();
+  for (const code of INGREDIENT_CODES) {
+    for (const taal of TALEN) {
+      const k = stamSleutel(ingredientNaam(code, taal));
+      if (k && !index.has(k)) index.set(k, code);
+    }
+  }
+  stamIndex = { aantal: INGREDIENT_CODES.length, eerste: INGREDIENT_CODES[0], index };
+  return index;
+}
+
+/**
+ * WEEK-353: welk gekend ingrediënt is dit, op naam? Eerst de exacte naam in een van de talen (ook oude namen, WEEK-343),
+ * dan dezelfde naam in enkel- of meervoud ("Courgettes" = courgette, "aardappelen" = aardappel). Merknamen niet.
+ */
+export function herkenIngredient(naam: string): string | undefined {
+  const exact = dbCodeVanNaam(naam);
+  if (exact) return exact;
+  const k = stamSleutel(naam);
+  return k ? stamIndexNu().get(k) : undefined;
+}
+
+/** De databankcode van een frigo-item of ingrediënt: de eigen code, anders afgeleid van de naam in een taal (WEEK-160/353). */
 export function codeVan(x: { naam: string; code?: string }): string | undefined {
-  return x.code ? dbCodeVan(x.code) : dbCodeVanNaam(x.naam);
+  return x.code ? dbCodeVan(x.code) : herkenIngredient(x.naam);
 }
 
 /**
@@ -315,11 +343,17 @@ export function pastBij(f: FrigoItem, ing: Benodigd): boolean {
 }
 
 /**
- * Enkel de producten van de planner (van de lijst of uit de catalogus) tellen mee voor recepten van de weekplanner.
- * Losse producten worden nooit voor een recept gebruikt: die beheert de gebruiker zelf (WEEK-158).
+ * WEEK-353: telt dit product mee voor de gerechten (voorrang in het weekmenu, "in huis" bij de bereiding, verbruik bij Gekookt)?
+ * Ja voor alles van het weekmenu, en voor elk ander product dat een gekend ingrediënt is (vroeger nooit, WEEK-158).
+ * Een merkproduct zoals "Ferrero – Nutella" telt niet.
  */
+export function teltVoorRecepten(f: FrigoItem): boolean {
+  return frigoBron(f) === 'planner' || codeVan(f) !== undefined;
+}
+
+/** De producten in huis die meetellen voor de gerechten (WEEK-353: alle gekende ingrediënten). */
 export function receptFrigo(frigo: readonly FrigoItem[]): FrigoItem[] {
-  return frigo.filter((f) => frigoBron(f) === 'planner');
+  return frigo.filter(teltVoorRecepten);
 }
 
 /**
@@ -335,8 +369,8 @@ export function verbruik(frigo: readonly FrigoItem[], ingredienten: readonly Ben
   for (const ing of ingredienten) {
     // Hoeveelheid van het recept, in de eenheid van het ingrediënt.
     let nodig = ing.hoeveelheid !== undefined && ing.hoeveelheid > 0 ? ing.hoeveelheid : undefined;
-    // Losse producten (WEEK-71) tellen niet mee: die beheert de gebruiker zelf.
-    const kandidaten = rest.filter((f) => frigoBron(f) === 'planner' && pastBij(f, ing)).sort((a, b) => a.toegevoegdOp.localeCompare(b.toegevoegdOp));
+    // WEEK-353: elk product in huis dat een gekend ingrediënt is, telt mee (vroeger enkel die van het weekmenu).
+    const kandidaten = rest.filter((f) => teltVoorRecepten(f) && pastBij(f, ing)).sort((a, b) => a.toegevoegdOp.localeCompare(b.toegevoegdOp));
     for (const f of kandidaten) {
       if (nodig === undefined) {
         if (f.hoeveelheid !== undefined) continue;

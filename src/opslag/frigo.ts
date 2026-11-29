@@ -27,7 +27,8 @@ export function wijzigFrigo(wijziging: (frigo: FrigoItem[]) => FrigoItem[]): Pro
 }
 
 // WEEK-204: nieuwe sleutel, zodat de koppeling op elk toestel nog één keer draait en verkeerd ingedeelde items herstelt.
-const SLEUTEL_KOPPELING = 'famenu.frigoBronKoppeling.v2';
+// WEEK-353: opnieuw (v3): andere producten die een gekend ingrediënt zijn, krijgen hun code (In huis wordt één lijst).
+const SLEUTEL_KOPPELING = 'famenu.frigoBronKoppeling.v3';
 
 /** Is de eenmalige koppeling van de bestaande frigo al gedaan (WEEK-71 deel 2)? */
 export async function koppelingGedaan(): Promise<boolean> {

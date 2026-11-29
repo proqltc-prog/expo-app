@@ -1,0 +1,154 @@
+// WEEK-353: één zoekveld in In huis met aanvulling: gekende ingrediënten (tellen mee voor de gerechten), wat het gezin
+// eerder toevoegde, en "toevoegen als nieuw product". Een ingrediënt kies je met een hoeveelheid in zijn vaste eenheid.
+import { ReactNode, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { eenheidVan } from '@/data/ingredienten';
+import { eenheidNaam } from '@/i18n';
+import { leesHoeveelheid } from '@/lib/frigo';
+import type { CatalogusItem } from '@/lib/frigoSheets';
+import { inHuisVoorstellen, voorstelBijEnter, type InHuisVoorstel } from '@/lib/inHuisZoeken';
+import type { LosVoorstel } from '@/lib/losVoorstellen';
+import { useTaal } from '@/ui/taal';
+import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
+
+const INKT = '#17201A';
+const MUTED = '#5E6B63';
+
+type Props = {
+  accent: string;
+  accentZacht: string;
+  eerder: readonly LosVoorstel[];
+  /** Staat dit ingrediënt al in huis? Dan een vinkje; de hoeveelheid pas je aan met het potloodje bij het product. */
+  ingredientInHuis: (code: string) => boolean;
+  /** Staat dit eerdere product al in huis? */
+  productInHuis: (naam: string) => boolean;
+  onIngredient: (item: CatalogusItem, hoeveelheid: number | undefined) => void;
+  /** Een eerder product of een nieuwe naam: de pagina opent de popup om het in te vullen. */
+  onProduct: (naam: string, voorstel?: LosVoorstel) => void;
+  scanKnop?: ReactNode;
+  autoFocus?: boolean;
+};
+
+export function InHuisInvoer({ accent, accentZacht, eerder, ingredientInHuis, productInHuis, onIngredient, onProduct, scanKnop, autoFocus }: Props) {
+  const { t, taal } = useTaal();
+  const [zoek, setZoek] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const [hoeveelheid, setHoeveelheid] = useState('');
+  const voorstellen = useMemo(() => inHuisVoorstellen(zoek, taal, eerder), [zoek, taal, eerder]);
+
+  const leeg = () => {
+    setZoek('');
+    setOpen(null);
+    setHoeveelheid('');
+  };
+
+  const kies = (v: InHuisVoorstel | undefined) => {
+    if (!v) return;
+    if (v.soort === 'ingredient') {
+      if (open === v.item.code) {
+        onIngredient(v.item, leesHoeveelheid(hoeveelheid));
+        leeg();
+      } else {
+        setOpen(v.item.code);
+        setHoeveelheid('');
+      }
+      return;
+    }
+    onProduct(v.soort === 'eerder' ? v.voorstel.naam : v.naam, v.soort === 'eerder' ? v.voorstel : undefined);
+    leeg();
+  };
+
+  return (
+    <View style={s.blok}>
+      <View style={s.invoer}>
+        <TextInput
+          style={[s.veld, s.veldFlex, !zoek && LEEG_VELD]}
+          placeholderTextColor={PLACEHOLDER_KLEUR}
+          placeholder={t('frigo.zoekOfVoegToe')}
+          value={zoek}
+          onChangeText={(v) => {
+            setZoek(v);
+            setOpen(null);
+          }}
+          onSubmitEditing={() => kies(voorstelBijEnter(voorstellen, zoek, taal))}
+          returnKeyType="done"
+          autoFocus={autoFocus}
+          accessibilityLabel={t('frigo.zoekOfVoegToe')}
+        />
+        {scanKnop}
+      </View>
+      {voorstellen.length > 0 && (
+        <ScrollView style={s.lijst} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          {voorstellen.map((v) => {
+            if (v.soort === 'ingredient') {
+              const isOpen = open === v.item.code;
+              const inHuis = ingredientInHuis(v.item.code);
+              const eenheid = eenheidNaam(taal, eenheidVan(v.item.code));
+              return (
+                <View key={`i:${v.item.code}`} style={[s.rij, isOpen && { borderColor: accent, backgroundColor: accentZacht }]}>
+                  <Pressable style={s.rijKop} onPress={() => kies(v)} disabled={inHuis} accessibilityRole="button" accessibilityLabel={`${v.item.naam}, ${eenheid}`} accessibilityState={{ expanded: isOpen, disabled: inHuis }}>
+                    <Ionicons name="restaurant-outline" size={16} color={accent} />
+                    <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.item.naam}`}</Text>
+                    <Text style={s.detail}>{eenheid}</Text>
+                  </Pressable>
+                  {isOpen && (
+                    <View style={s.hoeveelheidRij}>
+                      <TextInput
+                        style={[s.veld, s.getal, !hoeveelheid && LEEG_VELD]}
+                        placeholderTextColor={PLACEHOLDER_KLEUR}
+                        placeholder={t('frigo.hoeveelheid')}
+                        value={hoeveelheid}
+                        onChangeText={setHoeveelheid}
+                        onSubmitEditing={() => kies(v)}
+                        keyboardType="decimal-pad"
+                        autoFocus
+                        accessibilityLabel={t('frigo.hoeveelheid')}
+                      />
+                      <Text style={s.detail}>{eenheid}</Text>
+                      <Pressable style={[s.plus, { backgroundColor: accent }]} onPress={() => kies(v)} accessibilityRole="button" accessibilityLabel={t('frigo.toevoegenNaam', { naam: v.item.naam })}>
+                        <Text style={s.plusTekst}>+</Text>
+                      </Pressable>
+                    </View>
+                  )}
+                </View>
+              );
+            }
+            if (v.soort === 'eerder') {
+              const inHuis = productInHuis(v.voorstel.naam);
+              const detail = [v.voorstel.hoeveelheid !== undefined ? String(v.voorstel.hoeveelheid) : '', v.voorstel.eenheid ?? ''].filter(Boolean).join(' ');
+              return (
+                <Pressable key={`e:${v.voorstel.naam}`} style={[s.rij, s.rijKop]} onPress={() => kies(v)} accessibilityRole="button" accessibilityLabel={v.voorstel.naam}>
+                  <Ionicons name="time-outline" size={16} color={MUTED} />
+                  <Text style={[s.naam, inHuis && { color: accent }]} numberOfLines={2}>{`${inHuis ? '✓ ' : ''}${v.voorstel.naam}`}</Text>
+                  {!!detail && <Text style={s.detail}>{detail}</Text>}
+                </Pressable>
+              );
+            }
+            return (
+              <Pressable key="nieuw" style={[s.rij, s.rijKop, { borderColor: accent, backgroundColor: accentZacht }]} onPress={() => kies(v)} accessibilityRole="button">
+                <Text style={[s.naam, { color: accent }]} numberOfLines={2}>{t('los.nieuw', { naam: v.naam })}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  blok: { gap: 8, marginTop: 6 },
+  invoer: { flexDirection: 'row', gap: 8, marginTop: 6, alignItems: 'center' },
+  veld: { ...VELD, minWidth: 0 },
+  veldFlex: { flex: 1 },
+  getal: { width: 110 },
+  lijst: { maxHeight: 300, borderRadius: 10 },
+  rij: { borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
+  rijKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  naam: { flex: 1, minWidth: 0, fontSize: 15, color: INKT, fontWeight: '600' },
+  detail: { fontSize: 13, color: MUTED },
+  hoeveelheidRij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  plus: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700' },
+});

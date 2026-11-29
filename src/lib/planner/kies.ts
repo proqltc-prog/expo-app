@@ -11,6 +11,7 @@ import type { DbPoolRecept } from './dbplan';
 import { kooktijdVan, DagCode, KooktijdCode, PlanDag, PlanRecept, Weekplan, WEEKDAGEN } from './types';
 import { momentVan } from './moment';
 import { vermijdtRecept } from './vermijden';
+import { stam } from '@/lib/stam'; // WEEK-353: gedeeld met het herkennen van producten in huis
 
 /** Kleine letters, zonder accenten, zodat "croque" ook "Croqué" vindt. */
 export const zoeksleutel = (t: string) =>
@@ -25,11 +26,6 @@ export function zoekwoorden(zoek: string): string[] {
     .filter((w) => w.length >= 2);
 }
 
-/** Meervoud of enkelvoud maakt niet uit: "tomaten" ↔ "tomaat", "aardappelen" ↔ "aardappel". Dubbele klinkers tellen als één. */
-function stam(woord: string): string {
-  const kort = woord.length >= 5 ? woord.replace(/(eren|en|es|s|n|e)$/u, '') : woord;
-  return kort.replace(/([aeiou])\1/gu, '$1');
-}
 
 /** Komt dit zoekwoord voor in de tekst? Als deel van een woord, of een woord dat met dezelfde stam begint. */
 function komtVoor(woord: string, tekst: string): boolean {

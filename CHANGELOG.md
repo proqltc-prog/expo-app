@@ -8,6 +8,15 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.172.0] – 2026-11-29
+
+**Jira:** [WEEK-353](https://proqltc-1791495894841.atlassian.net/browse/WEEK-353) (In huis één lijst) · **Confluence:** [WEEK-353](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179329)
+
+- In huis is één lijst per afdeling: geen tabbladen "Weekmenu" en "Andere producten" meer.
+- Alles wat je in huis hebt en een gekend ingrediënt is, telt mee voor de gerechten: het weekmenu, de bereiding en Gekookt. Ook in het meervoud of in een andere taal ("Courgettes", "Beurre").
+- Eén zoekveld met voorstellen: ingrediënten van de app en wat je eerder toevoegde; staat het er niet bij, voeg het toe als nieuw product.
+- Bestaande producten worden eenmalig omgezet; er gaat niets verloren.
+
 ## [0.171.0] – 2026-11-29
 
 **Jira:** [WEEK-352](https://proqltc-1791495894841.atlassian.net/browse/WEEK-352) (scannen op de website) · **Confluence:** [WEEK-352](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146561)
