@@ -9,6 +9,7 @@ import { startIngredienten } from '@/opslag/gegevens';
 import { KopTerug, KopTerugRond, ScanKopTerug } from '@/ui/terugKnop';
 import { GezinKnop } from '@/ui/gezinKnop';
 import { luisterNaarTerugkeer } from '@/opslag/aanmelden';
+import { ToestemmingVraag } from '@/ui/toestemmingVraag';
 import { laadWelkomGezien } from '@/opslag/welkom';
 import { ROUTE_WELKOM, welkomNodig } from '@/lib/welkom';
 import { gaatNaarMenu, sluitAppOp, terugBestemming } from '@/lib/terugknop';
@@ -116,6 +117,8 @@ export default function Layout() {
         {start ? <TabBladen startNaam={start} /> : null}
         {/* WEEK-334: een afgelopen kookwekker geeft op elk scherm een balk bovenaan met Stop. */}
         <KookwekkerAlarm />
+        {/* WEEK-359: één keer de vraag over anonieme prijsstatistieken, na het welkomstscherm. */}
+        {start ? <ToestemmingVraag /> : null}
       </View>
     </TaalProvider>
   );

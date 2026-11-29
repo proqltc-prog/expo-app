@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.178.0] – 2026-11-29
+
+**Jira:** [WEEK-359](https://proqltc-1791495894841.atlassian.net/browse/WEEK-359) (prijsstatistieken) · **Confluence:** [WEEK-359](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146650)
+
+- Bij het eerste openen vraagt de app één keer of je kastickets anoniem mogen meetellen voor prijsstatistieken (Ja / Nee). Wijzigen kan in het profiel.
+- Met je toestemming worden winkel, plaats, dag, de postcode van je gezin en de producten met hun prijs bewaard, zonder je naam, gezinsruimte, uur, klantenkaart of betaalgegevens.
+- Privacybeleid versie 7.
+
 ## [0.177.0] – 2026-11-29
 
 **Jira:** [WEEK-358](https://proqltc-1791495894841.atlassian.net/browse/WEEK-358) (courante producten) · **Confluence:** [WEEK-358](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146629)

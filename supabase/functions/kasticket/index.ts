@@ -4,6 +4,8 @@
 // Beveiliging: zoals recept-foto. Enkel aangemelde gebruikers (ook anoniem), enkel JPEG/PNG/WebP tot ~2 MB, een
 // tijdslimiet en een eigen limiet per gebruiker per dag (public.famenu_kasticket_tel). De foto wordt nergens bewaard.
 // Instellen: hetzelfde geheim GEMINI_API_KEY (en eventueel GEMINI_MODEL) als recept-foto.
+// WEEK-359: enkel met toestemming (body.statistiek) bewaart de functie anoniem winkel, dag, postcode van het gezin en
+// producten met prijs (public.famenu_prijsstatistiek_bewaar). Nooit: gebruiker, gezin, uur, klantenkaart, betaalgegevens, foto.
 const MAX_BASE64 = 2_800_000;
 // Per poging; met de tweede poging blijft het geheel ruim onder de grens van een Supabase-functie.
 const TIJDSLIMIET_MS = 25_000;
@@ -22,12 +24,19 @@ const CORS = {
 const antwoord = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+const KETENS = ['Colruyt', 'Delhaize', 'Aldi', 'Lidl', 'Carrefour', 'Albert Heijn', 'Jumbo', 'Okay', 'Spar', 'Intermarché', 'Cora', 'Match', 'Bio-Planet', 'Kruidvat', 'Action'];
 const TAALNAAM: Record<string, string> = { nl: 'Nederlands (Vlaams)', fr: 'Frans', de: 'Duits', en: 'Engels' };
 const TALEN_NAAM = (taal: string) => TAALNAAM[taal] ?? TAALNAAM.nl;
 
 const opdracht = (taal: string) => `Je krijgt een foto van een kasticket van een supermarkt of winkel.
 Geef elk gekocht product van het ticket, in de volgorde van het ticket. Verzin niets.
 Laat weg: totalen, subtotalen, kortingen, btw, betaling, wisselgeld, statiegeld/leeggoed, zakjes, klantenkaart, punten.
+Geef NOOIT: kaartnummers, klantenkaartnummers, namen van personen, het uur, het ticketnummer.
+Over de winkel:
+- winkelketen: een van ${KETENS.join(', ')}; anders "andere".
+- winkelGemeente: de gemeente van de winkel zoals op het ticket; anders null.
+- winkelPostcode: de postcode van de winkel (4 cijfers) als die op het ticket staat; anders null.
+- datum: de dag van aankoop als YYYY-MM-DD; anders null.
 Per product:
 - tekst: de regel precies zoals op het ticket (afkortingen mogen blijven).
 - product: een korte algemene productnaam in het ${TALEN_NAAM(taal)}, zonder merk, zonder verpakking, enkelvoud of zoals in de winkel
@@ -36,6 +45,7 @@ Per product:
 - hoeveelheid en eenheid: het gewicht of volume van één stuk, enkel als het op het ticket staat (bv. "MELK 1L 2x" wordt aantal 2, 1000 en "ml";
   gewogen "0,532 kg" wordt aantal 1, 532 en "g"); anders null.
 - voeding: true voor eten en drinken, false voor al de rest (poetsmiddelen, verzorging, papier, huisdieren...).
+- prijs: het bedrag van die regel in euro (wat je voor die regel betaalt, na een korting op diezelfde regel); anders null.
 - afdeling: de winkelafdeling, een van: groenten-fruit, vlees-vis, zuivel-eieren, brood, droge-voeding, conserven-sauzen,
   diepvries, dranken, overig (al wat geen voeding is, en wat in geen enkele afdeling past).
 Is het geen kasticket of is het onleesbaar, zet dan gevonden op false.`;
@@ -55,18 +65,23 @@ const SCHEMA = {
           hoeveelheid: { type: 'NUMBER', nullable: true },
           eenheid: { type: 'STRING', nullable: true },
           voeding: { type: 'BOOLEAN' },
+          prijs: { type: 'NUMBER', nullable: true },
           afdeling: {
             type: 'STRING',
             enum: ['groenten-fruit', 'vlees-vis', 'zuivel-eieren', 'brood', 'droge-voeding', 'conserven-sauzen', 'diepvries', 'dranken', 'overig'],
           },
         },
-        required: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'afdeling'],
-        propertyOrdering: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'afdeling'],
+        required: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'prijs', 'afdeling'],
+        propertyOrdering: ['tekst', 'product', 'aantal', 'hoeveelheid', 'eenheid', 'voeding', 'prijs', 'afdeling'],
       },
     },
+    winkelketen: { type: 'STRING', enum: [...KETENS, 'andere'] },
+    winkelGemeente: { type: 'STRING', nullable: true },
+    winkelPostcode: { type: 'STRING', nullable: true },
+    datum: { type: 'STRING', nullable: true },
   },
-  required: ['gevonden', 'winkel', 'producten'],
-  propertyOrdering: ['gevonden', 'winkel', 'producten'],
+  required: ['gevonden', 'winkel', 'producten', 'winkelketen', 'winkelGemeente', 'winkelPostcode', 'datum'],
+  propertyOrdering: ['gevonden', 'winkel', 'winkelketen', 'winkelGemeente', 'winkelPostcode', 'datum', 'producten'],
 };
 
 /** Telt de foto mee voor de gebruiker (met diens eigen sessie); false als de daglimiet bereikt is. */
@@ -88,6 +103,47 @@ async function geefTerug(authorization: string): Promise<void> {
   }).catch(() => undefined);
 }
 
+type Product = { product?: unknown; aantal?: unknown; hoeveelheid?: unknown; eenheid?: unknown; prijs?: unknown; afdeling?: unknown };
+const getal = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+const FACTOR: Record<string, [number, 'g' | 'ml']> = { g: [1, 'g'], gr: [1, 'g'], kg: [1000, 'g'], ml: [1, 'ml'], cl: [10, 'ml'], l: [1000, 'ml'] };
+
+/**
+ * WEEK-359: bewaart het ticket anoniem voor de prijsstatistieken (enkel met toestemming). Neemt enkel toegelaten velden
+ * over; de databankfunctie controleert en begrenst opnieuw. Een fout houdt het lezen van het ticket niet tegen.
+ */
+async function bewaarStatistiek(ticket: Record<string, unknown>, postcode: unknown): Promise<void> {
+  const sleutel = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!sleutel || ticket.gevonden === false || !Array.isArray(ticket.producten)) return;
+  const tekst = (x: unknown, max: number) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : undefined);
+  const lijnen = (ticket.producten as Product[]).slice(0, 80).map((p) => {
+    const aantal = getal(p.aantal);
+    const f = typeof p.eenheid === 'string' ? FACTOR[p.eenheid.trim().toLowerCase()] : undefined;
+    const perStuk = getal(p.hoeveelheid);
+    return {
+      product: tekst(p.product, 80),
+      afdeling: tekst(p.afdeling, 30),
+      aantal,
+      ...(f && perStuk && perStuk > 0 ? { hoeveelheid: Math.round(perStuk * f[0] * (aantal ?? 1)), eenheid: f[1] } : {}),
+      prijs: getal(p.prijs),
+    };
+  });
+  const invoer = {
+    dag: tekst(ticket.datum, 10),
+    winkelketen: tekst(ticket.winkelketen, 40),
+    winkel_gemeente: tekst(ticket.winkelGemeente, 60),
+    winkel_postcode: tekst(ticket.winkelPostcode, 4),
+    gezin_postcode: typeof postcode === 'string' && /^[1-9][0-9]{3}$/.test(postcode) ? postcode : undefined,
+    lijnen,
+  };
+  await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/famenu_prijsstatistiek_bewaar`, {
+    method: 'POST',
+    headers: { apikey: sleutel, Authorization: `Bearer ${sleutel}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p: invoer }),
+  })
+    .then((r) => (r.ok ? undefined : console.error(`Prijsstatistiek niet bewaard: ${r.status}`)))
+    .catch(() => console.error('Prijsstatistiek niet bewaard'));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return antwoord({ fout: 'methode' }, 405);
@@ -101,8 +157,11 @@ Deno.serve(async (req) => {
   let beeld = '';
   let mime = '';
   let taal = 'nl';
+  // WEEK-359: enkel aanwezig als de gebruiker toestemming gaf; bevat hoogstens de postcode van het gezin.
+  let statistiek: { postcode?: unknown } | undefined;
   try {
     const body = await req.json();
+    if (body?.statistiek && typeof body.statistiek === 'object') statistiek = body.statistiek;
     beeld = typeof body?.beeld === 'string' ? body.beeld : '';
     mime = typeof body?.mime === 'string' ? body.mime : '';
     if (typeof body?.taal === 'string' && body.taal in TAALNAAM) taal = body.taal;
@@ -166,6 +225,7 @@ Deno.serve(async (req) => {
     } catch {
       return antwoord({ fout: 'geen_ticket' }, 422);
     }
+    if (statistiek && ticket && typeof ticket === 'object') await bewaarStatistiek(ticket as Record<string, unknown>, statistiek.postcode);
     return antwoord({ ticket });
   } catch {
     await geefTerug(authorization);

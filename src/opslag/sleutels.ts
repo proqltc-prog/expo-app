@@ -43,4 +43,6 @@ export const SLEUTEL = {
   webwinkel: 'webwinkel:v1',
   /** Kookgeschiedenis van het gezin (WEEK-354): gedeeld in de gezinsruimte (soort gekookt). */
   kookgeschiedenis: 'kookgeschiedenis:v1',
+  /** Toestemming voor anonieme prijsstatistieken (WEEK-359): enkel op dit toestel, niet in de gezinssynchronisatie. */
+  prijsstatistiek: 'prijsstatistiek:v1',
 } as const;
