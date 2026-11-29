@@ -94,12 +94,32 @@ async function binnenLimiet(authorization: string): Promise<boolean> {
   return res.ok && (await res.json()) === true;
 }
 
-/** Geeft een poging terug die mislukte door Google (overbelast of onbereikbaar): die telt niet voor de daglimiet. */
+/**
+ * De gebruiker uit het aanmeldtoken. Supabase controleert de handtekening al vóór deze functie draait (verify_jwt),
+ * dus het "sub"-veld is te vertrouwen. Undefined als het token onleesbaar is.
+ */
+function gebruikerVan(authorization: string): string | undefined {
+  try {
+    const deel = authorization.slice('Bearer '.length).split('.')[1] ?? '';
+    const json = JSON.parse(atob(deel.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(deel.length / 4) * 4, '=')));
+    return typeof json?.sub === 'string' && /^[0-9a-f-]{36}$/i.test(json.sub) ? json.sub : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Geeft een poging terug die mislukte door Google (overbelast of onbereikbaar): die telt niet voor de daglimiet.
+ * WEEK-360: enkel deze functie mag dat (met de service-sleutel), zodat een gebruiker zijn limiet niet zelf kan terugzetten.
+ */
 async function geefTerug(authorization: string): Promise<void> {
+  const sleutel = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const gebruiker = gebruikerVan(authorization);
+  if (!sleutel || !gebruiker) return;
   await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/famenu_kasticket_terug`, {
     method: 'POST',
-    headers: { apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '', Authorization: authorization, 'Content-Type': 'application/json' },
-    body: '{}',
+    headers: { apikey: sleutel, Authorization: `Bearer ${sleutel}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_gebruiker: gebruiker }),
   }).catch(() => undefined);
 }
 
