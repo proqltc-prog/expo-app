@@ -1,8 +1,9 @@
-import { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
+import { ComponentProps, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIngredient, LosWijziging, mistHoeveelheid, regelsInTaal, teltVoorRecepten, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
+import { filterInHuis, inHuisVoorCode, inHuisVoorNaam } from '@/lib/inHuisZoeken';
 import { datumToestel, houdbaarStatus, vandaag } from '@/lib/houdbaarheid';
 import { DatumKiezer } from '@/ui/datumKiezer';
 import { markeerOntbrekend } from '@/lib/planner/status';
@@ -59,6 +60,9 @@ export default function Frigo() {
   // WEEK-242: voor welk product de kalender van de houdbaarheid open staat (het oudste exemplaar), of null.
   // WEEK-286: zoeken en toevoegen ingeklapt achter het zoekicoon.
   const [zoekOpen, setZoekOpen] = useState(ZOEKEN_STANDAARD_OPEN);
+  // WEEK-365: tijdens het zoeken toont In huis enkel wat bij de zoekterm past.
+  const [zoekterm, setZoekterm] = useState('');
+  const filter = useDeferredValue(zoekterm.trim());
   // WEEK-287: bij het weekmenu per categorie of per gerecht, zoals op de boodschappenlijst.
   const [weergave, setWeergave] = useState<Weergave>('categorie');
   const [plan, setPlan] = useState<Weekplan | null>(null);
@@ -230,7 +234,21 @@ export default function Frigo() {
   };
 
   // WEEK-353: één lijst met alles wat in huis is; geen tabbladen meer.
-  const zichtbaar = frigo;
+  const zichtbaar = useMemo(() => (filter ? filterInHuis(frigo, filter, taal) : frigo), [frigo, filter, taal]);
+  // WEEK-365: wat in huis ligt (✓ bij het zoeken) wijzigen of verwijderen: de regel van In huis met die producten.
+  const regelVoor = (v: { code: string } | { naam: string }): FrigoRegel | undefined => {
+    const ids = new Set(('code' in v ? inHuisVoorCode(frigo, v.code) : inHuisVoorNaam(frigo, v.naam)).map((f) => f.id));
+    const regels = frigoSecties(frigo).flatMap((sec) => regelsInTaal(sec.regels, frigo, taal));
+    return regels.find((r) => r.ids.some((id) => ids.has(id)));
+  };
+  const wijzigInHuisVanuitZoeken = (v: { code: string } | { naam: string }) => {
+    const regel = regelVoor(v);
+    if (regel) (vasteEenheid(regel) ? openBewerkRecept : openBewerk)(regel);
+  };
+  const verwijderInHuisVanuitZoeken = (v: { code: string } | { naam: string }) => {
+    const ids = ('code' in v ? inHuisVoorCode(frigo, v.code) : inHuisVoorNaam(frigo, v.naam)).map((f) => f.id);
+    if (ids.length) verwijder(ids);
+  };
   const groep = weergave;
   const secties = useMemo(
     () =>
@@ -241,12 +259,12 @@ export default function Frigo() {
             // WEEK-301: de namen in de taal van dit toestel, ook als een gezinslid in een andere taal afvinkte.
             regels: regelsInTaal(g.regels, zichtbaar, taal),
             title: g.dag && g.recept ? t('lijst.receptTitel', { dag: t(dagSleutel(g.dag)), recept: inTaal(g.recept, taal).naam }) : t('frigo.nietVoorWeekmenu'),
-            data: zichtbareRegels(regelsInTaal(g.regels, zichtbaar, taal), g.sleutel, uitgeklapt),
+            data: filter ? regelsInTaal(g.regels, zichtbaar, taal) : zichtbareRegels(regelsInTaal(g.regels, zichtbaar, taal), g.sleutel, uitgeklapt),
           }))
-        : frigoSecties(zichtbaar).map((s) => ({ key: s.afdeling, sleutel: s.afdeling as string, regels: regelsInTaal(s.regels, zichtbaar, taal), title: t(`afdeling.${s.afdeling}` as Sleutel), data: zichtbareRegels(regelsInTaal(s.regels, zichtbaar, taal), s.afdeling, uitgeklapt) })),
-    [frigo, taal, uitgeklapt, groep, plan]
+        : frigoSecties(zichtbaar).map((s) => ({ key: s.afdeling, sleutel: s.afdeling as string, regels: regelsInTaal(s.regels, zichtbaar, taal), title: t(`afdeling.${s.afdeling}` as Sleutel), data: filter ? regelsInTaal(s.regels, zichtbaar, taal) : zichtbareRegels(regelsInTaal(s.regels, zichtbaar, taal), s.afdeling, uitgeklapt) })),
+    [zichtbaar, taal, uitgeklapt, groep, plan, filter]
   );
-  const aantal = aantalProducten(zichtbaar);
+  const aantal = aantalProducten(frigo);
   // WEEK-353: één kleur (petrol), zoals het weekmenu.
   const thema = sheetThema('planner');
   const perId = useMemo(() => new Map(frigo.map((f) => [f.id, f])), [frigo]);
@@ -260,7 +278,7 @@ export default function Frigo() {
       <View style={s.gereedschap}>
         {/* WEEK-239: een lege tab legt kort uit waarvoor hij dient; de volledige uitleg zit onder het info-icoon. */}
         <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
-          {aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
+          {filter ? (zichtbaar.length ? tn('frigo.zoekGevonden', aantalProducten(zichtbaar)) : t('frigo.zoekNietsInHuis')) : aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
         </Text>
         {(
           <Pressable
@@ -279,7 +297,10 @@ export default function Frigo() {
           label={t(zoekOpen ? 'lijst.zoekSluit' : 'lijst.zoekOpen')}
           kleur={thema.accent}
           aan={zoekOpen}
-          onPress={() => setZoekOpen((o) => !o)}
+          onPress={() => {
+            setZoekOpen((o) => !o);
+            setZoekterm('');
+          }}
         />
         {/* Scannen vanaf In huis (WEEK-47); WEEK-353: altijd. */}
         <IcoonKnop naam="camera-outline" label={t('frigo.scan')} kleur={thema.accent} onPress={() => router.navigate('/scan?van=frigo')} />
@@ -293,6 +314,9 @@ export default function Frigo() {
           productInHuis={(naam) => staatErAl(frigo.map((f) => f.naam), naam)}
           onIngredient={(item, h) => voegCatalogusToe(item, h)}
           onProduct={openNieuwLos}
+          onZoek={setZoekterm}
+          onWijzigInHuis={wijzigInHuisVanuitZoeken}
+          onVerwijderInHuis={verwijderInHuisVanuitZoeken}
           autoFocus
           scanKnop={<IcoonKnop naam="receipt-outline" label={t('kasticket.knop')} kleur={thema.accent} onPress={() => setKasticketOpen(true)} />}
         />
@@ -379,7 +403,7 @@ export default function Frigo() {
             style={s.groepKop}
             onPress={() => setUitgeklapt((o) => wisselGroep(o, section.sleutel))}
             accessibilityRole="button"
-            accessibilityState={{ expanded: uitgeklapt.has(section.sleutel) }}
+            accessibilityState={{ expanded: !!filter || uitgeklapt.has(section.sleutel) }}
           >
             {/* WEEK-293: een lange titel wrapt, zodat het aantal en het pijltje altijd zichtbaar blijven. */}
             <Text style={[s.kop, s.kopKrimp]}>{section.title}</Text>
@@ -388,7 +412,7 @@ export default function Frigo() {
             {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
               <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
             )}
-            <Ionicons name={(uitgeklapt.has(section.sleutel) ? 'chevron-up' : 'chevron-down') as IoniconNaam} size={16} color={MUTED} />
+            <Ionicons name={(filter || uitgeklapt.has(section.sleutel) ? 'chevron-up' : 'chevron-down') as IoniconNaam} size={16} color={MUTED} />
           </Pressable>
         )}
         renderItem={({ item }) => {

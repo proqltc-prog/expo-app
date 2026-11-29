@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.181.0] – 2026-11-29
+
+**Jira:** [WEEK-365](https://proqltc-1791495894841.atlassian.net/browse/WEEK-365) · **Confluence:** [WEEK-365](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179392)
+
+- Zoeken bij In huis toont ook wat er al in huis ligt: de lijst eronder filtert mee ("bonen" toont je groene boontjes en witte bonen).
+- Wat al in huis ligt (✓ bij het zoeken), wijzig of verwijder je meteen met het potloodje of het vuilbakje.
+- Zoeken gaat veel sneller (ongeveer 50 keer): de app bouwt de lijst met namen nog maar één keer op in plaats van bij elke toets.
+
 ## [0.180.0] – 2026-11-29
 
 **Jira:** [WEEK-364](https://proqltc-1791495894841.atlassian.net/browse/WEEK-364) · **Confluence:** [WEEK-364](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179372)

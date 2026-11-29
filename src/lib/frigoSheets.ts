@@ -2,7 +2,7 @@
 // - Planner-frigo: ingrediënten uit de catalogus (zoekbaar). Enkel deze tellen mee bij het weekmenu.
 // - Losse producten: vrije invoer en scanner. Tellen niet mee bij het weekmenu; de gebruiker beheert ze zelf.
 // De app verwijdert nooit automatisch iets uit een van beide sheets.
-import { afdelingVan, dbCodeVan, eenheidVan, ingredientNaam, INGREDIENT_CODES, IngredientCode, WINKELNAMEN } from '@/data/ingredienten';
+import { afdelingVan, dbCodeVan, eenheidVan, ingredientenLijstVersie, ingredientNaam, INGREDIENT_CODES, IngredientCode, WINKELNAMEN } from '@/data/ingredienten';
 import type { Afdeling } from '@/data/ingredienten';
 import { TALEN, Taal } from '@/i18n';
 import { aantalProducten, FrigoItem, frigoBron, herkenIngredient, voegZelfToe, ZelfExtra } from '@/lib/frigo';
@@ -19,21 +19,46 @@ export function normaliseer(tekst: string): string {
     .trim();
 }
 
+// WEEK-365: de catalogus per taal één keer opgebouwd, gesorteerd en genormaliseerd, tot de ingrediëntenlijst verandert.
+// Vroeger bij elke toets in het zoekveld opnieuw (honderden namen sorteren en normaliseren: traag op een smartphone).
+type Geindexeerd = { item: CatalogusItem; zoeknaam: string; inDatabank: boolean };
+const catalogusCache = new Map<Taal, { versie: number; items: Geindexeerd[] }>();
+let winkelCache: { versie: number; namen: [string, IngredientCode][] } | null = null;
+
+function geindexeerd(taal: Taal): Geindexeerd[] {
+  const versie = ingredientenLijstVersie();
+  const c = catalogusCache.get(taal);
+  if (c?.versie === versie) return c.items;
+  const items = INGREDIENT_CODES.map((code) => ({ code, naam: ingredientNaam(code, taal), afdeling: afdelingVan(code) }))
+    .sort((a, b) => a.naam.localeCompare(b.naam, taal))
+    .map((item) => ({ item, zoeknaam: normaliseer(item.naam), inDatabank: inDatabank(item.code) }));
+  catalogusCache.set(taal, { versie, items });
+  return items;
+}
+
+function winkelnamen(): [string, IngredientCode][] {
+  const versie = ingredientenLijstVersie();
+  if (winkelCache?.versie !== versie) winkelCache = { versie, namen: WINKELNAMEN.map(([naam, code]) => [normaliseer(naam), code]) };
+  return winkelCache.namen;
+}
+
 /** De catalogus in de gekozen taal, alfabetisch op naam. */
 export function catalogus(taal: Taal): CatalogusItem[] {
-  return INGREDIENT_CODES.map((code) => ({ code, naam: ingredientNaam(code, taal), afdeling: afdelingVan(code) })).sort((a, b) =>
-    a.naam.localeCompare(b.naam, taal)
-  );
+  return geindexeerd(taal).map((g) => g.item);
+}
+
+function zoek(zoekterm: string, taal: Taal, enkelDatabank: boolean): CatalogusItem[] {
+  const q = normaliseer(zoekterm);
+  const alles = geindexeerd(taal).filter((g) => !enkelDatabank || g.inDatabank);
+  if (!q) return alles.map((g) => g.item);
+  // WEEK-355: ook op de winkelnaam ("grapefruit" vindt pompelmoes, "knolsel" vindt knolselderij).
+  const viaWinkel = new Set(winkelnamen().filter(([naam]) => naam.includes(q)).map(([, code]) => code));
+  return alles.filter((g) => g.zoeknaam.includes(q) || viaWinkel.has(g.item.code)).map((g) => g.item);
 }
 
 /** Zoekt in de catalogus op een deel van de naam. Leeg zoekveld geeft de hele catalogus. */
-export function zoekCatalogus(zoek: string, taal: Taal): CatalogusItem[] {
-  const q = normaliseer(zoek);
-  const alles = catalogus(taal);
-  if (!q) return alles;
-  // WEEK-355: ook op de winkelnaam ("grapefruit" vindt pompelmoes, "knolsel" vindt knolselderij).
-  const viaWinkel = new Set(WINKELNAMEN.filter(([naam]) => normaliseer(naam).includes(q)).map(([, code]) => code));
-  return alles.filter((i) => normaliseer(i.naam).includes(q) || viaWinkel.has(i.code));
+export function zoekCatalogus(zoekterm: string, taal: Taal): CatalogusItem[] {
+  return zoek(zoekterm, taal, false);
 }
 
 /**
@@ -45,8 +70,8 @@ export function inDatabank(code: IngredientCode): boolean {
 }
 
 /** Zoekt in de catalogus, enkel de ingrediënten die de databank kent (WEEK-162). Voor de planner-frigo. */
-export function zoekDatabank(zoek: string, taal: Taal): CatalogusItem[] {
-  return zoekCatalogus(zoek, taal).filter((i) => inDatabank(i.code));
+export function zoekDatabank(zoekterm: string, taal: Taal): CatalogusItem[] {
+  return zoek(zoekterm, taal, true);
 }
 
 /** Alle namen van een catalogus-ingrediënt, in elke taal; zo koppelen oude items ook als ze in een andere taal staan. */

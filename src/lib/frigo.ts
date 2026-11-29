@@ -1,6 +1,6 @@
 // Virtuele frigo (WEEK-4): wat het gezin in huis heeft. Pure logica, zonder opslag.
 // Opslag op het toestel staat in src/opslag/frigo.ts.
-import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, INGREDIENT_CODES, ingredientNaam, naarDbCode, OUDE_NAMEN, WINKELNAMEN } from '@/data/ingredienten';
+import { AFDELINGEN, Afdeling, dbCodeVan, dbCodeVanNaam, gewichtPerStuk, INGREDIENT_CODES, ingredientenLijstVersie, ingredientNaam, naarDbCode, OUDE_NAMEN, WINKELNAMEN } from '@/data/ingredienten';
 import { TALEN, type Taal } from '@/i18n';
 import { stamSleutel } from '@/lib/stam';
 import { afdelingVan, LijstItem } from '@/lib/lijst';
@@ -281,9 +281,9 @@ export function omrekenFactor(van: string | undefined, naar: string | undefined)
 
 // WEEK-353: de stamsleutels van alle ingrediëntnamen in elke taal. De lijst van ingrediënten kan uit de databank aangevuld
 // worden terwijl de app draait; daarom opnieuw opbouwen als het aantal verandert.
-let stamIndex: { aantal: number; eerste?: string; index: Map<string, string> } | null = null;
+let stamIndex: { versie: number; index: Map<string, string> } | null = null;
 function stamIndexNu(): Map<string, string> {
-  if (stamIndex && stamIndex.aantal === INGREDIENT_CODES.length && stamIndex.eerste === INGREDIENT_CODES[0]) return stamIndex.index;
+  if (stamIndex?.versie === ingredientenLijstVersie()) return stamIndex.index;
   const index = new Map<string, string>();
   for (const code of INGREDIENT_CODES) {
     for (const taal of TALEN) {
@@ -297,7 +297,7 @@ function stamIndexNu(): Map<string, string> {
     const k = stamSleutel(naam);
     if (k && bekend.has(code) && !index.has(k)) index.set(k, code);
   }
-  stamIndex = { aantal: INGREDIENT_CODES.length, eerste: INGREDIENT_CODES[0], index };
+  stamIndex = { versie: ingredientenLijstVersie(), index };
   return index;
 }
 
@@ -306,6 +306,17 @@ function stamIndexNu(): Map<string, string> {
  * dan dezelfde naam in enkel- of meervoud ("Courgettes" = courgette, "aardappelen" = aardappel). Merknamen niet.
  */
 export function herkenIngredient(naam: string): string | undefined {
+  // WEEK-365: dezelfde naam komt vaak terug (elk product in huis, bij elke weergave); onthoud het antwoord.
+  if (herkend.versie !== ingredientenLijstVersie()) herkend = { versie: ingredientenLijstVersie(), antwoord: new Map() };
+  if (herkend.antwoord.has(naam)) return herkend.antwoord.get(naam);
+  if (herkend.antwoord.size > 5000) herkend.antwoord.clear();
+  const code = herkenNu(naam);
+  herkend.antwoord.set(naam, code);
+  return code;
+}
+let herkend: { versie: number; antwoord: Map<string, string | undefined> } = { versie: -1, antwoord: new Map() };
+
+function herkenNu(naam: string): string | undefined {
   const exact = dbCodeVanNaam(naam);
   if (exact) return exact;
   const k = stamSleutel(naam);

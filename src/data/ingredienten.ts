@@ -378,15 +378,24 @@ export const WINKELNAMEN: readonly (readonly [string, string])[] = [
  */
 export function dbCodeVanNaam(naam: string): string | undefined {
   const n = normaliseerNaam(naam);
-  if (!n) return undefined;
-  for (const code of INGREDIENT_CODES) {
-    if (VOLGORDE.some((taal) => normaliseerNaam(ingredientNaam(code, taal)) === n)) return code;
-  }
-  // WEEK-343: een oude Nederlandse naam (bv. knoflook) hoort nog altijd bij hetzelfde ingrediënt.
-  const oud = OUDE_NAMEN.find(([naam, code]) => normaliseerNaam(naam) === n && isIngredient(code));
-  if (oud) return oud[1];
-  // WEEK-355: een winkelnaam (grapefruit, braambessen, knolselder …).
-  return WINKELNAMEN.find(([naam, code]) => normaliseerNaam(naam) === n && isIngredient(code))?.[1];
+  return n ? naamIndexNu().get(n) : undefined;
+}
+
+// WEEK-365: elke naam één keer genormaliseerd in een tabel, in plaats van bij elke opzoeking alle ingrediënten in 4 talen
+// (traag op een smartphone: dit gebeurt bij elke toets in het zoekveld en voor elk product in huis).
+let naamIndex: { versie: number; index: Map<string, string> } | null = null;
+function naamIndexNu(): Map<string, string> {
+  if (naamIndex?.versie === lijstVersie) return naamIndex.index;
+  const index = new Map<string, string>();
+  const zet = (naam: string, code: string) => {
+    const n = normaliseerNaam(naam);
+    if (n && !index.has(n)) index.set(n, code);
+  };
+  // Eerst de namen in elke taal, in de volgorde van de codes; dan de oude namen (WEEK-343) en de winkelnamen (WEEK-355).
+  for (const code of INGREDIENT_CODES) for (const taal of VOLGORDE) zet(ingredientNaam(code, taal), code);
+  for (const [naam, code] of [...OUDE_NAMEN, ...WINKELNAMEN]) if (isIngredient(code)) zet(naam, code);
+  naamIndex = { versie: lijstVersie, index };
+  return index;
 }
 
 /**
