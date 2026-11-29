@@ -41,4 +41,6 @@ export const SLEUTEL = {
   bereidingTekst: 'bereidingtekst:v1',
   /** Gekozen webwinkel (WEEK-337, voorbereiding, nog niet zichtbaar): enkel op dit toestel. */
   webwinkel: 'webwinkel:v1',
+  /** Kookgeschiedenis van het gezin (WEEK-354): gedeeld in de gezinsruimte (soort gekookt). */
+  kookgeschiedenis: 'kookgeschiedenis:v1',
 } as const;

@@ -128,17 +128,19 @@ function kiesVoorSeizoen(
   random: () => number,
   seizoen: Seizoen | undefined,
   alleenWensen = false,
+  /** WEEK-354: 2 = geen herhaling binnen de week (eerst zonder de recent gekookte gerechten); 3 = alles. */
+  plafond = 3,
 ): { recept: PlanRecept; versoepeld: boolean } | undefined {
   // WEEK-341: de keuken is een wens en gaat dus ook voor het seizoen: eerst de gerechten van de gekozen keuken zelf
   // (seizoen, dan het hele jaar), pas daarna de oude, ruime stijl (klassiek, aziatisch).
   const eigen = vanEigenKeuken(pool, verzoek);
   if (!seizoen) {
-    return (eigen.length ? kiesVoorPlek(eigen, moment, verzoek, gebruikt, random, 0) : undefined) ?? kiesVoorPlek(pool, moment, verzoek, gebruikt, random, alleenWensen ? 0 : 3);
+    return (eigen.length ? kiesVoorPlek(eigen, moment, verzoek, gebruikt, random, 0) : undefined) ?? kiesVoorPlek(pool, moment, verzoek, gebruikt, random, alleenWensen ? 0 : plafond);
   }
   const metSeizoen = pool.filter((k) => k.seizoenen.includes(seizoen));
   const passend = pool.filter((k) => seizoenPasst(k.seizoenen, seizoen));
   // Per niveau eerst het seizoen, dan het hele jaar: 0 = alle wensen, 1 = juiste kooktijd, 3 = alles.
-  const niveaus = alleenWensen ? [0] : [0, 1, 3];
+  const niveaus = alleenWensen ? [0] : [0, 1, plafond];
   const eigenStappen = eigen.length
     ? [
         () => kiesVoorPlek(eigen.filter((k) => k.seizoenen.includes(seizoen)), moment, verzoek, gebruikt, random, 0),
@@ -193,6 +195,22 @@ function kiesInHuis(
   return { recept: top[Math.floor(random() * top.length)].k.recept, versoepeld: false };
 }
 
+/**
+ * WEEK-354: eerst kiezen zonder de gerechten die het gezin de laatste 4 weken kookte (In huis → seizoen → de rest, zonder
+ * herhaling binnen de week). Past er niets, dan pas met die gerechten (en zo nodig een herhaling), zoals voorheen.
+ */
+function kiesMetGeschiedenis(
+  pool: DbPoolRecept[],
+  recent: ReadonlySet<string>,
+  kies: (pool: DbPoolRecept[], plafond: number) => { recept: PlanRecept; versoepeld: boolean } | undefined,
+): { recept: PlanRecept; versoepeld: boolean } | undefined {
+  if (recent.size) {
+    const keuze = kies(pool.filter((k) => !recent.has(k.recept.id)), 2);
+    if (keuze) return keuze;
+  }
+  return kies(pool, 3);
+}
+
 /** Stelt een weekplan samen uit de databaserecepten. Geeft undefined als er voor geen enkel gekozen moment recepten zijn. */
 export function planUitDatabase(verzoek: PlanVerzoek, invoer: DbPoolRecept[]): Weekplan | undefined {
   const momenten = normaliseerMomenten(verzoek.momenten);
@@ -209,12 +227,13 @@ export function planUitDatabase(verzoek: PlanVerzoek, invoer: DbPoolRecept[]): W
   const verbruikt = new Set<string>();
   const voorraad = maakVoorraad(frigo);
   const nu = new Date();
+  const recent = new Set(verzoek.recent ?? []);
   for (const dag of dagenVoorVerzoek(verzoek, PERIODE_STANDAARD)) {
     for (const moment of momenten) {
       const seizoen = seizoenPerDag.get(dag);
-      const keuze =
-        kiesInHuis(pool, moment, verzoek, gebruikt, random, seizoen, frigo, verbruikt, nu) ??
-        kiesVoorSeizoen(pool, moment, verzoek, gebruikt, random, seizoen);
+      const keuze = kiesMetGeschiedenis(pool, recent, (p, plafond) =>
+        kiesInHuis(p, moment, verzoek, gebruikt, random, seizoen, frigo, verbruikt, nu) ??
+        kiesVoorSeizoen(p, moment, verzoek, gebruikt, random, seizoen, false, plafond));
       if (!keuze) continue;
       versoepeld ||= keuze.versoepeld;
       gebruikt.add(keuze.recept.id);
@@ -240,7 +259,15 @@ export function planUitDatabase(verzoek: PlanVerzoek, invoer: DbPoolRecept[]): W
  * Vervangt het recept van één dag (index in het plan) door een ander recept voor hetzelfde moment.
  * Recepten die al op het plan staan, worden vermeden zolang er genoeg andere zijn.
  */
-export function vervangDbDag(plan: Weekplan, index: number, pool: DbPoolRecept[], seed: number, frigo: readonly FrigoItem[] = []): Weekplan {
+export function vervangDbDag(
+  plan: Weekplan,
+  index: number,
+  pool: DbPoolRecept[],
+  seed: number,
+  frigo: readonly FrigoItem[] = [],
+  /** WEEK-354: recept-id's die de laatste 4 weken gekookt werden; die komen pas als niets anders past. */
+  recent: ReadonlySet<string> = new Set(),
+): Weekplan {
   const doel = plan.dagen[index];
   if (!doel) return plan;
   const gebruikt = new Set(plan.dagen.map((d) => d.recept.id));
@@ -253,9 +280,9 @@ export function vervangDbDag(plan: Weekplan, index: number, pool: DbPoolRecept[]
   const voorraad = maakVoorraad(frigo);
   for (const d of plan.dagen.filter((_, i) => i !== index)) gebruikVoorraad(voorraad, d.recept.ingredienten, verbruikt);
   const random = toeval(seed);
-  const keuze =
-    kiesInHuis(kandidaten, doel.moment ?? 'avond', wens, gebruikt, random, seizoenVan(doel.datum), frigo, verbruikt, new Date()) ??
-    kiesVoorSeizoen(kandidaten, doel.moment ?? 'avond', wens, gebruikt, random, seizoenVan(doel.datum));
+  const keuze = kiesMetGeschiedenis(kandidaten, recent, (p, plafond) =>
+    kiesInHuis(p, doel.moment ?? 'avond', wens, gebruikt, random, seizoenVan(doel.datum), frigo, verbruikt, new Date()) ??
+    kiesVoorSeizoen(p, doel.moment ?? 'avond', wens, gebruikt, random, seizoenVan(doel.datum), false, plafond));
   if (!keuze) return plan;
   const dagen = plan.dagen.map((d, i) => (i === index ? { ...d, recept: keuze.recept, gedaan: undefined, verbruikt: undefined, ontbreekt: undefined, uitFrigo: undefined } : d));
   return { ...plan, dagen };

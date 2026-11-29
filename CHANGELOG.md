@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.173.0] – 2026-11-29
+
+**Jira:** [WEEK-354](https://proqltc-1791495894841.atlassian.net/browse/WEEK-354) (kookgeschiedenis) · **Confluence:** [WEEK-354](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30212097)
+
+- De app onthoudt wat het gezin kookte, gedeeld in de gezinsruimte.
+- Een nieuw weekmenu en "Ander gerecht" stellen gerechten van de laatste 4 weken pas voor als niets anders past (volgorde: In huis, seizoen, de rest, dan pas recent gekookt).
+
 ## [0.172.0] – 2026-11-29
 
 **Jira:** [WEEK-353](https://proqltc-1791495894841.atlassian.net/browse/WEEK-353) (In huis één lijst) · **Confluence:** [WEEK-353](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179329)

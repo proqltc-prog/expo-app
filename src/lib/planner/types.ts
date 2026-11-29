@@ -69,6 +69,8 @@ export type PlanVerzoek = {
   stijlen: StijlCode[];
   /** Ingrediënten die vermeden worden (WEEK-41). */
   vermijd?: Vermijd[];
+  /** WEEK-354: recept-id's die het gezin de laatste 4 weken kookte; die komen pas als niets anders past. */
+  recent?: readonly string[];
   /** Enkel vegetarische recepten (WEEK-190). */
   enkelVegetarisch?: boolean;
   /** Gekozen periode in dagen (WEEK-42). */

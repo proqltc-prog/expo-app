@@ -28,6 +28,8 @@ import { aantalPersonen, heeftGezin, isProfielIngesteld, Profiel } from '@/lib/p
 import { wijzigLijst } from '@/opslag/lijst';
 import { zetLijstBijPlan as zetLijstBijPlanOpslag } from '@/opslag/lijstBijPlan';
 import { bewaarKeuzes, bewaarPlan, laadKeuzes, laadPlan, wijzigPlan, wijzigPlanEnFrigo } from '@/opslag/plan';
+import { laadKookgeschiedenis } from '@/opslag/kookgeschiedenis';
+import { recenteGerechten } from '@/lib/kookgeschiedenis';
 import { laadProfiel } from '@/opslag/profiel';
 import { bijWijziging, GezinsLid, ikId, laadLeden } from '@/opslag/sync';
 import { bewaarSterren, laadBeoordelingen, verstuurBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
@@ -229,6 +231,8 @@ export default function Weekplanning() {
     setBezig(true);
     try {
       const frigo = await laadFrigo();
+      // WEEK-354: wat het gezin de laatste 4 weken kookte, komt pas als niets anders past.
+      const recent = [...recenteGerechten(await laadKookgeschiedenis(), plan, new Date())];
       const verzoek = {
         opdracht: '',
         kooktijden: kooktijdNaarDb(keuzes.momenten, keuzes.kooktijden),
@@ -241,6 +245,7 @@ export default function Weekplanning() {
         profiel,
         taal,
         frigo,
+        recent,
       };
       // Databank onbereikbaar: melden en stoppen, want zonder recepten is er geen plan.
       const recepten = await laadDbRecepten().catch(() => null);
@@ -298,7 +303,9 @@ export default function Weekplanning() {
       }
       // WEEK-340: ook bij een ander gerecht gaat wat In huis ligt voor.
       const frigo = await laadFrigo().catch(() => []);
-      const nieuw: Weekplan = vervangDbDag(basis, index, maakDbPool(recepten, taal, profiel), Date.now(), frigo);
+      // WEEK-354: ook hier komt wat de laatste 4 weken gekookt werd pas als niets anders past.
+      const recent = recenteGerechten(await laadKookgeschiedenis(), plan, new Date());
+      const nieuw: Weekplan = vervangDbDag(basis, index, maakDbPool(recepten, taal, profiel), Date.now(), frigo, recent);
       // Geen enkel recept meer over: de gebruiker kiest zelf (WEEK-184).
       if (nieuw === basis) {
         setMelding({ tekst: t('planning.allesGezienTekst'), index, zelfKiezen: true });

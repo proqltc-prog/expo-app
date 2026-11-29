@@ -10,6 +10,7 @@ import { magPlanWijzigen } from '@/lib/planner/beheer';
 import { laadFrigo } from './frigo';
 import type { FrigoItem } from '@/lib/frigo';
 import { naElkaar } from './wachtrij';
+import { boekGekookt } from './kookgeschiedenis';
 
 const PLAN = SLEUTEL.plan;
 const KEUZES = SLEUTEL.keuzes;
@@ -39,6 +40,7 @@ export function wijzigPlan(wijziging: (plan: Weekplan) => Weekplan): Promise<Wee
     if (nieuw === plan) return plan;
     await AsyncStorage.setItem(PLAN, JSON.stringify(nieuw));
     await registreerDocument('plan', nieuw);
+    await boekGekookt(plan, nieuw); // WEEK-354
     return nieuw;
   });
 }
@@ -62,6 +64,7 @@ export function wijzigPlanEnFrigo(
     await registreerItems('frigo', resultaat.frigo);
     await AsyncStorage.setItem(PLAN, JSON.stringify(resultaat.plan));
     await registreerDocument('plan', resultaat.plan);
+    await boekGekookt(plan, resultaat.plan); // WEEK-354: Gekookt of terug op niet gekookt
     return resultaat.plan;
   });
 }
@@ -86,6 +89,7 @@ export function bewaarPlan(plan: Weekplan): Promise<boolean> {
     const nieuw: Weekplan = mijnId ? { ...plan, beheerder: mijnId } : plan;
     await AsyncStorage.setItem(PLAN, JSON.stringify(nieuw));
     await registreerDocument('plan', nieuw);
+    await boekGekookt(huidig, nieuw); // WEEK-354: wat in het vorige menu gekookt werd, blijft in de geschiedenis
     return true;
   });
 }
