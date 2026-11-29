@@ -26,6 +26,9 @@ import { usePaginaInfo } from '@/ui/paginaInfo';
 import { ScanBlokken } from '@/ui/scanBlokken';
 import { Ionicons } from '@expo/vector-icons';
 import { scanTerug } from '@/lib/scanBestemming';
+import { controleerCode, NA_ELKAAR_START, naElkaarMogelijk, naFout, naNietGevonden, naToevoegen, teltAlsNieuw, type LaatsteScan, type NaElkaar } from '@/lib/streepjescode';
+import { WebScanner, type WebScanFout } from '@/ui/webScanner';
+import { CodeIntypen } from '@/ui/codeIntypen';
 
 // Thema (WEEK-71): dezelfde kleuren als frigo en lijst. Petrol voor de hoofdacties, oranje voor afwijzen.
 const KLEUR = '#0F6B66';
@@ -58,7 +61,7 @@ export default function Scan() {
 }
 
 function ScanInhoud() {
-  const { t, taal } = useTaal();
+  const { t, tn, taal } = useTaal();
   const [toestemming, vraagToestemming] = useCameraPermissions();
   const [status, setStatus] = useState<Status>({ soort: 'scannen' });
   const bezig = useRef(false);
@@ -75,6 +78,13 @@ function ScanInhoud() {
   const [lijstItems, setLijstItems] = useState<LijstItem[]>([]);
   const [frigoItems, setFrigoItems] = useState<FrigoItem[]>([]);
   const [historiek, setHistoriek] = useState<HistoriekItem[]>([]); // WEEK-302
+  // WEEK-352: cijfers intypen, Scannen na elkaar (elk product meteen naar In huis) en een camera die op het web niet start.
+  const [intypen, setIntypen] = useState(false);
+  const [naElkaar, setNaElkaar] = useState(false);
+  const [na, setNa] = useState<NaElkaar>(NA_ELKAAR_START);
+  const laatste = useRef<LaatsteScan>(null);
+  const [naBezig, setNaBezig] = useState(false);
+  const [webFout, setWebFout] = useState<WebScanFout | null>(null);
   useFocusEffect(
     useCallback(() => {
       // WEEK-297: een vorige scan wordt niet bewaard: telkens de scanner opent, start hij bij de camera.
@@ -82,6 +92,12 @@ function ScanInhoud() {
       sessie.current.nieuw(); // een scan die nog bezig is, toont zijn resultaat niet meer
       setStatus({ soort: 'scannen' });
       setBevestiging(null);
+      setIntypen(false);
+      setNaElkaar(false);
+      setNaBezig(false);
+      setNa(NA_ELKAAR_START);
+      laatste.current = null;
+      setWebFout(null);
       laadScanTeller().then(setTeller);
       laadLijst().then(setLijstItems);
       laadFrigo().then(setFrigoItems);
@@ -95,7 +111,13 @@ function ScanInhoud() {
     }, [van, item, lijstItem])
   );
 
-  const opScan = async ({ data }: BarcodeScanningResult) => {
+  const opScan = ({ data }: BarcodeScanningResult) => verwerkCode(data, false);
+
+  // WEEK-352: een gescande of ingetypte code. Een gekende code (EAN/UPC) wordt eerst genormaliseerd (UPC-E → UPC-A).
+  const verwerkCode = async (ruw: string, getypt: boolean) => {
+    const controle = controleerCode(ruw);
+    const data = controle.ok ? controle.code : ruw.trim();
+    if (naElkaar) return verwerkNaElkaar(data, getypt);
     setBevestiging(null);
     if (bezig.current) return;
     bezig.current = true;
@@ -116,6 +138,73 @@ function ScanInhoud() {
       if (sessie.current.actueel(mijnSessie)) setStatus({ soort: 'fout' });
     }
   };
+
+  // WEEK-352: Scannen na elkaar: elk gevonden product gaat meteen naar In huis; de camera blijft open.
+  const verwerkNaElkaar = async (data: string, getypt: boolean) => {
+    if (bezig.current) return;
+    const nu = Date.now();
+    // De camera ziet dezelfde verpakking vele keren: zolang ze in beeld blijft, telt ze maar één keer.
+    if (!getypt && !teltAlsNieuw(laatste.current, data, nu)) {
+      if (laatste.current?.code === data) laatste.current = { code: data, op: nu };
+      return;
+    }
+    if (!magScannen(teller, new Date())) return;
+    bezig.current = true;
+    setNaBezig(true);
+    laatste.current = { code: data, op: nu };
+    const mijnSessie = sessie.current.huidig();
+    try {
+      setTeller(await registreerScan());
+      const product = await zoekProduct(data, taal);
+      if (!sessie.current.actueel(mijnSessie)) return;
+      if (product) {
+        const naam = scanNaam(product, t('scan.onbekend'));
+        await wijzigFrigo((f) => voegZelfToe(f, naam, new Date(), { afdeling: afdelingUitCategorieen(product.categorieen) }));
+        bewaarInHistoriek(product).then(setHistoriek);
+        setNa((s) => naToevoegen(s, data, naam));
+      } else {
+        setNa((s) => naNietGevonden(s, data));
+      }
+    } catch {
+      if (sessie.current.actueel(mijnSessie)) setNa(naFout);
+    } finally {
+      if (sessie.current.actueel(mijnSessie)) {
+        laatste.current = { code: data, op: Date.now() };
+        bezig.current = false;
+        setNaBezig(false);
+      }
+    }
+  };
+
+  const startNaElkaar = () => {
+    setBevestiging(null);
+    setNa(NA_ELKAAR_START);
+    laatste.current = null;
+    setNaElkaar(true);
+  };
+
+  // Klaar: naar In huis, waar de toegevoegde producten staan.
+  const klaarNaElkaar = () => {
+    setNaElkaar(false);
+    router.navigate('/frigo');
+  };
+
+  const intypKnop = (
+    <Pressable style={s.historiekKnop} onPress={() => setIntypen(true)} accessibilityRole="button">
+      <Ionicons name="keypad-outline" size={18} color="#fff" />
+      <Text style={s.historiekTekst}>{t('scan.intypen')}</Text>
+    </Pressable>
+  );
+  const intypVenster = (
+    <CodeIntypen
+      zichtbaar={intypen}
+      onSluit={() => setIntypen(false)}
+      onCode={(code) => {
+        setIntypen(false);
+        verwerkCode(code, true);
+      }}
+    />
+  );
 
   // Scan sluiten (WEEK-102): terug naar het vorige scherm, of naar het menu als er geen vorig scherm is.
   // WEEK-110: met de herkomst (van) gaat het kruisje naar het scherm waar gescand werd, niet naar de taalkeuze.
@@ -238,7 +327,10 @@ function ScanInhoud() {
         <Pressable style={s.knop} onPress={vraagToestemming}>
           <Text style={s.knopTekst}>{t('scan.cameraToestaan')}</Text>
         </Pressable>
+        {/* WEEK-352: zonder camera kan je de cijfers van de streepjescode intypen. */}
+        {intypKnop}
         {historiek.length > 0 && historiekKnop}
+        {intypVenster}
       </View>
     );
   }
@@ -257,6 +349,16 @@ function ScanInhoud() {
     }
   };
 
+  // WEEK-352: bij de daglimiet tijdens Scannen na elkaar: hoeveel er al toegevoegd is, en Klaar.
+  const naKlaar = naElkaar && na.toegevoegd.length > 0 ? (
+    <View style={{ alignItems: 'center', gap: 10 }}>
+      <Text style={[s.tekst, { fontWeight: '700' }]}>{tn('scan.naElkaarTeller', na.toegevoegd.length)}</Text>
+      <Pressable style={s.knop} onPress={klaarNaElkaar} accessibilityRole="button">
+        <Text style={s.knopTekst}>{t('scan.klaar')}</Text>
+      </Pressable>
+    </View>
+  ) : null;
+
   if (status.soort === 'scannen' && rest === 0) {
     // WEEK-149: geen reset meer om middernacht; het filmpje is de enige weg om verder te scannen.
     // WEEK-274: op de website bestaan geen reclamefilmpjes; daar enkel de uitleg dat de teller morgen opnieuw begint.
@@ -264,6 +366,7 @@ function ScanInhoud() {
       return (
         <View style={s.midden}>
           <Text style={s.tekst}>{t('scan.limietWeb', { limiet: GRATIS_SCANS_PER_DAG })}</Text>
+          {naKlaar}
           {historiek.length > 0 && historiekKnop}
         </View>
       );
@@ -274,6 +377,7 @@ function ScanInhoud() {
         <Pressable style={s.knop} onPress={kijkFilmpje} disabled={filmpjeBezig}>
           <Text style={s.knopTekst}>{t('scan.filmpje', { n: BELONING_SCANS })}</Text>
         </Pressable>
+        {naKlaar}
         {historiek.length > 0 && historiekKnop}
       </View>
     );
@@ -282,13 +386,32 @@ function ScanInhoud() {
   if (status.soort === 'scannen') {
     return (
       <View style={{ flex: 1 }}>
-        <CameraView
-          style={StyleSheet.absoluteFill}
-          facing="back"
-          barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
-          onBarcodeScanned={opScan}
-        />
-        {bevestiging && (
+        {/* WEEK-352: op het web herkent expo-camera enkel QR-codes; daar een eigen lezer voor streepjescodes. */}
+        {Platform.OS === 'web' ? (
+          <WebScanner onCode={(code) => verwerkCode(code, false)} onFout={setWebFout} />
+        ) : (
+          <CameraView
+            style={StyleSheet.absoluteFill}
+            facing="back"
+            barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
+            onBarcodeScanned={opScan}
+          />
+        )}
+        {webFout && (
+          <View style={[s.midden, StyleSheet.absoluteFill, { zIndex: 3 }]}>
+            <Ionicons name="videocam-off-outline" size={40} color={MUTED} />
+            <Text style={s.tekst}>{t(webFout === 'geweigerd' ? 'scan.cameraNodig' : 'scan.webCameraFout')}</Text>
+            {webFout === 'geweigerd' && (
+              <Pressable style={s.knop} onPress={() => { setWebFout(null); vraagToestemming(); }} accessibilityRole="button">
+                <Text style={s.knopTekst}>{t('scan.cameraToestaan')}</Text>
+              </Pressable>
+            )}
+            {intypKnop}
+            {historiek.length > 0 && !naElkaar && historiekKnop}
+            {naKlaar}
+          </View>
+        )}
+        {bevestiging && !naElkaar && (
           <View style={s.bevestiging} pointerEvents="none" accessibilityRole="alert">
             <Ionicons name="checkmark-circle" size={20} color="#fff" />
             <Text style={s.bevestigingTekst}>{bevestiging}</Text>
@@ -296,13 +419,62 @@ function ScanInhoud() {
         )}
         <View style={s.overlay} pointerEvents="none">
           <View style={s.kader} />
-          <Text style={s.hint}>{t('scan.richt')}</Text>
+          <Text style={s.hint}>{t(naElkaar ? 'scan.naElkaarUitleg' : 'scan.richt')}</Text>
           <Text style={s.hint}>{t('scan.resterend', { n: rest })}</Text>
+        </View>
+        {/* WEEK-352: bovenaan: cijfers intypen en Scannen na elkaar aan of uit. */}
+        <View style={s.bovenKnoppen}>
+          <Pressable style={s.bovenKnop} onPress={() => setIntypen(true)} accessibilityRole="button" accessibilityLabel={t('scan.intypen')}>
+            <Ionicons name="keypad-outline" size={18} color="#fff" />
+            <Text style={s.historiekTekst}>{t('scan.intypen')}</Text>
+          </Pressable>
+          {naElkaarMogelijk(van, item) && (
+            <Pressable
+              style={[s.bovenKnop, naElkaar && s.bovenKnopAan]}
+              onPress={naElkaar ? () => setNaElkaar(false) : startNaElkaar}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: naElkaar }}
+              accessibilityLabel={t('scan.naElkaar')}
+            >
+              <Ionicons name={naElkaar ? 'checkbox' : 'square-outline'} size={18} color={naElkaar ? KLEUR : '#fff'} />
+              <Text style={[s.historiekTekst, naElkaar && { color: KLEUR }]}>{t('scan.naElkaar')}</Text>
+            </Pressable>
+          )}
         </View>
         {/* WEEK-321: de scan sluiten gebeurt met de terugpijl in de kop (ScanKopTerug); geen tweede pijl op de camera. */}
         {/* WEEK-302/313: onderaan op de camera de laatste 3 scans (tik: openen, lang drukken: vergelijken) en "Alle". */}
         <View style={s.historiekPlaats}>
-          {historiek.length > 0 ? (
+          {naElkaar ? (
+            <View style={s.laatst} accessibilityLiveRegion="polite">
+              <View style={s.laatstKop}>
+                <Text style={s.laatstTitel}>{tn('scan.naElkaarTeller', na.toegevoegd.length)}</Text>
+                {naBezig && <ActivityIndicator color="#fff" />}
+              </View>
+              {na.melding && (
+                <Text style={s.naMelding} numberOfLines={2}>
+                  {na.melding.soort === 'toegevoegd'
+                    ? t('scan.naElkaarToegevoegd', { naam: na.melding.naam })
+                    : na.melding.soort === 'niet-gevonden'
+                      ? t('scan.naElkaarNiet', { barcode: na.melding.code })
+                      : t('scan.naElkaarFout')}
+                </Text>
+              )}
+              {na.toegevoegd.length > 0 && (
+                <Text style={s.laatstUitleg} numberOfLines={2}>
+                  {na.toegevoegd.slice(-3).reverse().map((x) => x.naam).join(' · ')}
+                </Text>
+              )}
+              <View style={s.naKnoppen}>
+                <Pressable style={[s.naKnop, s.naKnopZacht]} onPress={() => setNaElkaar(false)} accessibilityRole="button">
+                  <Text style={s.naKnopZachtTekst}>{t('scan.naElkaarStop')}</Text>
+                </Pressable>
+                <Pressable style={s.naKnop} onPress={klaarNaElkaar} accessibilityRole="button">
+                  <Ionicons name="checkmark" size={18} color={KLEUR} />
+                  <Text style={s.naKnopTekst}>{t('scan.klaar')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : historiek.length > 0 ? (
             <View style={s.laatst}>
               <View style={s.laatstKop}>
                 <Text style={s.laatstTitel}>{t('scan.laatstGescand')}</Text>
@@ -329,6 +501,7 @@ function ScanInhoud() {
             </View>
           ) : null}
         </View>
+        {intypVenster}
       </View>
     );
   }
@@ -451,7 +624,7 @@ function ScanInhoud() {
 }
 
 const s = StyleSheet.create({
-  bevestiging: { position: 'absolute', top: 16, left: 64, right: 16, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
+  bevestiging: { position: 'absolute', top: 60, left: 16, right: 16, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
   bevestigingTekst: { color: '#fff', fontWeight: '700', fontSize: 14, flex: 1 },
   midden: { flex: 1, backgroundColor: PAPIER, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   tekst: { fontSize: 16, textAlign: 'center', color: INKT },
@@ -481,4 +654,14 @@ const s = StyleSheet.create({
   vergelijkBalkTekst: { flex: 1, minWidth: 0, color: '#fff', fontWeight: '700', fontSize: 14 },
   historiekKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14 },
   historiekTekst: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  // WEEK-352
+  bovenKnoppen: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  bovenKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 22, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1.5, borderColor: 'transparent' },
+  bovenKnopAan: { backgroundColor: '#fff', borderColor: KLEUR },
+  naMelding: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  naKnoppen: { flexDirection: 'row', gap: 8 },
+  naKnop: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderRadius: 12, paddingVertical: 11 },
+  naKnopTekst: { color: KLEUR, fontWeight: '700', fontSize: 15 },
+  naKnopZacht: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#fff' },
+  naKnopZachtTekst: { color: '#fff', fontWeight: '700', fontSize: 15 },
 });
