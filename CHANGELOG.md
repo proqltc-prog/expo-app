@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.186.1] – 2026-11-29
+
+**Jira:** [WEEK-372](https://proqltc-1791495894841.atlassian.net/browse/WEEK-372) · **Confluence:** [WEEK-372](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30736386)
+
+- Kasticket: "kippenei 6 st" wordt 6 eieren en "risotto 1kg" wordt risottorijst; beide tellen mee voor de gerechten.
+- Boodschappenlijst: wat deels in huis is, wordt in stuks naar boven afgerond (1 tomaat in plaats van 0,33).
+- Recept inlezen: de keuken wordt uit de naam afgeleid ("Thaise …" → Thais).
+
 ## [0.186.0] – 2026-11-29
 
 **Jira:** [WEEK-371](https://proqltc-1791495894841.atlassian.net/browse/WEEK-371) · **Confluence:** [WEEK-371](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30539799)

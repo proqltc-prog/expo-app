@@ -369,6 +369,10 @@ export const WINKELNAMEN: readonly (readonly [string, string])[] = [
   ['oeufs', 'eieren'],
   ['oeuf', 'eieren'],
   ['champignons de paris', 'champignons'],
+  // WEEK-372: zoals op een kasticket ("marei het kippenei 6 st", "bosto risotto 1kg").
+  ['kippenei', 'eieren'],
+  ['kippeneieren', 'eieren'],
+  ['risotto', 'risottorijst'],
 ];
 
 /**

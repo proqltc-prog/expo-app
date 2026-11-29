@@ -57,6 +57,13 @@ function maat(hoeveelheid: unknown, eenheid: unknown): { hoeveelheid: number; ee
  * Het antwoord van de AI als nakijklijst, of undefined als er geen bruikbaar ticket in staat.
  * Een product dat een gekend ingrediënt is, krijgt de naam, de code en de afdeling van dat ingrediënt.
  */
+/** WEEK-372: "6 st", "10 stuks", "4 pcs" in de tekst van een regel: zoveel stuks per verpakking. */
+export function stuksInTekst(tekst: string): { hoeveelheid: number; eenheid: 'stuk' } | undefined {
+  const m = /(?:^|\s)(\d{1,3})\s*(?:st|stk|stuks?|pcs?|pièces?)\.?(?=$|\s)/iu.exec(tekst);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n > 1 && n <= 60 ? { hoeveelheid: n, eenheid: 'stuk' } : undefined;
+}
+
 export function leesKasticket(x: unknown, taal: Taal): TicketRegel[] | undefined {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined;
   const r = x as Record<string, unknown>;
@@ -71,7 +78,8 @@ export function leesKasticket(x: unknown, taal: Taal): TicketRegel[] | undefined
     // WEEK-357: enkel een aantal dat op het ticket staat; geen verzonnen "1 stuk".
     const aantal = typeof q.aantal === 'number' && Number.isFinite(q.aantal) ? Math.min(MAX_AANTAL, Math.max(1, Math.round(q.aantal))) : undefined;
     // Het gewicht of volume is per stuk: "MELK 1L 2x" is samen 2 liter.
-    const perStuk = maat(q.hoeveelheid, q.eenheid);
+    // WEEK-372: zonder gewicht of volume, maar met "6 st" in de tekst (een doos eieren): zoveel stuks per verpakking.
+    const perStuk = maat(q.hoeveelheid, q.eenheid) ?? stuksInTekst(tekst || product);
     const m = perStuk ? { hoeveelheid: perStuk.hoeveelheid * (aantal ?? 1), eenheid: perStuk.eenheid } : undefined;
     // WEEK-357: een gekend ingrediënt houdt de afdeling van de app; anders de afdeling die Gemini koos.
     const gekozen = typeof q.afdeling === 'string' && (AFDELINGEN as string[]).includes(q.afdeling) ? (q.afdeling as Afdeling) : undefined;

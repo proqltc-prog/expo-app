@@ -12,6 +12,30 @@ export const EENHEDEN: readonly Eenheid[] = ['g', 'ml', 'stuk', 'teentje'];
 export const SOORTEN: readonly Soort[] = ['vegetarisch', 'vis', 'vlees'];
 /** De stijl die het gezin zelf kiest voor eigen recepten; de naam is de naam van de gezinsruimte (WEEK-192). */
 export const GEZIN_STIJL = 'gezin' as const;
+
+/**
+ * WEEK-372: de keuken van een ingelezen recept, afgeleid uit de naam ("Thaise rode curry" → thais). Enkel als de naam
+ * het duidelijk zegt; anders niets (de gebruiker kiest zelf). Nederlands, Frans, Duits en Engels.
+ */
+export function stijlUitNaam(naam: string): StijlCode | undefined {
+  const n = naam.toLowerCase();
+  // Een woord dat begint met een van deze vormen (het begin van de naam of na een spatie of teken).
+  const W = (vormen: string) => new RegExp(String.raw`(^|[^\p{L}])(${vormen})`, 'u');
+  const regels: [RegExp, StijlCode][] = [
+    [W('thais|thaise|thai|thaï|thaïlandais|thailändisch'), 'thais'],
+    [W('italiaans|italiaanse|italien|italienne|italienisch|italian'), 'italiaans'],
+    [W('mexicaans|mexicaanse|mexicain|mexikanisch|mexican'), 'mexicaans'],
+    [W('japans|japanse|japonais|japanisch|japanese'), 'japans'],
+    [W('koreaans|koreaanse|coréen|koreanisch|korean'), 'koreaans'],
+    [W('chinees|chinese|chinois|chinesisch'), 'chinees'],
+    [W('indiaas|indiase|indien|indienne|indisch|indian'), 'indiaas'],
+    [W('grieks|griekse|spaans|spaanse|marokkaans|marokkaanse|mediterraan|mediterrane|grec|grecque|espagnol|méditerranéen|griechisch|spanisch|greek|spanish|mediterranean'), 'mediterraan'],
+    [W('franse|frans |française|französisch|french'), 'frans'],
+    [W('belgisch|belgische|vlaams|vlaamse|belge|flamand|belgian'), 'belgisch'],
+  ];
+
+  return regels.find(([r]) => r.test(n))?.[1];
+}
 export type StijlKeuze = StijlCode | typeof GEZIN_STIJL;
 // WEEK-199: een eigen recept duurt, zoals elk recept in de app, nooit langer dan een uur.
 const MAX_MINUTEN = MAX_KOOKTIJD_MIN;
