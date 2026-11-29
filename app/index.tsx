@@ -19,7 +19,8 @@ import { toonBereidingsIcoon } from '@/lib/bereiding';
 import { Ionicons } from '@expo/vector-icons';
 import { IconenUitleg } from '@/ui/iconenUitleg';
 import { WEEKMENU_ICONEN } from '@/lib/planner/weekmenuIconen';
-import { trekFrigoAf } from '@/lib/frigo';
+import { trekFrigoAf, type FrigoItem } from '@/lib/frigo';
+import { alInHuisNamen } from '@/lib/planner/frigovoorrang';
 import { Weekplan } from '@/lib/planner/types';
 import { PERIODE_STANDAARD } from '@/lib/planner/periode';
 import { bereikDatums, dagenTussen, kortDatum, vandaagIso } from '@/lib/planner/datums';
@@ -124,6 +125,8 @@ export default function Weekplanning() {
   const { t, tn, taal } = useTaal();
   const [profiel, setProfiel] = useState<Profiel | null>(null);
   const [plan, setPlan] = useState<Weekplan | null>(null);
+  // WEEK-366: wat nu in huis ligt, voor het label "♻ Al in huis" bij elk gerecht.
+  const [inHuis, setInHuis] = useState<FrigoItem[]>([]);
   const [bezig, setBezig] = useState(false);
   // WEEK-262: infomelding na een klik op "Plan mijn week" terwijl er nog bevestigde recepten niet gekookt zijn.
   const [eerstKoken, setEerstKoken] = useState(false);
@@ -158,6 +161,7 @@ export default function Weekplanning() {
     const stop = [
       bijWijziging('plan', () => laadPlan().then(setPlan)),
       bijWijziging('profiel', () => laadProfiel().then(setProfiel)),
+      bijWijziging('frigo', () => laadFrigo().then(setInHuis)),
     ];
     return () => stop.forEach((f) => f());
   }, []);
@@ -194,6 +198,7 @@ export default function Weekplanning() {
   useFocusEffect(
     useCallback(() => {
       laadProfiel().then(setProfiel);
+      laadFrigo().then(setInHuis).catch(() => setInHuis([]));
       // WEEK-100: na de gezinssamenstelling start de planner opnieuw bij de juiste stap; anders blijft de stap staan.
       const vanGezin = neemVertrekUitGezinsprofielVlag();
       laadPlan().then((p) => {
@@ -584,7 +589,9 @@ export default function Weekplanning() {
               {kaarten.kort && <Text style={s.melding}>{t('planning.kort', { n: kaarten.dagen.length })}</Text>}
               {kaarten.herhaald && <Text style={s.melding}>{t('planning.herhaald')}</Text>}
               {kaarten.versoepeld && <Text style={s.melding}>{t('planning.versoepeld')}</Text>}
-              {kaarten.dagen.map(({ dag, datum, moment, recept, gedaan, bevestigd, ontbreekt, uitFrigo }, index) => {
+              {kaarten.dagen.map(({ dag, datum, moment, recept, gedaan, bevestigd, ontbreekt }, index) => {
+                // WEEK-366: berekend uit wat nu in huis ligt (het bewaarde veld uitFrigo werd niet meer ingevuld).
+                const uitFrigo = gedaan ? [] : alInHuisNamen(recept.ingredienten, inHuis, taal);
                 const wijzigbaar = magDagWijzigen(kaarten.dagen[index]);
                 // Het boekje verschijnt bij elk gerecht, ook vóór bevestigen (WEEK-81, WEEK-113, WEEK-236).
                 const heeftBereiding = toonBereidingsIcoon(bevestigd);
