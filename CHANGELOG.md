@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.188.0] – 2026-11-29
+
+**Jira:** [WEEK-374](https://proqltc-1791495894841.atlassian.net/browse/WEEK-374) · **Confluence:** [WEEK-374](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30801921)
+
+- Het weekmenu kiest vaker gerechten waarvoor je het minst moet kopen: naast hoeveel producten uit huis een gerecht gebruikt, telt nu ook welk deel van het gerecht je al in huis hebt (gemiddeld 1 à 1,5 hoofdingrediënt minder te kopen per gerecht).
+
 ## [0.187.0] – 2026-11-29
 
 **Jira:** [WEEK-373](https://proqltc-1791495894841.atlassian.net/browse/WEEK-373) · **Confluence:** [WEEK-373](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670890)

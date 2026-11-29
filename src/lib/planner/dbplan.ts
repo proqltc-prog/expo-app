@@ -17,7 +17,7 @@ import { dagenVoorVerzoek, plandagenVoorDatums, voegDatumsToe } from '@/lib/plan
 import { seizoenPasst, seizoenVan } from '@/lib/planner/seizoen';
 import type { Vermijd } from '@/data/vermijden';
 import { vermijdtRecept } from '@/lib/planner/vermijden';
-import { gebruikVoorraad, IN_HUIS_DREMPEL, inHuisScore, maakVoorraad } from '@/lib/planner/frigovoorrang';
+import { gebruikVoorraad, IN_HUIS_DREMPEL, inHuisDekking, inHuisKeuzeScore, inHuisScore, maakVoorraad } from '@/lib/planner/frigovoorrang';
 import type { FrigoItem } from '@/lib/frigo';
 
 /** Recepten met een vermeden ingrediënt vallen altijd weg, ook bij aanvullen (WEEK-116). */
@@ -188,6 +188,8 @@ function kiesInHuis(
     .filter((k) => !seizoen || seizoenPasst(k.seizoenen, seizoen))
     .map((k) => ({ k, score: inHuisScore(k.recept.ingredienten, frigo, nu, verbruikt) }))
     .filter((x) => x.score >= IN_HUIS_DREMPEL)
+    // WEEK-374: ook het deel van het gerecht dat al in huis ligt: wie het minst moet kopen, krijgt voorrang.
+    .map((x) => ({ ...x, score: inHuisKeuzeScore(x.score, inHuisDekking(x.k.recept.ingredienten, frigo, verbruikt)) }))
     .map((x) => ({ ...x, score: x.score + (seizoen && x.k.seizoenen.includes(seizoen) ? SEIZOEN_VOORDEEL : 0) }));
   if (!kandidaten.length) return undefined;
   const beste = Math.max(...kandidaten.map((x) => x.score));
