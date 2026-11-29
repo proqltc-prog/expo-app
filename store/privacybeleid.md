@@ -1,6 +1,6 @@
 # Privacybeleid Famenu
 
-*Versie 6 – 22 november 2026*
+*Versie 7 – 29 november 2026*
 
 Famenu helpt een gezin met het weekmenu, de boodschappenlijst en wat je in huis hebt. We verzamelen zo weinig mogelijk gegevens.
 
@@ -18,13 +18,14 @@ Proqltc, Roosdaal, België – contact: proqltc@gmail.com.
 | De sterren die je een gerecht van de app geeft (1 tot 5), met je gebruikers-id | Supabase (EU) | Om de gerechten van de app te verbeteren. Zonder naam of e-mailadres. |
 | De barcode van een gescand product | Open Food Facts | Om de productinformatie op te zoeken. De laatste scans blijven enkel op je toestel. |
 | De link van een receptensite die je inleest | Onze server bij Supabase (EU) haalt de pagina op | Om naam, ingrediënten en stappen over te nemen in je eigen gerecht |
-| De foto van een recept die je inleest, en de namen van ingrediënten die de app niet kent | Google Gemini, via onze server bij Supabase (EU) | Om de tekst van het recept te lezen en ingrediënten te herkennen. De foto wordt nergens bewaard. |
+| De foto van een recept of een kasticket die je inleest, en de namen van ingrediënten die de app niet kent | Google Gemini, via onze server bij Supabase (EU) | Om de tekst te lezen en ingrediënten te herkennen. Wij bewaren de foto nergens. We gebruiken de gratis versie van Gemini: Google kan ingestuurde foto's en tekst gebruiken om zijn diensten te verbeteren. |
+| Enkel als je toestemming geeft (vraag bij het eerste openen, te wijzigen in Gezinsprofiel → Prijsstatistieken): per kasticket de winkelketen, de gemeente en provincie van de winkel, de dag van aankoop, de postcode van je gezin, en per product de naam, het aantal, het gewicht of volume en de prijs | Supabase (EU), in een afgeschermde tabel | Voor anonieme prijsstatistieken en marktonderzoek; deze gegevens kunnen verkocht worden. Zonder je naam, gebruikers-id, gezinsruimte of gezinsleden, zonder uur, ticketnummer, klantenkaart of betaalgegevens, en zonder verband tussen je kastickets. |
 | Je postcode, enkel als je die in je profiel invult | OpenStreetMap (Nominatim); de servers kunnen buiten de EU staan | Om je gemeente voor te stellen |
 | Het advertentie-id van je toestel en je keuze in het toestemmingsscherm (EU) | Google AdMob | Om advertenties te tonen, ook het beloonde filmpje voor extra scans of om een recept in te lezen |
 
 Aanmelden met Google gebeurt via het aanmeldscherm van Google zelf: Famenu ziet je Google-wachtwoord nooit. We vragen enkel je e-mailadres en profiel, geen toegang tot je mails, agenda, contacten of bestanden.
 
-De camera wordt gebruikt om barcodes te lezen en, als je dat kiest, om een recept te fotograferen. De app gebruikt de microfoon niet en vraagt geen GPS-locatie van je toestel. Bij "Winkels" opent de app Google Maps met je postcode; wat je daar doet, valt onder het privacybeleid van Google.
+De camera wordt gebruikt om barcodes te lezen en, als je dat kiest, om een recept of een kasticket te fotograferen. De app gebruikt de microfoon niet en vraagt geen GPS-locatie van je toestel. Bij "Winkels" opent de app Google Maps met je postcode; wat je daar doet, valt onder het privacybeleid van Google.
 
 ## Advertenties
 
@@ -32,13 +33,13 @@ De gratis versie toont advertenties van Google AdMob. Je kan een filmpje bekijke
 
 ## Wat we niet doen
 
-- Geen verkoop van gegevens.
+- Geen verkoop van persoonsgegevens. Enkel de anonieme prijsstatistieken uit kastickets kunnen verkocht worden, en enkel als je daar toestemming voor gaf.
 - Geen account verplicht: je kan Famenu gebruiken zonder aan te melden.
 - Geen GPS-locatie van je toestel.
 
 ## Hoe lang?
 
-Gegevens in de gezinsruimte blijven bewaard zolang je lid bent. Verlaat je de gezinsruimte, of haalt de beheerder je eruit, dan blijven de gedeelde gegevens bij de andere leden. Verwijder je de app, dan verdwijnen de gegevens op je toestel.
+Gegevens in de gezinsruimte blijven bewaard zolang je lid bent. Verlaat je de gezinsruimte, of haalt de beheerder je eruit, dan blijven de gedeelde gegevens bij de andere leden. Verwijder je de app, dan verdwijnen de gegevens op je toestel. De anonieme prijsstatistieken worden 3 jaar bewaard en daarna automatisch gewist. Omdat ze niet aan jou gekoppeld zijn, kunnen we ze niet per persoon terugvinden of wissen; trek je je toestemming in, dan wordt vanaf dan niets meer bewaard.
 
 ## Account en gegevens laten verwijderen {#verwijderen}
 
@@ -62,7 +63,7 @@ Famenu is bedoeld voor volwassenen die voor hun gezin plannen. Het aantal kinder
 
 # Privacy policy Famenu (English)
 
-*Version 6 – 22 November 2026*
+*Version 7 – 29 November 2026*
 
 Famenu helps a family with the weekly menu, the shopping list and what's at home. We collect as little data as possible.
 
@@ -73,11 +74,12 @@ Responsible: Proqltc, Roosdaal, Belgium – contact: proqltc@gmail.com.
 - **Sign in with Google (optional):** your e-mail address, name, profile picture and Google id, as provided by Google, are stored at Supabase (EU) to keep your family data when you change devices. Sign-in happens on Google's own screen; Famenu never sees your Google password and only asks for your e-mail and profile.
 - **Star ratings:** the stars (1 to 5) you give a dish of the app are stored with your user id at Supabase (EU), without name or e-mail, to improve the dishes.
 - **Barcode scanning:** the barcode is looked up at Open Food Facts. Your recent scans stay on your device only.
-- **Reading in a recipe:** a recipe website link is fetched by our server at Supabase (EU). A recipe photo, and the names of ingredients the app does not know, are sent to Google Gemini via our server to read the recipe; the photo is not stored.
+- **Reading in a recipe or a receipt:** a recipe website link is fetched by our server at Supabase (EU). A recipe or receipt photo, and the names of ingredients the app does not know, are sent to Google Gemini via our server to read the text. We do not keep the photo. We use the free version of Gemini: Google may use submitted photos and text to improve its services.
+- **Anonymous price statistics (only with your consent):** asked when you first open the app, changeable in Family profile → Price statistics. Per receipt we keep the shop chain, the shop's municipality and province, the day of purchase, your family's postcode, and per product the name, quantity, weight or volume and price, at Supabase (EU) in a protected table, for anonymous price statistics and market research; this data may be sold. Without your name, user id, family space or members, without time, receipt number, loyalty card or payment details, and without any link between your receipts. Kept for 3 years, then deleted automatically. Because it is not linked to you, we cannot find or delete it per person; if you withdraw consent, nothing more is kept from then on.
 - **Postcode:** if you enter it in your profile, it is sent to OpenStreetMap (Nominatim) to suggest your municipality. Servers may be outside the EU. "Shops" opens Google Maps with your postcode.
-- **Camera and microphone:** the camera reads barcodes and, if you choose, takes a photo of a recipe. The microphone is not used. We do not use your device's GPS location.
+- **Camera and microphone:** the camera reads barcodes and, if you choose, takes a photo of a recipe or a receipt. The microphone is not used. We do not use your device's GPS location.
 - **Advertising:** the free version shows Google AdMob ads. You can watch a video to get extra scans or to read in a recipe. Google may use an advertising ID from your device. In the EU you first see Google's consent screen, where you accept or refuse personalised advertising. You can change your choice later in the app via Family profile → Account → "Change ad consent". In your device's ad settings you can also reset or turn off the advertising ID.
-- No selling of data, no account required.
+- No selling of personal data (only the anonymous price statistics, with your consent), no account required.
 
 ## Delete your account and data {#delete}
 

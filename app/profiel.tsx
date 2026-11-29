@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import type { Toestemming } from '@/lib/prijsstatistiek';
+import { laadToestemming, zetToestemming } from '@/opslag/prijsstatistiek';
+import { StatistiekUitleg } from '@/ui/statistiekUitleg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -69,6 +72,11 @@ function Teller({ waarde, min, max, onChange, uit = false }: { waarde: number; m
 
 export default function ProfielScherm() {
   const { t, tn, taal, voorkeur, zetVoorkeur } = useTaal();
+  // WEEK-359: de toestemming voor anonieme prijsstatistieken (enkel op dit toestel).
+  const [statistiek, setStatistiek] = useState<Toestemming | undefined>(undefined);
+  useEffect(() => {
+    laadToestemming().then(setStatistiek);
+  }, []);
   const { height: schermHoogte } = useWindowDimensions();
   // Welke secties open staan (WEEK-126); standaard zijn ze allemaal ingeklapt.
   const [uitgeklapt, setUitgeklapt] = useState<Set<string>>(new Set());
@@ -248,6 +256,28 @@ export default function ProfielScherm() {
               {voorkeur === code && <Text style={s.vinkje}>✓</Text>}
             </Pressable>
           ))}
+        </View>
+      </Inklapbaar>
+
+      {/* WEEK-359: de toestemming voor anonieme prijsstatistieken intrekken of geven (wettelijk verplicht, één schakelaar). */}
+      <Inklapbaar titel={t('statistiek.profielTitel')} icoon="stats-chart-outline" open={uitgeklapt.has('statistiek')} onWissel={() => wissel('statistiek')}>
+        <View style={s.kaart}>
+          <View style={s.rij}>
+            <Text style={[s.label, { flex: 1 }]}>{t('statistiek.profielSchakelaar')}</Text>
+            <Switch
+              value={statistiek === 'ja'}
+              onValueChange={(aan) => {
+                const nieuw = aan ? 'ja' : 'nee';
+                setStatistiek(nieuw);
+                void zetToestemming(nieuw);
+              }}
+              trackColor={{ true: '#0F6B66', false: '#C9CFC7' }}
+              thumbColor="#fff"
+              accessibilityLabel={t('statistiek.profielSchakelaar')}
+            />
+          </View>
+          {/* Dezelfde uitleg als in het venster bij het eerste openen. */}
+          <StatistiekUitleg />
         </View>
       </Inklapbaar>
 
