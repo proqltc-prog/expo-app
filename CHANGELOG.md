@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.180.0] – 2026-11-29
+
+**Jira:** [WEEK-364](https://proqltc-1791495894841.atlassian.net/browse/WEEK-364) · **Confluence:** [WEEK-364](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30179372)
+
+- In huis herkent meer producten als ingrediënt, zodat ze meetellen voor de gerechten: Franse en Engelse namen (Betteraves, Anchois, Frites, Glaces, Fish sticks, Vinaigre, Légumes asiatiques …) en een meervoud in elk woord (Cordons bleus).
+- De prijsstatistiek van de kastickets herkent dezelfde namen.
+
 ## [0.179.3] – 2026-11-29
 
 **Jira:** [WEEK-363](https://proqltc-1791495894841.atlassian.net/browse/WEEK-363) · **Confluence:** [WEEK-363](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30605314)

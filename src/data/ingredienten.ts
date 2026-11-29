@@ -348,6 +348,27 @@ export const WINKELNAMEN: readonly (readonly [string, string])[] = [
   ['broodjes', 'sandwiches'],
   ['kip', 'kipfilet'],
   ['kippen', 'kipfilet'],
+  // WEEK-364: namen zoals gezinnen ze in het Frans, Engels of kort intikken (analyse gezinsruimte, 29/11/2026).
+  ['betterave', 'rode_biet'],
+  ['betteraves', 'rode_biet'],
+  ['ansjovis', 'ansjovis'],
+  ['anchois', 'ansjovis'],
+  ['frites', 'frieten_diepvries'],
+  ['graines de potiron', 'pompoenpitten'],
+  ['graines de courge ou potiron', 'pompoenpitten'],
+  ['glace', 'roomijs'],
+  ['glaces', 'roomijs'],
+  ['ijs', 'roomijs'],
+  ['fish stick', 'vissticks'],
+  ['fish sticks', 'vissticks'],
+  ['visstick', 'vissticks'],
+  ['légumes asiatiques', 'wokgroenten'],
+  ['légumes mexicains', 'mexicaanse_roerbakgroente'],
+  ['vinaigre', 'wijnazijn'],
+  ['azijn', 'wijnazijn'],
+  ['oeufs', 'eieren'],
+  ['oeuf', 'eieren'],
+  ['champignons de paris', 'champignons'],
 ];
 
 /**
