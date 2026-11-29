@@ -16,6 +16,9 @@ import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { LosPopup, PopupOpties } from '@/ui/losPopup';
 import { InHuisInvoer } from '@/ui/inHuisInvoer';
+import { KasticketVenster } from '@/ui/kasticketVenster';
+import { AFDELINGEN } from '@/data/ingredienten';
+import { ticketNaarInHuis, type TicketRegel } from '@/lib/kasticket';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
 import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen';
@@ -65,6 +68,18 @@ export default function Frigo() {
   const [kalenderVoor, setKalenderVoor] = useState<{ id: string; waarde?: string } | null>(null);
   // WEEK-322: wat na een wijziging hier terug op de boodschappenlijst kwam (popup, tot de gebruiker ze sluit).
   const [terugOpLijst, setTerugOpLijst] = useState<TerugOpLijst[]>([]);
+  // WEEK-356: kasticket inlezen, en hoeveel producten er net bijkwamen (korte bevestiging).
+  const [kasticketOpen, setKasticketOpen] = useState(false);
+  const [ticketToegevoegd, setTicketToegevoegd] = useState(0);
+  const zetTicketInHuis = async (regels: TicketRegel[]) => {
+    setKasticketOpen(false);
+    const aantal = regels.filter((r) => r.gekozen).length;
+    if (!aantal) return;
+    setFrigo(await wijzigFrigo((f) => ticketNaarInHuis(f, regels, new Date())));
+    setTicketToegevoegd(aantal);
+    setUitgeklapt(new Set<string>(['overig', ...AFDELINGEN])); // alles open, zodat je ziet wat erbij kwam
+    setTimeout(() => setTicketToegevoegd(0), 5000);
+  };
   // WEEK-322: na verwijderen of verlagen: wat een bevestigd gerecht mist, komt terug op de lijst.
   const werkLijstBij = async () => {
     const terug = await zetLijstNaFrigo(taal);
@@ -274,7 +289,21 @@ export default function Frigo() {
           onIngredient={(item, h) => voegCatalogusToe(item, h)}
           onProduct={openNieuwLos}
           autoFocus
+          scanKnop={<IcoonKnop naam="receipt-outline" label={t('kasticket.knop')} kleur={thema.accent} onPress={() => setKasticketOpen(true)} />}
         />
+      )}
+      {/* WEEK-356: nog niets in huis: meteen een kasticket inlezen. */}
+      {!aantal && !zoekOpen && (
+        <Pressable style={s.ticketKnop} onPress={() => setKasticketOpen(true)} accessibilityRole="button">
+          <Ionicons name="receipt-outline" size={20} color={KLEUR} />
+          <Text style={s.ticketKnopTekst}>{t('kasticket.knop')}</Text>
+        </Pressable>
+      )}
+      {ticketToegevoegd > 0 && (
+        <View style={s.ticketMelding} accessibilityRole="alert">
+          <Ionicons name="checkmark-circle" size={18} color="#fff" />
+          <Text style={s.ticketMeldingTekst}>{tn('kasticket.toegevoegd', ticketToegevoegd)}</Text>
+        </View>
       )}
     </View>
   );
@@ -318,6 +347,7 @@ export default function Frigo() {
         </Pressable>
       </Modal>
       <LosPopup opties={losPopup} onSluit={() => setLosPopup(null)} onBewaar={bewaarLos} />
+      <KasticketVenster zichtbaar={kasticketOpen} onSluit={() => setKasticketOpen(false)} onToevoegen={zetTicketInHuis} />
       {kalenderVoor && (
         <DatumKiezer
           waarde={kalenderVoor.waarde}
@@ -437,6 +467,10 @@ const s = StyleSheet.create({
   vensterLijst: { borderColor: ORANJE, backgroundColor: ORANJE },
   vensterLijstTekst: { color: '#fff', fontSize: 15, fontWeight: '700', textAlign: 'center' },
   uitleg: { color: MUTED },
+  ticketKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 12, borderRadius: 14, borderWidth: 1.5, borderColor: KLEUR, backgroundColor: '#fff' },
+  ticketKnopTekst: { color: KLEUR, fontWeight: '700', fontSize: 15 },
+  ticketMelding: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: KLEUR },
+  ticketMeldingTekst: { color: '#fff', fontWeight: '700', fontSize: 14, flex: 1 },
   gereedschap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, paddingRight: 2 },
   groepKnop: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 10, flexShrink: 0 },
   groepKnopTekst: { fontWeight: '700', fontSize: 13 },

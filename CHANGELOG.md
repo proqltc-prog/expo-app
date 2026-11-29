@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.175.0] – 2026-11-29
+
+**Jira:** [WEEK-356](https://proqltc-1791495894841.atlassian.net/browse/WEEK-356) (kasticket) · **Confluence:** [WEEK-356](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30343169)
+
+- Kasticket inlezen: neem een foto van je kasticket, kijk de lijst na en zet alles met één tik in In huis.
+- Producten die de app kent, komen in de juiste afdeling en tellen mee voor je gerechten; niet-voeding staat standaard uit.
+- 3 kastickets per dag; een poging die mislukt door een drukke dienst telt niet mee.
+
 ## [0.174.0] – 2026-11-29
 
 **Jira:** [WEEK-355](https://proqltc-1791495894841.atlassian.net/browse/WEEK-355) (groenten en fruit) · **Confluence:** [WEEK-355](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146589)

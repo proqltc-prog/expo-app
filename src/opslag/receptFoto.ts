@@ -21,10 +21,10 @@ export async function kiesFoto(bron: FotoBron): Promise<Foto | 'geen_toestemming
   return a ? { uri: a.uri, breedte: a.width, hoogte: a.height } : undefined;
 }
 
-/** Verkleint de foto (langste zijde max. 1600 px) en geeft ze als JPEG in base64. */
-async function verklein(foto: Foto): Promise<string | undefined> {
+/** Verkleint de foto (langste zijde max. 1600 px, of `max`) en geeft ze als JPEG in base64. WEEK-356: ook voor het kasticket. */
+export async function verklein(foto: Foto, max?: number): Promise<string | undefined> {
   const ctx = ImageManipulator.manipulate(foto.uri);
-  const maat = verkleinMaat(foto.breedte, foto.hoogte);
+  const maat = verkleinMaat(foto.breedte, foto.hoogte, max);
   if (maat) ctx.resize(maat);
   const beeld = await ctx.renderAsync();
   const uit = await beeld.saveAsync({ format: SaveFormat.JPEG, compress: FOTO_KWALITEIT, base64: true });
