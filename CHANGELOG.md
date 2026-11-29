@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.179.1] – 2026-11-29
+
+**Jira:** [WEEK-351](https://proqltc-1791495894841.atlassian.net/browse/WEEK-351) · **Confluence:** [WEEK-351](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29982758)
+
+- Een dubbel gerecht is weg: "Klassieke spaghetti carbonara" stond er twee keer in.
+- Gerechten die verschillend zijn maar dezelfde naam hadden, tonen nu het verschil: drie Thaise groene curry's (zelfgemaakte currypasta, snel met peultjes, met aubergine) en Japanse kip teriyaki.
+
 ## [0.179.0] – 2026-11-29
 
 **Jira:** [WEEK-361](https://proqltc-1791495894841.atlassian.net/browse/WEEK-361) · **Confluence:** [WEEK-361](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/29982738)
