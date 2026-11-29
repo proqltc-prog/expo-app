@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.183.0] – 2026-11-29
+
+**Jira:** [WEEK-368](https://proqltc-1791495894841.atlassian.net/browse/WEEK-368) · **Confluence:** [WEEK-368](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30670850)
+
+- In huis vraagt na als een hoeveelheid niet logisch lijkt (bv. "400 stuks lijkt veel. Klopt dit?" of "25 kg lijkt veel. Bedoel je 25 g?"), bij het product, bij het toevoegen en bij het wijzigen. Tik op de melding om ze recht te zetten.
+
 ## [0.182.0] – 2026-11-29
 
 **Jira:** [WEEK-367](https://proqltc-1791495894841.atlassian.net/browse/WEEK-367) · **Confluence:** [WEEK-367](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30539778)

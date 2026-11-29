@@ -3,6 +3,8 @@ import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-nat
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIngredient, LosWijziging, mistHoeveelheid, regelsInTaal, teltVoorRecepten, verwijderUitFrigo, wijzigLos, wijzigReceptHoeveelheid, zetHoudbaarheid } from '@/lib/frigo';
+import { TwijfelMelding } from '@/ui/twijfelMelding';
+import { twijfelHoeveelheid } from '@/lib/hoeveelheidControle';
 import { filterInHuis, inHuisVoorCode, inHuisVoorNaam } from '@/lib/inHuisZoeken';
 import { datumToestel, houdbaarStatus, vandaag } from '@/lib/houdbaarheid';
 import { DatumKiezer } from '@/ui/datumKiezer';
@@ -412,6 +414,8 @@ export default function Frigo() {
             {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
               <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
             )}
+            {/* WEEK-368: ook bij een dichte afdeling zie je dat een hoeveelheid niet logisch lijkt. */}
+            {section.regels.some((r) => twijfelHoeveelheid(r.hoeveelheid, r.eenheid)) && <Ionicons name="help-circle" size={16} color="#B54708" />}
             <Ionicons name={(filter || uitgeklapt.has(section.sleutel) ? 'chevron-up' : 'chevron-down') as IoniconNaam} size={16} color={MUTED} />
           </Pressable>
         )}
@@ -428,6 +432,8 @@ export default function Frigo() {
                     const tekst = status === 'verlopen' ? t('frigo.verlopen', { datum }) : status === 'bijnaVerlopen' ? t('frigo.bijnaVerlopen', { datum }) : t('frigo.houdbaarTot', { datum });
                     return <Text style={[s.houdbaar, status === 'verlopen' && s.verlopen, status === 'bijnaVerlopen' && s.bijna]}>{tekst}</Text>;
                   })()}
+                  {/* WEEK-368: een hoeveelheid die niet logisch lijkt: tik om ze recht te zetten. */}
+                  <TwijfelMelding hoeveelheid={item.hoeveelheid} eenheid={item.eenheid} onPress={() => (vasteEenheid(item) ? openBewerkRecept(item) : openBewerk(item))} />
                   {/* WEEK-357: telt mee voor de gerechten maar zonder hoeveelheid: opvallend, tik om ze in te vullen. */}
                   {(() => {
                     const eerste = perId.get(item.ids[0]);

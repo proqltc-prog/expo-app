@@ -412,6 +412,8 @@ export const en: Vertalingen = {
   'frigo.zoekGevonden_1': '{n} found at home',
   'frigo.zoekGevonden_n': '{n} found at home',
   'frigo.zoekNietsInHuis': 'Not at home yet',
+  'frigo.twijfelStuks': '{tekst} seems a lot. Is that right?',
+  'frigo.twijfelKilo': '{tekst} seems a lot. Did you mean {voorstel}?',
   'frigo.toevoegen': 'Type here…',
   'frigo.sinds': 'since {datum}',
   'frigo.verwijder': 'Remove {naam} from At home',

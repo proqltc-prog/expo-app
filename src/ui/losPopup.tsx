@@ -6,6 +6,7 @@ import { eenheidNaam, Sleutel } from '@/i18n';
 import { datumToestel, naarInvoerDatum, vandaag } from '@/lib/houdbaarheid';
 import { Ionicons } from '@expo/vector-icons';
 import { DatumKiezer } from '@/ui/datumKiezer';
+import { TwijfelMelding } from '@/ui/twijfelMelding';
 import { useTaal } from '@/ui/taal';
 import { popupHoogte } from '@/lib/popupHoogte';
 import { VELD, VELD_FOUT } from '@/ui/invoerStijl';
@@ -114,6 +115,8 @@ function Inhoud({ opties, onSluit, onBewaar }: { opties: PopupOpties; onSluit: (
       />
       {fout === 'hoeveelheid' && <Text style={s.fout}>{t('frigo.houdbaarFoutGetal')}</Text>}
       {fout === 'verplicht' && <Text style={s.fout}>{t('frigo.hoeveelheidVerplicht')}</Text>}
+      {/* WEEK-368: een hoeveelheid die niet logisch lijkt (bv. 400 stuks): een vraag, geen fout. */}
+      <TwijfelMelding hoeveelheid={leesLosInvoer(hoeveelheid, '').hoeveelheid} eenheid={opties.toonEenheid ? eenheid : opties.eenheid} />
 
       {opties.toonEenheid ? (
         <>
