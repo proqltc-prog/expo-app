@@ -2,7 +2,7 @@
 // - Planner-frigo: ingrediënten uit de catalogus (zoekbaar). Enkel deze tellen mee bij het weekmenu.
 // - Losse producten: vrije invoer en scanner. Tellen niet mee bij het weekmenu; de gebruiker beheert ze zelf.
 // De app verwijdert nooit automatisch iets uit een van beide sheets.
-import { afdelingVan, dbCodeVan, eenheidVan, ingredientNaam, INGREDIENT_CODES, IngredientCode } from '@/data/ingredienten';
+import { afdelingVan, dbCodeVan, eenheidVan, ingredientNaam, INGREDIENT_CODES, IngredientCode, WINKELNAMEN } from '@/data/ingredienten';
 import type { Afdeling } from '@/data/ingredienten';
 import { TALEN, Taal } from '@/i18n';
 import { aantalProducten, FrigoItem, frigoBron, herkenIngredient, voegZelfToe, ZelfExtra } from '@/lib/frigo';
@@ -31,7 +31,9 @@ export function zoekCatalogus(zoek: string, taal: Taal): CatalogusItem[] {
   const q = normaliseer(zoek);
   const alles = catalogus(taal);
   if (!q) return alles;
-  return alles.filter((i) => normaliseer(i.naam).includes(q));
+  // WEEK-355: ook op de winkelnaam ("grapefruit" vindt pompelmoes, "knolsel" vindt knolselderij).
+  const viaWinkel = new Set(WINKELNAMEN.filter(([naam]) => normaliseer(naam).includes(q)).map(([, code]) => code));
+  return alles.filter((i) => normaliseer(i.naam).includes(q) || viaWinkel.has(i.code));
 }
 
 /**

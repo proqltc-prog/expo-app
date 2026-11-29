@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.174.0] – 2026-11-29
+
+**Jira:** [WEEK-355](https://proqltc-1791495894841.atlassian.net/browse/WEEK-355) (groenten en fruit) · **Confluence:** [WEEK-355](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30146589)
+
+- 17 nieuwe groenten en fruit: clementine, perzik, kaki, verse veenbessen, kokosnoot, physalis, zwarte bessen, kruisbessen, okra, postelein, topinamboer, snijbiet, palmkool, minimaïs, sugarsnaps, spaghettipompoen en hopscheuten.
+- Koolrabi heet nu juist koolrabi (was verkeerd "koolraap").
+- Zoeken op de winkelnaam werkt: grapefruit, braambessen, knolselder, raap, butternut, jalapeño, appelsien, prinsessenbonen, cherrytomaatjes, aardpeer, sharonfruit, cranberry.
+
 ## [0.173.0] – 2026-11-29
 
 **Jira:** [WEEK-354](https://proqltc-1791495894841.atlassian.net/browse/WEEK-354) (kookgeschiedenis) · **Confluence:** [WEEK-354](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30212097)

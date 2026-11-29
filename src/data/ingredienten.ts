@@ -206,7 +206,7 @@ export function dbCodeVan(code: string): IngredientCode | undefined {
 const GEWICHT_PER_STUK: Readonly<Record<string, number>> = {
   ui: 150, rode_ui: 150, tomaat: 120, wortel: 80, paprika: 150, prei: 200, sla: 300, courgette: 200, aubergine: 300,
   komkommer: 300, bloemkool: 600, broccoli: 300, witlof: 150, spitskool: 1000, witte_kool: 1200, knolselderij: 500,
-  koolraap: 300, pastinaak: 150, selderij: 150, citroen: 100, sjalot: 30, mango: 350, pruimen: 60, andijvie: 400,
+  koolraap: 300, pastinaak: 150, clementine: 70, perzik: 150, kaki: 200, kokosnoot: 600, spaghettipompoen: 1500, selderij: 150, citroen: 100, sjalot: 30, mango: 350, pruimen: 60, andijvie: 400,
   paksoi: 400, ananas: 1000, eieren: 60, appel: 150, banaan: 120, kiwi: 80, avocado: 170, sinaasappel: 180, limoen: 60, peer: 170,
   // WEEK-270: porties vis en vlees, en knollen, zodat je in een gerecht ook "stuk" kunt kiezen (de lijst blijft in gram).
   kipfilet: 150, kalkoen: 150, varkensfilet: 150, zalm: 125, kabeljauw: 125, tong: 100, schelvishaasjes: 125, aardappel: 150, zoete_aardappel: 250, lente_ui: 15,
@@ -247,6 +247,29 @@ export const OUDE_NAMEN: readonly (readonly [string, string])[] = [
   ['zilvervliesrijst', 'volkorenrijst'],
   ['witlof', 'witlof'],
   ['hagelslag', 'hagelslag'],
+  // WEEK-355: koolrabi heette in de databank verkeerd "koolraap" (dat is een andere groente).
+  ['koolraap', 'koolraap'],
+];
+
+/**
+ * WEEK-355: namen zoals ze in Belgische winkels op het etiket staan, voor ingrediënten die in de app anders heten.
+ * Zoeken op de winkelnaam vindt het ingrediënt, en een product met die naam telt mee voor de gerechten. [winkelnaam, code]
+ */
+export const WINKELNAMEN: readonly (readonly [string, string])[] = [
+  ['grapefruit', 'pompelmoes'],
+  ['braambessen', 'braam'],
+  ['knolselder', 'knolselderij'],
+  ['raap', 'raapje'],
+  ['butternut', 'butternut'],
+  ['jalapeño', 'jalapeno'],
+  ['appelsien', 'sinaasappel'],
+  ['prinsessenbonen', 'sperziebonen'],
+  ['cherrytomaatjes', 'kerstomaten'],
+  ['cherrytomaten', 'kerstomaten'],
+  ['aardpeer', 'topinamboer'],
+  ['sharonfruit', 'kaki'],
+  ['cranberry', 'verse_veenbessen'],
+  ['cranberries', 'verse_veenbessen'],
 ];
 
 /**
@@ -262,7 +285,9 @@ export function dbCodeVanNaam(naam: string): string | undefined {
   }
   // WEEK-343: een oude Nederlandse naam (bv. knoflook) hoort nog altijd bij hetzelfde ingrediënt.
   const oud = OUDE_NAMEN.find(([naam, code]) => normaliseerNaam(naam) === n && isIngredient(code));
-  return oud?.[1];
+  if (oud) return oud[1];
+  // WEEK-355: een winkelnaam (grapefruit, braambessen, knolselder …).
+  return WINKELNAMEN.find(([naam, code]) => normaliseerNaam(naam) === n && isIngredient(code))?.[1];
 }
 
 /**
