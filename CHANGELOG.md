@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.188.1] – 2026-11-30
+
+**Jira:** [WEEK-375](https://proqltc-1791495894841.atlassian.net/browse/WEEK-375) · **Confluence:** [WEEK-375](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30932993)
+
+- Webversie: het scherm blijft aan tijdens de bereiding, ook na even een andere app of melding (de app vraagt het scherm opnieuw aan zodra de pagina terug in beeld is).
+
 ## [0.188.0] – 2026-11-29
 
 **Jira:** [WEEK-374](https://proqltc-1791495894841.atlassian.net/browse/WEEK-374) · **Confluence:** [WEEK-374](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30801921)
