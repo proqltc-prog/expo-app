@@ -6,7 +6,7 @@ import { aantalProducten, codeVan, FrigoItem, FrigoRegel, frigoSecties, herkenIn
 import { TwijfelMelding } from '@/ui/twijfelMelding';
 import { twijfelHoeveelheid } from '@/lib/hoeveelheidControle';
 import { filterInHuis, inHuisVoorCode, inHuisVoorNaam } from '@/lib/inHuisZoeken';
-import { datumToestel, houdbaarStatus, vandaag } from '@/lib/houdbaarheid';
+import { vandaag } from '@/lib/houdbaarheid';
 import { DatumKiezer } from '@/ui/datumKiezer';
 import { markeerOntbrekend } from '@/lib/planner/status';
 import { wijzigPlan } from '@/opslag/plan';
@@ -14,7 +14,10 @@ import { koppelingGedaan, laadFrigo, wijzigFrigo, zetKoppelingGedaan } from '@/o
 import { wisselGroep, zichtbareRegels } from '@/lib/groepen';
 import { CatalogusItem, koppelBronnen, legeTabUitleg, sheetThema, voegLosToe, voegPlannerToe } from '@/lib/frigoSheets';
 import { bijWijziging } from '@/opslag/sync';
-import { datumKort, dagSleutel, hoeveelheidTekst, Sleutel } from '@/i18n';
+import { datumKort, dagSleutel, hoeveelheidTekst, LOCALE, Sleutel } from '@/i18n';
+import { Bolletje, GroepIcoon, GroepKop, OverzichtVak, StatusLabel } from '@/ui/voorraadBeeld';
+import { afdelingStijl, inHuisOverzicht, inHuisStatus, KLEUREN, korteDag, nodigLabel, type AfdelingStijl, type InHuisStatus } from '@/lib/voorraadBeeld';
+import { GEEN_GERECHT } from '@/lib/frigoPerGerecht';
 import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { LosPopup, PopupOpties } from '@/ui/losPopup';
@@ -268,6 +271,18 @@ export default function Frigo() {
     [zichtbaar, taal, uitgeklapt, groep, plan, filter]
   );
   const aantal = aantalProducten(frigo);
+  // WEEK-378: bolletje en labels per product (nodig voor het weekmenu, bijna vervallen, vervallen) en het overzicht bovenaan.
+  const openDagen = useMemo(() => (plan ? openBevestigdeDagen(plan) : []), [plan]);
+  const perIdStatus = useMemo(() => new Map(frigo.map((f) => [f.id, f])), [frigo]);
+  const statusVan = (regel: FrigoRegel): InHuisStatus =>
+    inHuisStatus(regel.ids.map((id) => perIdStatus.get(id)).filter((f): f is FrigoItem => !!f), regel.houdbaarTot, openDagen, new Date());
+  const overzicht = useMemo(
+    () => inHuisOverzicht(frigoSecties(frigo).flatMap((sec) => sec.regels).map(statusVan)),
+    [frigo, openDagen], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const GERECHT_IN_HUIS: AfdelingStijl = { icoon: 'silverware-fork-knife', kleur: KLEUREN.inHuis, zacht: KLEUREN.inHuisZacht };
+  const kopStijl = (sleutel: string): AfdelingStijl =>
+    groep === 'recept' ? (sleutel === GEEN_GERECHT ? afdelingStijl('overig') : GERECHT_IN_HUIS) : afdelingStijl(sleutel);
   // WEEK-353: één kleur (petrol), zoals het weekmenu.
   const thema = sheetThema('planner');
   const perId = useMemo(() => new Map(frigo.map((f) => [f.id, f])), [frigo]);
@@ -309,9 +324,24 @@ export default function Frigo() {
       </View>
       {/* WEEK-370: de teller op een eigen regel, zodat hij niet afgekapt wordt naast de knoppen. */}
       {/* WEEK-239: een lege tab legt kort uit waarvoor hij dient; de volledige uitleg zit onder het info-icoon. */}
-      <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
-        {filter ? (zichtbaar.length ? tn('frigo.zoekGevonden', aantalProducten(zichtbaar)) : t('frigo.zoekNietsInHuis')) : aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
-      </Text>
+      {/* WEEK-378: overzicht bovenaan: in huis · nodig deze week · bijna vervallen. Bij zoeken of leeg: de tekst zoals vroeger. */}
+      {aantal && !filter ? (
+        <View style={s.overzicht}>
+          <OverzichtVak getal={overzicht.totaal} tekst={t('frigo.overzichtInHuis')} kleur={KLEUREN.inHuisDonker} zacht={KLEUREN.inHuisZacht} icoon="home-outline" />
+          <OverzichtVak getal={overzicht.nodig} tekst={t('frigo.overzichtNodig')} kleur={KLEUREN.inHuisDonker} zacht="#EAF4EE" icoon="restaurant-outline" />
+          <OverzichtVak
+            getal={overzicht.bijna}
+            tekst={t('frigo.overzichtBijna')}
+            kleur={overzicht.vervallen ? KLEUREN.vervallenDonker : overzicht.bijna ? KLEUREN.bijnaDonker : MUTED}
+            zacht={overzicht.vervallen ? KLEUREN.vervallenZacht : overzicht.bijna ? KLEUREN.bijnaZacht : '#EEF1EC'}
+            icoon="time-outline"
+          />
+        </View>
+      ) : (
+        <Text style={[aantal ? s.teller : s.uitleg, s.gereedschapTekst]} numberOfLines={2}>
+          {filter ? (zichtbaar.length ? tn('frigo.zoekGevonden', aantalProducten(zichtbaar)) : t('frigo.zoekNietsInHuis')) : aantal ? tn('frigo.teller', aantal) : t(legeTabUitleg('huis'))}
+        </Text>
+      )}
       {zoekOpen && (
         <InHuisInvoer
           accent={thema.accent}
@@ -403,39 +433,75 @@ export default function Frigo() {
         sections={secties}
         ListHeaderComponent={kop}
         keyExtractor={(r) => r.sleutel}
-        renderSectionHeader={({ section }) => (
-          // Tikken op de afdeling klapt de groep open of dicht, met de teller van de producten (WEEK-124).
-          <Pressable
-            style={s.groepKop}
-            onPress={() => setUitgeklapt((o) => wisselGroep(o, section.sleutel))}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: !!filter || uitgeklapt.has(section.sleutel) }}
-          >
-            {/* WEEK-293: een lange titel wrapt, zodat het aantal en het pijltje altijd zichtbaar blijven. */}
-            <Text style={[s.kop, s.kopKrimp]}>{section.title}</Text>
-            <Text style={s.groepTeller}>{section.regels.length}</Text>
-            {/* WEEK-357: ook bij een dichte afdeling zie je dat er een hoeveelheid ontbreekt. */}
-            {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
-              <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
-            )}
-            {/* WEEK-368: ook bij een dichte afdeling zie je dat een hoeveelheid niet logisch lijkt. */}
-            {section.regels.some((r) => twijfelHoeveelheid(r.hoeveelheid, r.eenheid)) && <Ionicons name="help-circle" size={16} color="#B54708" />}
-            <Ionicons name={(filter || uitgeklapt.has(section.sleutel) ? 'chevron-up' : 'chevron-down') as IoniconNaam} size={16} color={MUTED} />
-          </Pressable>
-        )}
+        renderSectionHeader={({ section }) => {
+          const stijl = kopStijl(section.sleutel);
+          // WEEK-378: dezelfde getinte kop als op de boodschappenlijst; tik klapt open of dicht (WEEK-124).
+          return (
+            <View style={s.groepKopRij}>
+              <GroepKop
+                icoon={<GroepIcoon stijl={stijl} achtergrond="#fff" />}
+                stijl={stijl}
+                titel={section.title}
+                teller={String(section.regels.length)}
+                open={!!filter || uitgeklapt.has(section.sleutel)}
+                onPress={() => setUitgeklapt((o) => wisselGroep(o, section.sleutel))}
+                extra={
+                  <>
+                    {/* WEEK-357: ook bij een dichte afdeling zie je dat er een hoeveelheid ontbreekt. */}
+                    {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
+                      <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
+                    )}
+                    {/* WEEK-368: ook bij een dichte afdeling zie je dat een hoeveelheid niet logisch lijkt. */}
+                    {section.regels.some((r) => twijfelHoeveelheid(r.hoeveelheid, r.eenheid)) && <Ionicons name="help-circle" size={16} color="#B54708" />}
+                    {/* WEEK-378: iets vervalt bijna of is vervallen: ook zichtbaar bij een dichte groep. */}
+                    {(() => {
+                      const tonen = section.regels.map((r) => statusVan(r).toon);
+                      const rood = tonen.some((x) => x === 'vervallen' || x === 'vandaag');
+                      if (!rood && !tonen.includes('bijna')) return null;
+                      return <Ionicons name="time" size={16} color={rood ? KLEUREN.vervallen : KLEUREN.bijna} accessibilityLabel={t('frigo.overzichtBijna')} />;
+                    })()}
+                  </>
+                }
+              />
+            </View>
+          );
+        }}
         renderItem={({ item }) => {
+          const st = statusVan(item);
+          const locale = LOCALE[taal];
+          // WEEK-378: het datumlabel zit in de kaart (vroeger een losse link eronder); tik opent de kalender (WEEK-242).
+          const datumTekst = !st.houdbaarTot
+            ? t('frigo.labelHoudbaarKies')
+            : st.toon === 'vervallen'
+              ? t('frigo.labelVervallen')
+              : st.toon === 'vandaag'
+                ? t('frigo.labelVandaag')
+                : st.toon === 'bijna'
+                  ? t('frigo.labelVervalt', { dag: korteDag('zondag', st.houdbaarTot, locale) })
+                  : t('frigo.labelHoudbaar', { datum: datumKort(taal, st.houdbaarTot) });
+          const datumToon = st.houdbaarTot && (st.toon === 'vervallen' || st.toon === 'vandaag' || st.toon === 'bijna') ? st.toon : 'gewoon';
           return (
             <View>
-              <View style={s.item}>
+              <View style={[s.item, (st.toon === 'vervallen' || st.toon === 'vandaag') && s.itemVervallen]}>
+                <Bolletje toon={st.toon} />
                 <View style={s.tekstBlok}>
                   <Text style={s.naam}>{item.naam}</Text>
+                  <View style={s.labels}>
+                    {st.nodigVoor.length > 0 && <StatusLabel toon="nodig" icoon="restaurant-outline" tekst={t('frigo.labelVoor', { dagen: nodigLabel(st.nodigVoor, locale) })} />}
+                    <StatusLabel
+                      toon={datumToon}
+                      icoon="calendar-outline"
+                      tekst={datumTekst}
+                      onPress={() => setKalenderVoor({ id: item.ids[0], waarde: item.houdbaarTot })}
+                      label={t('frigo.houdbaarKies', { naam: item.naam })}
+                    />
+                    {item.houdbaarTot && (
+                      <Pressable onPress={() => wisHoudbaar(item.ids[0])} accessibilityRole="button" accessibilityLabel={t('frigo.houdbaarWis')} hitSlop={8}>
+                        <Ionicons name="close-circle-outline" size={16} color={MUTED} />
+                      </Pressable>
+                    )}
+                  </View>
                   <Text style={s.sinds}>{t('frigo.sinds', { datum: datumKort(taal, item.oudsteOp) })}</Text>
-                  {item.houdbaarTot && (() => {
-                    const status = houdbaarStatus(item.houdbaarTot, new Date());
-                    const datum = datumKort(taal, item.houdbaarTot);
-                    const tekst = status === 'verlopen' ? t('frigo.verlopen', { datum }) : status === 'bijnaVerlopen' ? t('frigo.bijnaVerlopen', { datum }) : t('frigo.houdbaarTot', { datum });
-                    return <Text style={[s.houdbaar, status === 'verlopen' && s.verlopen, status === 'bijnaVerlopen' && s.bijna]}>{tekst}</Text>;
-                  })()}
                   {/* WEEK-368: een hoeveelheid die niet logisch lijkt: tik om ze recht te zetten. */}
                   <TwijfelMelding hoeveelheid={item.hoeveelheid} eenheid={item.eenheid} onPress={() => (vasteEenheid(item) ? openBewerkRecept(item) : openBewerk(item))} />
                   {/* WEEK-357: telt mee voor de gerechten maar zonder hoeveelheid: opvallend, tik om ze in te vullen. */}
@@ -477,28 +543,7 @@ export default function Frigo() {
                   <Text style={s.wegTekst}>×</Text>
                 </Pressable>
               </View>
-              {/* Houdbaarheid (WEEK-20): een echte datum invullen of van de verpakking overnemen; geen schatting. */}
-              {/* WEEK-181: bij losse producten wijzig je houdbaarheid via het potloodje, dus hier enkel bij de planner-frigo. */}
-              {/* WEEK-242: een kalendericoon; de gekozen datum staat ernaast in het formaat van het toestel. */}
-              {(
-                <View style={s.houdbaarRij}>
-                  <Pressable
-                    style={s.houdbaarKies}
-                    onPress={() => setKalenderVoor({ id: item.ids[0], waarde: item.houdbaarTot })}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('frigo.houdbaarKies', { naam: item.naam })}
-                    hitSlop={6}
-                  >
-                    <Ionicons name="calendar-outline" size={18} color={KLEUR} />
-                    <Text style={[s.rijLink, s.zonderMarge]}>{item.houdbaarTot ? datumToestel(item.houdbaarTot) : t('frigo.houdbaarheid')}</Text>
-                  </Pressable>
-                  {item.houdbaarTot && (
-                    <Pressable onPress={() => wisHoudbaar(item.ids[0])} accessibilityRole="button" accessibilityLabel={t('frigo.houdbaarWis')} hitSlop={8}>
-                      <Ionicons name="close-circle-outline" size={18} color={MUTED} />
-                    </Pressable>
-                  )}
-                </View>
-              )}
+              {/* Houdbaarheid (WEEK-20): een echte datum, geen schatting. WEEK-378: het label staat nu in de kaart zelf. */}
               {/* WEEK-300: geen productdetails meer bij de producten in In huis. */}
             </View>
           );
@@ -551,7 +596,11 @@ const s = StyleSheet.create({
   groepKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kopKrimp: { flexShrink: 1 },
   groepTeller: { color: MUTED, fontWeight: '700', fontSize: 13, flexShrink: 0 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginTop: 8, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E4E8E1' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 12, marginTop: 8, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E4E8E1' },
+  itemVervallen: { borderColor: '#F1C4BE' },
+  labels: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 4 },
+  overzicht: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 2 },
+  groepKopRij: { flexDirection: 'row', marginTop: 14, paddingRight: 2 },
   tekstBlok: { flex: 1 },
   naam: { fontSize: 16, fontWeight: '600', color: INKT },
   sinds: { fontSize: 12, color: MUTED, marginTop: 2 },

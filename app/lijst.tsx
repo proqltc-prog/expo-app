@@ -3,7 +3,7 @@ import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'reac
 import { router, useFocusEffect } from 'expo-router';
 import { alleenHuidigPlan, bewerkLijstItem, eigenItem, lijstInTaal, LijstItem, LijstRegel, LijstSectie, magBewerken, opSheet, planSleutel, receptItem, secties as maakSecties, sectieKeuze, staatOpLijst, telRegels, vinkAf, voornaam, Weergave } from '@/lib/lijst';
 import { eenheidVan } from '@/data/ingredienten';
-import { CatalogusItem, legeTabUitleg, Sheet, sheetThema } from '@/lib/frigoSheets';
+import { CatalogusItem, legeTabUitleg, Sheet } from '@/lib/frigoSheets';
 import { inTaal } from '@/lib/planner/vertaal';
 import { FrigoItem, LosWijziging } from '@/lib/frigo';
 import type { DagCode, Weekplan } from '@/lib/planner/types';
@@ -15,6 +15,7 @@ import { pasFrigoAan } from '@/lib/frigo';
 import { wijzigFrigo } from '@/opslag/frigo';
 import { werkOntbrekendBij } from '@/lib/planner/status';
 import { laadPlan, wijzigPlan } from '@/opslag/plan';
+import { openBevestigdeDagen } from '@/lib/planner/dagBevestigen';
 import { categorieNaam, dagSleutel, getal, hoeveelheidTekst, Sleutel } from '@/i18n';
 import { useTaal } from '@/ui/taal';
 import { WinkelVoorstel } from '@/ui/winkelvoorstel';
@@ -24,7 +25,8 @@ import { wisselGroep, zichtbareRegels } from '@/lib/groepen';
 import { LosPopup, PopupOpties } from '@/ui/losPopup';
 import { ProductInvoer } from '@/ui/productInvoer';
 import { SheetSchakelaar } from '@/ui/sheetSchakelaar';
-import { SectieKop } from '@/ui/sectieKop';
+import { GroepIcoon, GroepKop, VinkVak, VoortgangBalk } from '@/ui/voorraadBeeld';
+import { afdelingStijl, alInHuisVoorRegel, GERECHT_STIJL, inHuisPerGerecht, KLEUREN, sectieVoortgang, voortgang as maakVoortgang, type AfdelingStijl } from '@/lib/voorraadBeeld';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
@@ -276,31 +278,49 @@ export default function Lijst() {
   }, [voortgang.open, voortgang.totaal]);
 
   // WEEK-286: één compacte regel (teller, groepering, zoekicoon) die mee scrolt; het zoekveld klapt open onder de regel.
-  const accent = sheetThema(sheet).accent;
+  // WEEK-378: één kleurtaal: op de boodschappenlijst is alles oranje (nog kopen).
+  const accent = KLEUREN.kopen;
+  const tabVoortgang = maakVoortgang(open, totaal);
+  const gezinRegel = gezin ? (
+    <Text style={[s.gedeeld, status === 'offline' && s.offline]} numberOfLines={1}>
+      {t('lijst.gedeeld', { status: t(`gezin.status.${status}` as Sleutel) })}
+    </Text>
+  ) : null;
+  // WEEK-378: de lijstitems per id, om bij een regel de code en eenheid te vinden (voor "al in huis").
+  const perId = useMemo(() => new Map(zichtbaar.map((i) => [i.id, i])), [zichtbaar]);
+  // WEEK-378: wat in huis ligt, per gerecht toegewezen zoals de lijst zelf rekent (geen dubbel "al in huis").
+  const inHuisKaart = useMemo(() => (plan ? inHuisPerGerecht(openBevestigdeDagen(plan), planSleutel(plan), frigo) : new Map()), [plan, frigo]);
+  const groepStijl = (section: LijstSectie): { stijl: AfdelingStijl; ion?: string } =>
+    section.soort === 'recept'
+      ? { stijl: GERECHT_STIJL }
+      : section.soort === 'afdeling'
+        ? { stijl: afdelingStijl(section.afdeling) }
+        : { stijl: afdelingStijl('overig'), ion: categorieIcoon(section.categorie) };
   const kop = (
     <View>
       <View style={s.gereedschap}>
-        <View style={s.tellerBlok}>
-          <Text style={s.tellerRegel} numberOfLines={2}>
-            {totaal ? t('lijst.teller', { open, totaal }) : t(legeTabUitleg('lijst'))}
-          </Text>
-          {gezin && (
-            <Text style={[s.gedeeld, status === 'offline' && s.offline]} numberOfLines={1}>
-              {t('lijst.gedeeld', { status: t(`gezin.status.${status}` as Sleutel) })}
-            </Text>
-          )}
-        </View>
+        {/* WEEK-378: de teller wordt een voortgangsbalk "12 van 43 gekocht"; samen met de knoppen op één regel. */}
+        {totaal ? (
+          <VoortgangBalk
+            v={tabVoortgang}
+            tekst={t('lijst.gekochtVoortgang', { gekocht: tabVoortgang.gekocht, totaal: tabVoortgang.totaal })}
+            klaarTekst={t('lijst.allesGekocht')}
+            onder={gezinRegel}
+          />
+        ) : (
+          <View style={s.tellerBlok}>
+            <Text style={s.tellerRegel} numberOfLines={2}>{t(legeTabUitleg('lijst'))}</Text>
+            {gezinRegel}
+          </View>
+        )}
+        {/* WEEK-378: groeperen als rond icoon (zoals zoeken en scannen); de groepkoppen tonen zelf per gerecht of per categorie. */}
         {toonGroepering(sheet) && (
-          <Pressable
-            style={s.groepKnop}
+          <IcoonKnop
+            naam={(weergave === 'recept' ? 'restaurant-outline' : 'grid-outline') as IoniconNaam}
+            label={t('lijst.groepWissel', { huidig: t(weergave === 'recept' ? 'lijst.perRecept' : 'lijst.perCategorie') })}
+            kleur={ORANJE}
             onPress={() => kiesWeergave(andereWeergave(weergave))}
-            accessibilityRole="button"
-            accessibilityLabel={t('lijst.groepWissel', { huidig: t(weergave === 'recept' ? 'lijst.perRecept' : 'lijst.perCategorie') })}
-          >
-            <Ionicons name={(weergave === 'recept' ? 'restaurant-outline' : 'grid-outline') as IoniconNaam} size={16} color={ORANJE} />
-            <Text style={s.groepKnopTekst} numberOfLines={1}>{t(weergave === 'recept' ? 'lijst.perRecept' : 'lijst.perCategorie')}</Text>
-            <Ionicons name={'swap-vertical' as IoniconNaam} size={14} color={MUTED} />
-          </Pressable>
+          />
         )}
         <IcoonKnop
           naam={(zoekOpen ? 'close' : 'search') as IoniconNaam}
@@ -321,7 +341,7 @@ export default function Lijst() {
         <ProductInvoer
           sheet={sheet}
           accent={accent}
-          accentZacht={sheetThema(sheet).accentZacht}
+          accentZacht={KLEUREN.kopenZacht}
           staatOp={(code) => staatOpLijst(items, code)}
           onReceptKies={voegReceptToe}
           onLosPlus={openNieuwLos}
@@ -399,51 +419,75 @@ export default function Lijst() {
             onKies={setSheet}
             labels={{ planner: t('frigo.sheetPlanner'), los: t('frigo.sheetLos') }}
             aantallen={{ planner: nogTeKopen.planner, los: nogTeKopen.los }}
+            tellerKleur={KLEUREN.kopen}
           />
-          <View style={[s.streep, { backgroundColor: sheetThema(sheet).accent }]} />
 
           <SectionList
             ListHeaderComponent={kop}
             sections={data}
             keyExtractor={(r, i) => `${r.sleutel}-${i}`}
             renderSectionHeader={({ section }) => {
-              const alles = section.regels.length > 0 && section.regels.every((r) => r.afgevinkt);
+              const sv = sectieVoortgang(section.regels);
+              const { stijl, ion } = groepStijl(section);
               return (
                 <View>
                   <View style={s.sectieRij}>
-                    {/* Tikken op de titel klapt de groep open of dicht, met de teller van de items (WEEK-124). */}
-                    <SectieKop
-                      icoon={section.soort === 'categorie' ? <Ionicons name={categorieIcoon(section.categorie) as IoniconNaam} size={18} color={KLEUR} /> : undefined}
-                      titel={section.title}
-                      aantal={section.regels.length}
-                      open={uitgeklapt.has(section.sleutel)}
-                      kleur={KLEUR}
-                      label={section.title}
-                      onPress={() => setUitgeklapt((o) => wisselGroep(o, section.sleutel))}
-                    />
-                    {/* Selectievakje (WEEK-111): vinkt alle ingrediënten van deze rubriek of dit recept samen af. */}
+                    {/* Selectievakje (WEEK-111): vinkt alle ingrediënten van deze rubriek of dit recept samen af. WEEK-378: links, in dezelfde kolom als de vinkjes van de producten. */}
                     <Pressable
-                      style={[s.vinkje, alles && s.vinkjeAan]}
+                      style={s.sectieVink}
                       onPress={() => toggleSectie(section.regels)}
                       hitSlop={8}
                       accessibilityRole="checkbox"
-                      accessibilityState={{ checked: alles }}
+                      accessibilityState={{ checked: sv.klaar }}
                       accessibilityLabel={`${t('lijst.selecteerSectie')}: ${section.title}`}
                     >
-                      {alles && <Text style={s.vinkjeTekst}>✓</Text>}
+                      <VinkVak aan={sv.klaar} />
                     </Pressable>
+                    {/* WEEK-378: getinte kop met eigen icoon en kleur per categorie, teller gekocht/totaal. Tik klapt open (WEEK-124). */}
+                    <GroepKop
+                      icoon={<GroepIcoon stijl={stijl} ion={ion} achtergrond="#fff" />}
+                      stijl={stijl}
+                      titel={section.title}
+                      teller={`${sv.gekocht}/${sv.totaal}`}
+                      tellerKlaar={sv.klaar}
+                      open={uitgeklapt.has(section.sleutel)}
+                      onPress={() => setUitgeklapt((o) => wisselGroep(o, section.sleutel))}
+                    />
                   </View>
                   {section.soort === 'recept' && <GerechtRegel lijst={zichtbaar} frigo={frigo} dag={section.dag} recept={section.recept} />}
                 </View>
               );
             }}
-            renderItem={({ item }) => (
-              <Pressable style={s.item} onPress={() => toggle(item)}>
-                <View style={[s.vinkje, item.afgevinkt && s.vinkjeAan]}>
-                  {item.afgevinkt && <Text style={s.vinkjeTekst}>✓</Text>}
-                </View>
+            renderItem={({ item }) => {
+              // WEEK-378: ligt er al iets van in huis? Dan in het groen onder de naam.
+              const eerste = perId.get(item.ids[0]);
+              const inHuis = alInHuisVoorRegel(
+                { naam: eerste?.naam ?? item.naam, code: eerste?.code, eenheid: item.eenheid, afgevinkt: item.afgevinkt, ids: item.ids },
+                inHuisKaart,
+                (id) => !!perId.get(id)?.recept,
+                frigo,
+              );
+              return (
+              <Pressable
+                style={s.item}
+                onPress={() => toggle(item)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: item.afgevinkt }}
+                accessibilityLabel={item.naam}
+              >
+                <VinkVak aan={item.afgevinkt} />
                 <View style={s.tekstBlok}>
                   <Text style={[s.naam, item.afgevinkt && s.doorgehaald]}>{item.naam}</Text>
+                  {inHuis && (
+                    <View style={s.inHuisRij}>
+                      <Ionicons name={'home-outline' as IoniconNaam} size={12} color={KLEUREN.inHuisDonker} />
+                      <Text style={s.inHuisTekst} numberOfLines={1}>
+                        {inHuis.soort === 'hoeveelheid'
+                          ? t('lijst.alInHuis', { hoeveelheid: hoeveelheidTekst(taal, inHuis.hoeveelheid, inHuis.eenheid) })
+                          : t('lijst.ookInHuis')}
+                      </Text>
+                    </View>
+                  )}
                   {groep === 'categorie' && item.recepten.length > 0 && (
                     <Text style={s.recepten} numberOfLines={1}>{item.recepten.join(' · ')}</Text>
                   )}
@@ -501,7 +545,8 @@ export default function Lijst() {
                   </Pressable>
                 )}
               </Pressable>
-            )}
+              );
+            }}
             stickySectionHeadersEnabled={false}
             contentContainerStyle={{ paddingBottom: 32 }}
           />
@@ -545,8 +590,12 @@ const s = StyleSheet.create({
   offline: { color: '#7a5b00' },
   gekocht: { fontSize: 12, color: KLEUR, marginTop: 2 },
   kop: { fontWeight: '700', fontSize: 14, color: '#444', marginTop: 14, marginBottom: 4 },
-  sectieRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 14, marginBottom: 4 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  // WEEK-378: rechts wat ruimte, zodat het vinkvak nooit onder een schuifbalk of buiten beeld valt.
+  sectieRij: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 4, paddingLeft: 2, paddingRight: 6 },
+  sectieVink: { padding: 2 },
+  inHuisRij: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3, alignSelf: 'flex-start', backgroundColor: KLEUREN.inHuisZacht, borderRadius: 999, paddingVertical: 1, paddingHorizontal: 7 },
+  inHuisTekst: { fontSize: 12, fontWeight: '600', color: KLEUREN.inHuisDonker, flexShrink: 1 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 4, paddingRight: 6 },
   vinkje: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: ORANJE, alignItems: 'center', justifyContent: 'center' },
   vinkjeAan: { backgroundColor: ORANJE },
   vinkjeTekst: { color: '#fff', fontWeight: '700' },
