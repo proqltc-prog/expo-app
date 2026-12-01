@@ -34,9 +34,9 @@ import { Feestbeeld } from '@/ui/feestbeeld';
 import { SchuifMetMeer } from '@/ui/schuifMetMeer';
 import { SterrenVraag } from '@/ui/sterrenVraag';
 import { useSchermWakker } from '@/ui/schermWakker';
-import { stappenMetHoeveelheden } from '@/lib/stapHoeveelheden';
+import { alsTekst, stappenMetHoeveelheden } from '@/lib/stapHoeveelheden';
 import { aftellen, isGepauzeerd, resterend, tijdLabel, vindTijden, wekkerId } from '@/lib/kookwekker';
-import { geschaald, groter, kanGroter, kanKleiner, kleiner } from '@/lib/tekstgrootte';
+import { geschaald, groter, kanGroter, kanKleiner, kleiner, stapLetter } from '@/lib/tekstgrootte';
 import { bewaarTekstStand, laadTekstStand } from '@/opslag/tekstgrootte';
 import { kookwekkers, useKookwekkers, useMeldingTeksten, useNu } from '@/ui/kookwekker';
 import { bewaarSterren, laadBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
@@ -385,7 +385,8 @@ export default function Bereiding() {
                       </View>
                       <Text style={s.kaartKop}>{t('bereiding.stapKop', { n: k.nummer })}</Text>
                     </View>
-                    <Text style={[s.stapTekst, { fontSize: g(21), lineHeight: g(31) }]}>
+                    {/* WEEK-379: een lange stap krijgt automatisch een iets kleinere letter (nooit onder de leesbare grens). */}
+                    <Text style={[s.stapTekst, (() => { const l = stapLetter(alsTekst(stapDelen[k.nummer - 1] ?? [{ tekst: k.tekst }]).length, tekstStand); return { fontSize: l.grootte, lineHeight: l.regel }; })()]}>
                       {(stapDelen[k.nummer - 1] ?? [{ tekst: k.tekst }]).map((d, n) => (
                         <Text key={n}>
                           {d.tekst}

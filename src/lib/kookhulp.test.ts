@@ -154,8 +154,20 @@ describe('WEEK-335: hoeveelheden in de stap', () => {
   it('na de eerste vermelding', () => {
     assert.deepEqual(tekst(['Giet de kokosmelk erbij en breng aan de kook.']), ['Giet de kokosmelk (100 ml) erbij en breng aan de kook.']);
   });
-  it('enkel de eerste keer in de hele bereiding', () => {
-    assert.deepEqual(tekst(['Kook de eieren hard.', 'Pel de eieren.']), ['Kook de eieren (6 ×) hard.', 'Pel de eieren.']);
+  it('WEEK-379: in elke stap opnieuw (vroeger enkel de eerste keer in de hele bereiding)', () => {
+    assert.deepEqual(tekst(['Kook de eieren hard.', 'Pel de eieren.']), ['Kook de eieren (6 ×) hard.', 'Pel de eieren (6 ×).']);
+  });
+  it('WEEK-379: binnen één stap maar één keer', () => {
+    assert.deepEqual(tekst(['Kook de eieren hard, laat de eieren afkoelen en pel de eieren.']), ['Kook de eieren (6 ×) hard, laat de eieren afkoelen en pel de eieren.']);
+  });
+  it('WEEK-379: een "deel" in de ene stap houdt de hoeveelheid in een andere stap niet tegen', () => {
+    assert.deepEqual(tekst(['Smelt een klontje boter.', 'Roer de boter door de saus.'], [{ naam: 'boter', hoeveelheid: '40 g' }]), [
+      'Smelt een klontje boter.',
+      'Roer de boter (40 g) door de saus.',
+    ]);
+  });
+  it('WEEK-379: een getal dat er al staat in de ene stap, de hoeveelheid in de andere', () => {
+    assert.deepEqual(tekst(['Klop 2 eieren los.', 'Voeg de eieren toe.']), ['Klop 2 eieren los.', 'Voeg de eieren (6 ×) toe.']);
   });
   it('samengestelde woorden en meervoud', () => {
     assert.deepEqual(tekst(['Voeg de bloemkoolroosjes toe.']), ['Voeg de bloemkoolroosjes (1 ×) toe.']);
@@ -207,7 +219,7 @@ describe('WEEK-335: hoeveelheden in de stap', () => {
     assert.deepEqual(tekst(stappen, ing), [
       'Kook de eieren (6 ×) 8 minuten hard. Snijd de aardappelen (300 g) in blokjes en bak ze 4 minuten in de olie in een braadpan. Roer de currypasta (30 g) erdoor en bak 1 minuut mee.',
       'Voeg paprikablokjes (1 ×) en bloemkoolroosjes (1 ×) toe, giet kokosmelk (100 ml) en water (200 ml) erbij en breng aan de kook. Laat 15 minuten zacht koken en roer af en toe.',
-      'Pel en halveer de eieren en warm ze de laatste 2 minuten mee. Haal de pan van het vuur, roer de gekruide yoghurt (100 g) erdoor en bestrooi met gehakte koriander (15 g).',
+      'Pel en halveer de eieren (6 ×) en warm ze de laatste 2 minuten mee. Haal de pan van het vuur, roer de gekruide yoghurt (100 g) erdoor en bestrooi met gehakte koriander (15 g).',
     ]);
   });
   it('negatief: een "deel"-woord in een vorige zin telt niet', () => {

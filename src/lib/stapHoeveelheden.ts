@@ -94,7 +94,10 @@ const isDeel = (tekst: string, start: number) => woordenErvoor(tekst, start, VEN
 const heeftGetalErvoor = (tekst: string, start: number) => woordenErvoor(tekst, start, 2).some((w) => /[\d½¼¾]/u.test(w));
 
 /**
- * Splitst elke stap in stukken, met de hoeveelheid achter de eerste vermelding van elk ingrediënt.
+ * Splitst elke stap in stukken, met de hoeveelheid achter de eerste vermelding van elk ingrediënt in die stap.
+ * WEEK-379: in elke stap opnieuw (vroeger enkel de eerste keer in de hele bereiding, WEEK-335), maar binnen één stap
+ * maar één keer. De voorzichtige regels gelden per stap: "de helft van", "een klontje", een getal dat er al staat of
+ * een deel van een langere naam: in die stap geen hoeveelheid.
  * Langere namen eerst, zodat "witte wijn" voor "wijn" komt. Ingrediënten zonder hoeveelheid worden overgeslagen.
  */
 export function stappenMetHoeveelheden(stappen: readonly string[], ingredienten: readonly IngredientTekst[]): StapDeel[][] {
@@ -108,11 +111,10 @@ export function stappenMetHoeveelheden(stappen: readonly string[], ingredienten:
       if (!plaats) continue;
       // Al door een langere naam bezet (bv. "wijn" binnen "witte wijn")?
       const bezet = invoegen[s].some((v) => plaats.start < v.eind && plaats.eind > v.start);
-      if (bezet) break;
-      // De eerste vermelding is maar een deel: nergens een hoeveelheid voor dit ingrediënt.
-      if (isDeel(stappen[s], plaats.start) || heeftGetalErvoor(stappen[s], plaats.start)) break;
+      if (bezet) continue;
+      // De vermelding in deze stap is maar een deel ("de helft van") of heeft al een getal: in deze stap niets.
+      if (isDeel(stappen[s], plaats.start) || heeftGetalErvoor(stappen[s], plaats.start)) continue;
       invoegen[s].push({ na: plaats.eind, hoeveelheid: ing.hoeveelheid.trim(), start: plaats.start, eind: plaats.eind });
-      break;
     }
   }
 
