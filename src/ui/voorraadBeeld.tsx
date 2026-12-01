@@ -143,10 +143,13 @@ export function Bolletje({ toon }: { toon: InHuisToon }) {
   return <View style={[s.bol, { backgroundColor: toonKleur(toon).kleur }]} />;
 }
 
-/** Eén vakje in het overzicht bovenaan In huis: groot getal, korte tekst eronder. */
-export function OverzichtVak({ getal, tekst, kleur, zacht, icoon }: { getal: number; tekst: string; kleur: string; zacht: string; icoon: IonNaam }) {
-  return (
-    <View style={[s.vak, { backgroundColor: zacht }]} accessibilityLabel={`${getal} ${tekst}`}>
+/**
+ * Eén vakje in het overzicht bovenaan In huis: groot getal, korte tekst eronder. Met onPress is het een filter:
+ * tik = enkel die producten (het vakje krijgt een rand), nog eens tikken = weer alles. Geen extra knoppen.
+ */
+export function OverzichtVak({ getal, tekst, kleur, zacht, icoon, aan, onPress }: { getal: number; tekst: string; kleur: string; zacht: string; icoon: IonNaam; aan?: boolean; onPress?: () => void }) {
+  const inhoud = (
+    <>
       <View style={s.vakRij}>
         <Ionicons name={icoon} size={15} color={kleur} />
         <Text style={[s.vakGetal, { color: kleur }]}>{getal}</Text>
@@ -154,6 +157,22 @@ export function OverzichtVak({ getal, tekst, kleur, zacht, icoon }: { getal: num
       <Text style={[s.vakTekst, { color: kleur }]} numberOfLines={2}>
         {tekst}
       </Text>
+    </>
+  );
+  const stijl = [s.vak, { backgroundColor: zacht, borderColor: aan ? kleur : 'transparent' }];
+  return onPress ? (
+    <Pressable
+      style={({ pressed }) => [...stijl, pressed && { opacity: 0.8 }]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!aan }}
+      accessibilityLabel={`${getal} ${tekst}`}
+    >
+      {inhoud}
+    </Pressable>
+  ) : (
+    <View style={stijl} accessibilityLabel={`${getal} ${tekst}`}>
+      {inhoud}
     </View>
   );
 }
@@ -173,7 +192,7 @@ const s = StyleSheet.create({
   label: { flexDirection: 'row', alignItems: 'center', gap: 3, alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: 7, borderRadius: 999, maxWidth: '100%' },
   labelTekst: { fontSize: 12, fontWeight: '700', flexShrink: 1 },
   bol: { width: 10, height: 10, borderRadius: 5, flexShrink: 0 },
-  vak: { flex: 1, minWidth: 0, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10, gap: 1 },
+  vak: { flex: 1, minWidth: 0, borderRadius: 14, borderWidth: 2, paddingVertical: 7, paddingHorizontal: 9, gap: 1 },
   vakRij: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   vakGetal: { fontSize: 20, fontWeight: '800' },
   vakTekst: { fontSize: 12, fontWeight: '600' },

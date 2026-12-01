@@ -5,6 +5,9 @@ import {
   alInHuis,
   alInHuisVoorRegel,
   inHuisPerGerecht,
+  wisselOverzichtFilter,
+  pastBijOverzicht,
+  geldigOverzichtFilter,
   binnenWaarschuwing,
   GERECHT_STIJL,
   inHuisOverzicht,
@@ -295,5 +298,34 @@ describe('WEEK-378: al in huis per gerecht (niets dubbel tonen)', () => {
       const al = k.get(id);
       assert.equal(te + (al?.soort === 'hoeveelheid' ? al.hoeveelheid : 0), nodig, orig);
     }
+  });
+});
+
+describe('WEEK-378: filter via het overzicht (twee keer tikken = uit)', () => {
+  test('tik zet aan, nog eens op hetzelfde vakje zet uit, ander vakje wisselt', () => {
+    assert.equal(wisselOverzichtFilter(undefined, 'nodig'), 'nodig');
+    assert.equal(wisselOverzichtFilter('nodig', 'nodig'), undefined);
+    assert.equal(wisselOverzichtFilter('nodig', 'bijna'), 'bijna');
+    assert.equal(wisselOverzichtFilter('bijna', 'bijna'), undefined);
+  });
+  test('welke producten bij welk filter horen (zelfde regel als de getallen)', () => {
+    const nodig = { toon: 'nodig' as const, nodigVoor: [{ dag: 'dinsdag' as const }] };
+    const bijnaEnNodig = { toon: 'bijna' as const, nodigVoor: [{ dag: 'dinsdag' as const }], dagenTot: 1 };
+    const vandaag = { toon: 'vandaag' as const, nodigVoor: [], dagenTot: 0 };
+    const weg = { toon: 'vervallen' as const, nodigVoor: [], dagenTot: -2 };
+    const gewoon = { toon: 'gewoon' as const, nodigVoor: [] };
+    const alle = [nodig, bijnaEnNodig, vandaag, weg, gewoon];
+    assert.equal(alle.filter((s) => pastBijOverzicht(s, undefined)).length, 5);
+    assert.deepEqual(alle.filter((s) => pastBijOverzicht(s, 'nodig')), [nodig, bijnaEnNodig]);
+    assert.deepEqual(alle.filter((s) => pastBijOverzicht(s, 'bijna')), [bijnaEnNodig, vandaag, weg]);
+    const o = inHuisOverzicht(alle);
+    assert.equal(alle.filter((s) => pastBijOverzicht(s, 'nodig')).length, o.nodig, 'filter en getal kloppen');
+    assert.equal(alle.filter((s) => pastBijOverzicht(s, 'bijna')).length, o.bijna, 'filter en getal kloppen');
+  });
+  test('niets meer onder het filter → het gaat vanzelf uit', () => {
+    assert.equal(geldigOverzichtFilter('bijna', { totaal: 3, nodig: 2, bijna: 0, vervallen: 0 }), undefined);
+    assert.equal(geldigOverzichtFilter('nodig', { totaal: 3, nodig: 0, bijna: 1, vervallen: 0 }), undefined);
+    assert.equal(geldigOverzichtFilter('nodig', { totaal: 3, nodig: 1, bijna: 0, vervallen: 0 }), 'nodig');
+    assert.equal(geldigOverzichtFilter(undefined, { totaal: 0, nodig: 0, bijna: 0, vervallen: 0 }), undefined);
   });
 });

@@ -259,3 +259,30 @@ export function nodigLabel(nodigVoor: readonly { dag: DagCode; datum?: string }[
   if (namen.length <= max) return namen.join(', ');
   return `${namen.slice(0, max).join(', ')} +${namen.length - max}`;
 }
+
+// ── Filter via het overzicht bovenaan In huis ────────────────────────────────
+
+/** WEEK-378: tik op "nodig deze week" of "bijna vervallen" filtert de lijst; undefined = alles. */
+export type OverzichtFilter = 'nodig' | 'bijna' | undefined;
+
+/** Tik op een vakje: dat filter aan; nog eens op hetzelfde vakje: filter uit (geen extra knop, afspraak eigenaar). */
+export function wisselOverzichtFilter(huidig: OverzichtFilter, gekozen: 'nodig' | 'bijna'): OverzichtFilter {
+  return huidig === gekozen ? undefined : gekozen;
+}
+
+/** Hoort een product bij het filter? "bijna" telt ook wat vandaag op moet of al vervallen is (zoals het getal erboven). */
+export function pastBijOverzicht(status: InHuisStatus, filter: OverzichtFilter): boolean {
+  if (!filter) return true;
+  if (filter === 'nodig') return status.nodigVoor.length > 0;
+  return status.toon === 'bijna' || status.toon === 'vandaag' || status.toon === 'vervallen';
+}
+
+/**
+ * Het filter dat echt geldt: valt er niets meer onder (bv. het laatste bijna vervallen product werd weggehaald of
+ * opgegeten), dan gaat het vanzelf uit, zodat je nooit naar een lege lijst kijkt zonder te weten waarom.
+ */
+export function geldigOverzichtFilter(filter: OverzichtFilter, o: InHuisOverzicht): OverzichtFilter {
+  if (filter === 'nodig' && o.nodig === 0) return undefined;
+  if (filter === 'bijna' && o.bijna === 0) return undefined;
+  return filter;
+}
