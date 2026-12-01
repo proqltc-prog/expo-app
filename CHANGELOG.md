@@ -8,6 +8,15 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.190.0] – 2026-12-01
+
+**Jira:** [WEEK-378](https://proqltc-1791495894841.atlassian.net/browse/WEEK-378) · **Confluence:** [WEEK-378](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31424513)
+
+- Boodschappen: voortgangsbalk "12 van 43 gekocht", eigen icoon en kleur per categorie met teller gekocht/totaal, groen vinkje met animatie, vinkvak van de groep links.
+- Bij een product op de lijst: "500 g al in huis" (per gerecht toegewezen, nooit dubbel).
+- In huis: overzicht in huis · nodig deze week · bijna vervallen; tik op een vakje filtert, nog eens tikken zet het filter uit.
+- In huis: bolletje en labels per product (voor di, vervalt do, vandaag op, vervallen); het datumlabel opent de kalender.
+
 ## [0.189.0] – 2026-12-01
 
 **Jira:** [WEEK-377](https://proqltc-1791495894841.atlassian.net/browse/WEEK-377) · **Confluence:** [WEEK-377](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31293441)
