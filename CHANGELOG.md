@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.191.0] – 2026-12-01
+
+**Jira:** [WEEK-379](https://proqltc-1791495894841.atlassian.net/browse/WEEK-379) · **Confluence:** [WEEK-379](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31391746)
+
+- Bereiding: de hoeveelheid staat nu in elke stap bij het ingrediënt (één keer per stap).
+- Bereiding: een lange stap krijgt automatisch een iets kleinere letter, nooit onder de leesbare grens; A−/A+ blijft werken.
+
 ## [0.190.0] – 2026-12-01
 
 **Jira:** [WEEK-378](https://proqltc-1791495894841.atlassian.net/browse/WEEK-378) · **Confluence:** [WEEK-378](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31424513)
