@@ -154,6 +154,8 @@ export const fr: Vertalingen = {
   'planning.reset': 'Autre plat pour {dag}',
   'planning.gekookt': 'Cuisiné',
   'planning.gedaan': '✓ Cuisiné',
+  'planning.beoordeel': 'Noter',
+  'planning.beoordeelLabel': 'Noter {recept}',
   'planning.gedaanLabel': 'Marquer {recept} comme cuisiné ; les ingrédients sont retirés de « À la maison »',
   'planning.iconen.knop': "Explication des icônes",
   'planning.iconen.titel': "Que signifient les icônes ?",

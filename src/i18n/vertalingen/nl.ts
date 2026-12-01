@@ -155,6 +155,8 @@ export const nl = {
   'planning.reset': 'Ander gerecht voor {dag}',
   'planning.gekookt': 'Gekookt',
   'planning.gedaan': '✓ Gekookt',
+  'planning.beoordeel': 'Beoordeel',
+  'planning.beoordeelLabel': 'Beoordeel {recept}',
   'planning.gedaanLabel': '{recept} op gekookt zetten; de ingrediënten gaan uit In huis',
   'planning.iconen.knop': "Uitleg over de icoontjes",
   'planning.iconen.titel': "Wat betekenen de icoontjes?",

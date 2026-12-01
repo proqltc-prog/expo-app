@@ -40,7 +40,7 @@ import { geschaald, groter, kanGroter, kanKleiner, kleiner } from '@/lib/tekstgr
 import { bewaarTekstStand, laadTekstStand } from '@/opslag/tekstgrootte';
 import { kookwekkers, useKookwekkers, useMeldingTeksten, useNu } from '@/ui/kookwekker';
 import { bewaarSterren, laadBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
-import type { Beoordeling } from '@/lib/beoordeling';
+import { sterrenNaBereiding, type Beoordeling } from '@/lib/beoordeling';
 import { inTaal } from '@/lib/planner/vertaal';
 
 const PETROL = '#0F6B66';
@@ -102,8 +102,10 @@ export default function Bereiding() {
   useFocusEffect(
     useCallback(() => {
       let actief = true;
-      Promise.all([laadEigenRecepten(), laadDbRecepten().catch(() => [] as DbRecept[]), laadPlan().catch(() => null), laadFrigo().catch(() => [] as FrigoItem[])]).then(([lijst, dbLijst, huidigPlan, frigoLijst]) => {
+      Promise.all([laadEigenRecepten(), laadDbRecepten().catch(() => [] as DbRecept[]), laadPlan().catch(() => null), laadFrigo().catch(() => [] as FrigoItem[]), laadBeoordelingen()]).then(([lijst, dbLijst, huidigPlan, frigoLijst, scores]) => {
         if (!actief) return;
+        // WEEK-376: nodig om te weten of een al gekookt gerecht nog beoordeeld moet worden.
+        setBeoordelingen(scores);
         setEigen(lijst);
         setDb(dbLijst);
         setPlan(huidigPlan);
@@ -184,6 +186,8 @@ export default function Bereiding() {
   const voorkeurDag = dag !== undefined && dag !== '' ? Number(dag) : undefined;
   const kookDag = kookbareDag(plan, id ?? '', voorkeurDag);
   const einde = eindeBereiding(plan, id ?? '', voorkeurDag);
+  // WEEK-376: al gekookt maar nog geen score (bv. "Later" getikt): na de laatste stap toch de sterrenvraag.
+  const teBeoordelen = sterrenNaBereiding(einde, id, beoordelingen);
 
   // WEEK-108: het kruisje keert altijd terug naar het weekmenu, ongeacht de geschiedenis.
   const sluit = () => router.navigate('/');
@@ -204,7 +208,10 @@ export default function Bereiding() {
   const vorige = () => gaNaar(naastDoel(index, doelRef.current, -1, kaarten.length));
   const volgende = () => {
     const basis = doelRef.current ?? index;
-    if (basis >= laatste) setKlaarVraag(true);
+    if (basis >= laatste) {
+      if (teBeoordelen !== undefined) setSterrenVoor({ receptId: teBeoordelen, naam: naam ?? '' });
+      else setKlaarVraag(true);
+    }
     else gaNaar(naastDoel(index, doelRef.current, 1, kaarten.length));
   };
 
