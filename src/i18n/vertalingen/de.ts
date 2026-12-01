@@ -154,6 +154,8 @@ export const de: Vertalingen = {
   'planning.reset': 'Anderes Gericht für {dag}',
   'planning.gekookt': 'Gekocht',
   'planning.gedaan': '✓ Gekocht',
+  'planning.beoordeel': 'Bewerten',
+  'planning.beoordeelLabel': '{recept} bewerten',
   'planning.gedaanLabel': '{recept} als gekocht markieren; die Zutaten werden aus „Zuhause“ entfernt',
   'planning.iconen.knop': "Erklärung der Symbole",
   'planning.iconen.titel': "Was bedeuten die Symbole?",

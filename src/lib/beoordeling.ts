@@ -63,3 +63,23 @@ export function sterrenNaKoken(
   const receptId = dbReceptId(dag.recept.id);
   return receptId !== undefined && moetVragen(beoordelingen, receptId) ? receptId : undefined;
 }
+
+/**
+ * WEEK-376: een gekookt gerecht van de app zonder score kan later nog beoordeeld worden (knop in het weekmenu).
+ * Zelfde regel als na Gekookt: wie de vraag met "Later" sloot, kan het nadien alsnog doen.
+ */
+export const nogTeBeoordelen = sterrenNaKoken;
+
+/**
+ * WEEK-376: moet de sterrenvraag open na de laatste stap van de bereiding van een gerecht dat al gekookt is?
+ * Enkel voor gerechten van de app zonder score; anders blijft het gewone einde ("al gekookt").
+ */
+export function sterrenNaBereiding(
+  einde: 'koken' | 'alGekookt' | 'nietBevestigd',
+  id: string | undefined,
+  beoordelingen: readonly Beoordeling[],
+): number | undefined {
+  if (einde !== 'alGekookt') return undefined;
+  const receptId = dbReceptId(id);
+  return receptId !== undefined && moetVragen(beoordelingen, receptId) ? receptId : undefined;
+}

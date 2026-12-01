@@ -35,7 +35,7 @@ import { recenteGerechten } from '@/lib/kookgeschiedenis';
 import { laadProfiel } from '@/opslag/profiel';
 import { bijWijziging, GezinsLid, ikId, laadLeden } from '@/opslag/sync';
 import { bewaarSterren, laadBeoordelingen, verstuurBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
-import { Beoordeling } from '@/lib/beoordeling';
+import { Beoordeling, nogTeBeoordelen } from '@/lib/beoordeling';
 import { SterrenVraag } from '@/ui/sterrenVraag';
 import { beheerderNaam, magPlanWijzigen } from '@/lib/planner/beheer';
 import { dagSleutel, Sleutel } from '@/i18n';
@@ -49,6 +49,8 @@ import { alleDagenAfgerond, bevestigPlanDag, magDagVerwijderen, magDagWijzigen, 
 
 const PETROL = '#0F6B66';
 const PETROL_ZACHT = '#D5EDEA';
+// WEEK-376: dezelfde goudkleur als de sterren (src/ui/sterrenVraag.tsx).
+const GOUD = '#f5a623';
 const ORANJE = '#E8680F';
 const ORANJE_ZACHT = '#FDE8D6';
 const PAPIER = '#F8F8F4';
@@ -652,6 +654,23 @@ export default function Weekplanning() {
                           <Text style={[s.gedaanTekst, gedaan && s.gedaanTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
                         </Pressable>
                       )}
+                      {/* WEEK-376: gekookt maar nog geen score (bv. "Later" getikt): alsnog beoordelen. */}
+                      {(() => {
+                        const receptId = nogTeBeoordelen(kaarten.dagen[index], beoordelingen);
+                        if (receptId === undefined) return null;
+                        return (
+                          <Pressable
+                            style={[s.gedaanKnop, s.gedaanOnderFoto, s.beoordeelKnop]}
+                            onPress={() => setSterrenVoor({ receptId, naam: inTaal(recept, taal).naam })}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('planning.beoordeelLabel', { recept: inTaal(recept, taal).naam })}
+                            hitSlop={6}
+                          >
+                            <Ionicons name="star-outline" size={14} color={GOUD} />
+                            <Text style={[s.gedaanTekst, s.beoordeelTekst]} numberOfLines={1}>{t('planning.beoordeel')}</Text>
+                          </Pressable>
+                        );
+                      })()}
                     </View>
                     <View style={s.kaartInhoud}>
                     <View style={s.kaartKopRij}>
@@ -860,6 +879,8 @@ const s = StyleSheet.create({
   kaartKopRij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   kopIcoontjes: { flexDirection: 'row', gap: 8 },
   gedaanOnderFoto: { alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 8, maxWidth: 96 },
+  beoordeelKnop: { borderColor: GOUD, paddingHorizontal: 6, gap: 3 },
+  beoordeelTekst: { color: '#9a6400', fontSize: 11 },
   vensterAchtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   venster: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 10 },
   vensterTitel: { fontSize: 17, fontWeight: '800', color: INKT },

@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.188.2] – 2026-12-01
+
+**Jira:** [WEEK-376](https://proqltc-1791495894841.atlassian.net/browse/WEEK-376) · **Confluence:** [WEEK-376](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31195138)
+
+- Een gekookt gerecht zonder score kan je alsnog beoordelen: knop Beoordeel in het weekmenu, en de sterrenvraag na de laatste stap van de bereiding.
+
 ## [0.188.1] – 2026-11-30
 
 **Jira:** [WEEK-375](https://proqltc-1791495894841.atlassian.net/browse/WEEK-375) · **Confluence:** [WEEK-375](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/30932993)
