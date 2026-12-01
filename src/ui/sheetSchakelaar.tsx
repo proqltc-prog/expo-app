@@ -16,11 +16,14 @@ export function SheetSchakelaar({
   onKies,
   labels,
   aantallen,
+  tellerKleur,
 }: {
   sheet: Sheet;
   onKies: (s: Sheet) => void;
   labels: Record<Sheet, string>;
   aantallen: Record<Sheet, number>;
+  /** WEEK-378: één kleurtaal: op de boodschappenlijst zijn de tellers van het actieve tabblad oranje (nog kopen). */
+  tellerKleur?: string;
 }) {
   // WEEK-239: op een smal scherm valt het icoon weg, zodat "Voor het menu" en "Andere producten" op hoogstens twee regels passen.
   const smal = toonSchakelaarIcoon(useWindowDimensions().width) === false;
@@ -39,7 +42,7 @@ export function SheetSchakelaar({
             <Text style={[s.keuzeTekst, aan && s.keuzeTekstAan]} numberOfLines={2}>
               {labels[k]}
             </Text>
-            <View style={[s.tellerBlok, aan && { backgroundColor: kleur.accent, borderColor: kleur.accent }]}>
+            <View style={[s.tellerBlok, aan && { backgroundColor: tellerKleur ?? kleur.accent, borderColor: tellerKleur ?? kleur.accent }]}>
               <Text style={[s.tellerTekst, aan && { color: '#fff' }]}>{aantallen[k]}</Text>
             </View>
           </Pressable>
