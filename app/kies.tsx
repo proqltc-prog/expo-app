@@ -33,6 +33,10 @@ import { Profiel, standaardProfiel } from '@/lib/profiel';
 import { useTaal } from '@/ui/taal';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
+import { laadBeoordelingen } from '@/opslag/beoordelingen';
+import type { Beoordeling } from '@/lib/beoordeling';
+import { filterOpSterren, sterrenVan, type MinSterren } from '@/lib/sterrenFilter';
+import { SterrenFilter } from '@/ui/sterrenFilter';
 
 // Zelf kiezen (WEEK-44): een recept kiezen, met de voorkeuren als filter en een zoekbalk.
 // WEEK-321: enkel zoeken en kiezen. Eén lijst met de gerechten van de app en die van het gezin (met een huisje),
@@ -62,6 +66,9 @@ export default function Kies() {
   // WEEK-216: filter op soort (vis, vegetarisch, vlees); de voorkeur "enkel vegetarisch" is de startstand.
   const [soorten, setSoorten] = useState<Soort[]>([]);
   const [zoek, setZoek] = useState('');
+  // WEEK-377: sterrenfilter op de eigen beoordelingen (0 = uit, alle gerechten).
+  const [minSterren, setMinSterren] = useState<MinSterren>(0);
+  const [beoordelingen, setBeoordelingen] = useState<Beoordeling[]>([]);
   const [bezig, setBezig] = useState(false);
   const [dbPool, setDbPool] = useState<DbPoolRecept[]>([]);
   const [eigen, setEigen] = useState<EigenRecept[]>([]);
@@ -80,6 +87,8 @@ export default function Kies() {
         setSoorten(startSoorten(k.enkelVegetarisch));
       });
       setZoek(''); // WEEK-216: elke keer met een leeg zoekveld beginnen
+      setMinSterren(0); // WEEK-377: en zonder sterrenfilter
+      laadBeoordelingen().then(setBeoordelingen);
       laadEigenRecepten().then(setEigen);
       // WEEK-197: het profiel en de databankrecepten laden in één keten, zonder het profiel als afhankelijkheid.
       // Het profiel is elke keer een nieuw object; stond het in de afhankelijkheden, dan startte dit scherm zichzelf opnieuw.
@@ -124,8 +133,9 @@ export default function Kies() {
       recept: eigenNaarPlanRecept(r, gezin),
       eigen: true,
     }));
-    return keuzesVoorBron(bron, app, gezinKeuzes);
-  }, [bron, dbPool, eigenGefilterd, profiel, moment, kooktijden, stijlen, vermijd, soorten, zoek, taal]);
+    // WEEK-377: met de sterrenfilter enkel beoordeelde gerechten met minstens zoveel sterren, hoogste eerst.
+    return filterOpSterren(keuzesVoorBron(bron, app, gezinKeuzes), minSterren, beoordelingen);
+  }, [bron, dbPool, eigenGefilterd, profiel, moment, kooktijden, stijlen, vermijd, soorten, zoek, taal, minSterren, beoordelingen]);
 
   // WEEK-272: geen gerecht op deze dag. Ingrediënten op de boodschappenlijst gaan weg; wat al in huis is, blijft.
   const geenGerecht = async () => {
@@ -220,17 +230,30 @@ export default function Kies() {
           );
         })}
       </View>
+      <SterrenFilter
+        min={minSterren}
+        onWijzig={setMinSterren}
+        aantal={keuzes.length}
+        heeftScores={beoordelingen.length > 0}
+        t={(k, w) => t(k as Parameters<typeof t>[0], w)}
+      />
       {bezig && <ActivityIndicator color={KLEUR} style={{ marginVertical: 8 }} />}
       <FlatList
         data={keuzes}
         keyExtractor={(k) => k.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.lijst}
-        ListEmptyComponent={<Text style={s.leeg}>{bron === 'gezin' ? t('kies.gezinLeeg') : t('kies.leeg')}</Text>}
-        ListHeaderComponent={
-          bron !== 'app' && eigenGefilterd.buitenFilter ? <Text style={s.buitenFilter}>{t('kies.gezinBuitenFilter')}</Text> : null
+        ListEmptyComponent={
+          <Text style={s.leeg}>
+            {minSterren ? (beoordelingen.length ? t('kies.sterrenLeeg', { n: minSterren }) : t('kies.sterrenNogGeen')) : bron === 'gezin' ? t('kies.gezinLeeg') : t('kies.leeg')}
+          </Text>
         }
-        renderItem={({ item }) => (
+        ListHeaderComponent={
+          bron !== 'app' && !minSterren && eigenGefilterd.buitenFilter ? <Text style={s.buitenFilter}>{t('kies.gezinBuitenFilter')}</Text> : null
+        }
+        renderItem={({ item }) => {
+          const sterren = sterrenVan(item.id, beoordelingen);
+          return (
           <Pressable
             style={s.rij}
             onPress={() => kies(item)}
@@ -246,10 +269,19 @@ export default function Kies() {
               <View style={s.meta}>
                 <Text style={[s.badge, { backgroundColor: SOORT_KLEUR[item.soort] }]}>{t(`soort.${item.soort}`)}</Text>
                 <Text style={s.min}>{t('algemeen.minuten', { n: item.minuten })}</Text>
+                {/* WEEK-377: je eigen score, als kleine gouden sterren. */}
+                {sterren !== undefined && (
+                  <View style={s.score} accessibilityLabel={t('sterren.label', { n: sterren })}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Ionicons key={n} name={n <= sterren ? 'star' : 'star-outline'} size={12} color="#f5a623" />
+                    ))}
+                  </View>
+                )}
               </View>
             </View>
           </Pressable>
-        )}
+          );
+        }}
       />
     </View>
   );
@@ -281,4 +313,5 @@ const s = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   badge: { color: '#fff', fontSize: 12, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, overflow: 'hidden' },
   min: { color: '#777', fontSize: 13 },
+  score: { flexDirection: 'row', gap: 1, marginLeft: 'auto' },
 });

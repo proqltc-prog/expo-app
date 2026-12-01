@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.189.0] – 2026-12-01
+
+**Jira:** [WEEK-377](https://proqltc-1791495894841.atlassian.net/browse/WEEK-377) · **Confluence:** [WEEK-377](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31293441)
+
+- Zelf kiezen: nieuw sterrenpaneel. Tik op een ster om enkel gerechten te zien die je minstens zoveel sterren gaf (hoogste eerst); nog eens tikken of het kruisje zet de filter uit. Beoordeelde gerechten tonen hun sterren in de lijst.
+
 ## [0.188.2] – 2026-12-01
 
 **Jira:** [WEEK-376](https://proqltc-1791495894841.atlassian.net/browse/WEEK-376) · **Confluence:** [WEEK-376](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31195138)
