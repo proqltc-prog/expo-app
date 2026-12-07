@@ -41,9 +41,9 @@ describe('WEEK-387: geen andere manieren om te beoordelen', () => {
     }
   });
   test('de sterren op de kaart zijn geen knop', () => {
-    const badge = index.slice(index.indexOf('sterrenOpKaart(recept.id, beoordelingen)'), index.indexOf('</View>', index.indexOf('style={s.sterBadge}')));
-    assert.doesNotMatch(badge, /Pressable|onPress|setSterrenVoor/);
-    assert.match(badge, /style=\{s\.sterBadge\} accessible accessibilityLabel=/);
+    const sterren = index.slice(index.indexOf('sterrenOpKaart(recept.id, beoordelingen)'), index.indexOf('</View>', index.indexOf('style={s.sterren}')));
+    assert.doesNotMatch(sterren, /Pressable|onPress|setSterrenVoor/);
+    assert.match(sterren, /style=\{s\.sterren\} accessible accessibilityLabel=/);
   });
   test('de sterrenvraag opent in het weekmenu enkel na Gekookt', () => {
     const opens = index.match(/setSterrenVoor\(\{/g) ?? [];

@@ -19,7 +19,7 @@ Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 **Jira:** [WEEK-387](https://proqltc-1791495894841.atlassian.net/browse/WEEK-387) · **Confluence:** [WEEK-387](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33914881)
 
 - Eén sterrenscore per gezin: de sterren worden gedeeld in de gezinsruimte. Wie beoordeelt, geeft de score voor het hele gezin; niemand krijgt de vraag nog. Iedereen mag ze wijzigen, de laatste wijziging geldt.
-- Op elke kaart van het weekmenu staan de sterren van het gezin als klein badge rechtsboven op de foto (★ 4), ook bij een nieuw gepland gerecht.
+- Op elke kaart van het weekmenu staan de sterren van het gezin achter de kooktijd (20 min ★ 4), zonder achtergrond, ook bij een nieuw gepland gerecht.
 - Beoordelen kan enkel via Gekookt (in het weekmenu of na de bereiding). De vraag "Hoe was het?" komt telkens terug, met de huidige sterren al ingevuld, zodat het gezin ze kan aanpassen. De knop Beoordeel (WEEK-376) is weg.
 - De sterrenfilter in Zelf kiezen gebruikt de sterren van het gezin (titel: Sterren van het gezin).
 - Elk gezinslid mag een gerecht op Gekookt zetten, niet enkel wie het weekmenu beheert.
