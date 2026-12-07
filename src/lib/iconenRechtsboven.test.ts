@@ -37,6 +37,13 @@ describe('WEEK-385: grotere iconen rechtsboven', () => {
   });
   it('regressie WEEK-384/289: het handje en het witte rondje op een foto blijven', () => {
     assert.match(info, /\{hand && <Handje /);
-    assert.match(bron('src/ui/paginaInfo.tsx'), /knopRond: \{[^}]*width: 46, height: 46/);
+  });
+  it('op de foto van het gezinsprofiel: de (i) en de terugpijl hebben hetzelfde rondje en icoon', () => {
+    const pagina = bron('src/ui/paginaInfo.tsx');
+    const terug = bron('src/ui/terugKnop.tsx');
+    assert.match(pagina, /knopRond: \{ \.\.\.ROND_KNOP, minWidth: 0, minHeight: 0, marginRight: 16 \}/);
+    assert.match(terug, /style=\{\{ \.\.\.ROND_KNOP, marginLeft: 16 \}\}/);
+    assert.match(pagina, /grootte=\{rond \? ROND_ICOON : undefined\}/);
+    assert.match(terug, /size=\{ROND_ICOON\}/);
   });
 });

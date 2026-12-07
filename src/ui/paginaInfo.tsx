@@ -4,6 +4,7 @@ import { useNavigation } from 'expo-router';
 import { infoBeeld, type InfoVensterNaam } from '@/lib/infoVensters';
 import { InfoBlad } from '@/ui/infoBlad';
 import { InfoKnop, useUitlegHandje } from '@/ui/uitlegHandje';
+import { ROND_ICOON, ROND_KNOP } from '@/ui/terugKnop';
 import { useTaal } from '@/ui/taal';
 
 /**
@@ -41,6 +42,7 @@ export function usePaginaInfo({
           hand={hand}
           stijl={rond ? s.knopRond : s.knop}
           opFoto={rond}
+          grootte={rond ? ROND_ICOON : undefined}
           onPress={() => {
             opInfo();
             setOpen(true);
@@ -69,5 +71,6 @@ export function usePaginaInfo({
 
 const s = StyleSheet.create({
   knop: { paddingHorizontal: 10 },
-  knopRond: { marginRight: 16, width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  // WEEK-385: hetzelfde rondje als de terugpijl links (zelfde maat, afstand tot de rand en schaduw).
+  knopRond: { ...ROND_KNOP, minWidth: 0, minHeight: 0, marginRight: 16 },
 });

@@ -11,6 +11,11 @@ import { useTaal } from '@/ui/taal';
 
 export const TERUG_ICOON = 'arrow-back' as const;
 
+/** WEEK-289/385: het witte rondje voor een knop in een kop over een sfeerfoto. Links de terugpijl, rechts de (i): zelfde maat. */
+export const ROND_KNOP = { width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 } as const;
+/** Grootte van een icoon in dat rondje. */
+export const ROND_ICOON = 22;
+
 export function TerugKnop({
   pad,
   onPress,
@@ -32,7 +37,7 @@ export function TerugKnop({
       hitSlop={10}
       style={style ?? { paddingHorizontal: 16, paddingVertical: 8 }}
     >
-      <Ionicons name={TERUG_ICOON} size={22} color={kleur} />
+      <Ionicons name={TERUG_ICOON} size={ROND_ICOON} color={kleur} />
     </Pressable>
   );
 }
@@ -61,7 +66,7 @@ export function KopTerugRond({ scherm }: { scherm: SchermMetTerug }) {
   return (
     <TerugKnop
       pad={terugVoor(scherm, terug)}
-      style={{ marginLeft: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 }}
+      style={{ ...ROND_KNOP, marginLeft: 16 }}
     />
   );
 }
