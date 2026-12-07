@@ -258,28 +258,6 @@ export default function ProfielScherm() {
         </View>
       </Inklapbaar>
 
-      {/* WEEK-359: de toestemming voor anonieme prijsstatistieken intrekken of geven (wettelijk verplicht, één schakelaar). */}
-      <Inklapbaar titel={t('statistiek.profielTitel')} icoon="stats-chart-outline" open={uitgeklapt.has('statistiek')} onWissel={() => wissel('statistiek')}>
-        <View style={s.kaart}>
-          <View style={s.rij}>
-            <Text style={[s.label, { flex: 1 }]}>{t('statistiek.profielSchakelaar')}</Text>
-            <Switch
-              value={statistiek === 'ja'}
-              onValueChange={(aan) => {
-                const nieuw = aan ? 'ja' : 'nee';
-                setStatistiek(nieuw);
-                void zetToestemming(nieuw);
-              }}
-              trackColor={{ true: '#0F6B66', false: '#C9CFC7' }}
-              thumbColor="#fff"
-              accessibilityLabel={t('statistiek.profielSchakelaar')}
-            />
-          </View>
-          {/* Dezelfde uitleg als in het venster bij het eerste openen. */}
-          <StatistiekUitleg />
-        </View>
-      </Inklapbaar>
-
       {/* WEEK-294: Gezin en Gezinsruimte in één blok: wie er mee eet, en (optioneel) samen delen. */}
       <Inklapbaar titel={t('profiel.gezin')} icoon="people-outline" open={uitgeklapt.has('gezin')} onWissel={() => wissel('gezin')}>
       <Text style={s.deelKop}>{t('profiel.wieEet')}</Text>
@@ -386,6 +364,29 @@ export default function ProfielScherm() {
             )}
           </View>
         </Inklapbaar>
+
+      {/* WEEK-359: de toestemming voor anonieme prijsgegevens intrekken of geven (wettelijk verplicht, één schakelaar).
+          WEEK-386: als blok Privacy onderaan, na Account. */}
+      <Inklapbaar titel={t('statistiek.profielTitel')} icoon="shield-checkmark-outline" open={uitgeklapt.has('privacy')} onWissel={() => wissel('privacy')}>
+        <View style={s.kaart}>
+          <View style={s.rij}>
+            <Text style={[s.label, { flex: 1 }]}>{t('statistiek.profielSchakelaar')}</Text>
+            <Switch
+              value={statistiek === 'ja'}
+              onValueChange={(aan) => {
+                const nieuw = aan ? 'ja' : 'nee';
+                setStatistiek(nieuw);
+                void zetToestemming(nieuw);
+              }}
+              trackColor={{ true: '#0F6B66', false: '#C9CFC7' }}
+              thumbColor="#fff"
+              accessibilityLabel={t('statistiek.profielSchakelaar')}
+            />
+          </View>
+          {/* Dezelfde uitleg als in het venster bij het eerste openen, plus wat er gebeurt als je je account laat verwijderen. */}
+          <StatistiekUitleg metVerwijderen />
+        </View>
+      </Inklapbaar>
 
       {fouten.map((f) => (
         <Text key={f} style={s.fout}>• {t(`fout.${f}` as Sleutel, { max: FOUT_MAX[f] ?? '' })}</Text>

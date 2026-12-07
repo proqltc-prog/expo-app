@@ -65,9 +65,11 @@ describe('geen postcode van het gezin in de prijsstatistiek (WEEK-361)', () => {
     for (const [taal, tekst] of Object.entries(vertalingen)) {
       assert.equal((tekst as Record<string, string>)['statistiek.bewaard.postcode'], undefined, taal);
     }
-    assert.match(vertalingen.nl['statistiek.nooit.jij'], /waar je woont/);
-    assert.match(vertalingen.en['statistiek.nooit.jij'], /where you live/);
-    assert.match(vertalingen.fr['statistiek.nooit.jij'], /lieu de résidence/);
-    assert.match(vertalingen.de['statistiek.nooit.jij'], /Wohnort/);
+    // WEEK-386: de korte uitleg zegt dat we nooit je adres bewaren.
+    assert.match(vertalingen.nl['statistiek.kort'], /Nooit je naam, adres/);
+    assert.match(vertalingen.en['statistiek.kort'], /Never your name, address/);
+    assert.match(vertalingen.fr['statistiek.kort'], /Jamais votre nom, votre adresse/);
+    assert.match(vertalingen.de['statistiek.kort'], /deine Adresse/);
+    for (const tekst of Object.values(vertalingen)) assert.doesNotMatch((tekst as Record<string, string>)['statistiek.kort'], /postcode|code postal|Postleitzahl/i);
   });
 });

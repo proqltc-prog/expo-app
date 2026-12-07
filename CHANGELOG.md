@@ -8,6 +8,15 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.193.2] – 2026-12-07
+
+**Jira:** [WEEK-386](https://proqltc-1791495894841.atlassian.net/browse/WEEK-386) · **Confluence:** [WEEK-386](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33849345)
+
+- Het blok Prijsstatistieken in het gezinsprofiel heet nu Privacy en staat onderaan, na Account.
+- De uitleg over de anonieme prijsgegevens is kort en algemeen: wat we bewaren, wat nooit, en het doel (marktonderzoek, prijzen vergelijken, producten makkelijker terugvinden). Meer weten met de lange lijsten is weg; de details staan in het privacybeleid.
+- In het blok Privacy staat dat de anonieme kasticketgegevens blijven als je je account en gegevens laat verwijderen.
+- Privacybeleid versie 9: algemener doel, zonder verkoop, pad Gezinsprofiel → Privacy.
+
 ## [0.193.1] – 2026-12-07
 
 **Jira:** [WEEK-385](https://proqltc-1791495894841.atlassian.net/browse/WEEK-385) · **Confluence:** [WEEK-385](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33652737)
