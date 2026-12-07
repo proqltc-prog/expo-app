@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.192.0] – 2026-12-07
+
+**Jira:** [WEEK-383](https://proqltc-1791495894841.atlassian.net/browse/WEEK-383) · **Confluence:** [WEEK-383](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33325057)
+
+- Gekookt gebruikt eerst wat bijna vervalt (binnen 3 dagen of al vervallen), daarna het product dat het langst in huis ligt. Een pakje dat morgen vervalt blijft niet meer liggen.
+
 ## [0.191.0] – 2026-12-01
 
 **Jira:** [WEEK-379](https://proqltc-1791495894841.atlassian.net/browse/WEEK-379) · **Confluence:** [WEEK-379](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/31391746)

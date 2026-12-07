@@ -3,13 +3,14 @@
 import { FrigoItem, herstel, verbruik } from '@/lib/frigo';
 import type { PlanDag, Weekplan } from './types';
 
-export function zetGedaan(plan: Weekplan, index: number, gedaan: boolean, frigo: readonly FrigoItem[]): { plan: Weekplan; frigo: FrigoItem[] } {
+export function zetGedaan(plan: Weekplan, index: number, gedaan: boolean, frigo: readonly FrigoItem[], nu: Date = new Date()): { plan: Weekplan; frigo: FrigoItem[] } {
   const dag = plan.dagen[index];
   if (!dag || !!dag.gedaan === gedaan) return { plan, frigo: [...frigo] };
   let nieuweDag: PlanDag;
   let nieuweFrigo: FrigoItem[];
   if (gedaan) {
-    const resultaat = verbruik(frigo, dag.recept.ingredienten);
+    // WEEK-383: eerst wat bijna vervalt, daarna het oudste (eerstOpgebruiken).
+    const resultaat = verbruik(frigo, dag.recept.ingredienten, nu);
     nieuweFrigo = resultaat.frigo;
     nieuweDag = { ...dag, gedaan: true, ...(resultaat.verbruikt.length ? { verbruikt: resultaat.verbruikt } : {}) };
   } else {
