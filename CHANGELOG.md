@@ -13,8 +13,9 @@ Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 **Jira:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/browse/WEEK-384) · **Confluence:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33456129)
 
 - Bij het eerste bezoek aan een pagina wijst een handje naar de uitleg (i), tot je erop tikt of de pagina verlaat; daarna nooit meer op die pagina.
-- In de uitleg staan de iconen zoals in de app, in de 4 talen.
-- Uitleg In huis bijgewerkt: eerst wat bijna vervalt, scan-icoon, overzicht; uitleg Zelf kiezen over de sterrenfilter.
+- De uitleg achter (i) is een paneel dat van onderen opschuift: per knop één korte regel met het icoon zoals in de app (zelfde vorm en kleur), gegroepeerd, in de 4 talen. Geen lange teksten meer.
+- Ook de icoontjes-uitleg van het weekmenu en "Hoe werkt het?" gebruiken dit paneel.
+- Uitleg bijgewerkt: In huis (eerst wat bijna vervalt, scan-icoon, overzicht), Zelf kiezen (sterrenfilter), Scan (historiek, delen).
 
 ## [0.192.0] – 2026-12-07
 

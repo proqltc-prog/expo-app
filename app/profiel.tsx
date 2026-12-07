@@ -34,7 +34,6 @@ import { verwijderUrl } from '@/lib/privacy';
 import { toestemmingKnopNodig, wijzigToestemming } from '@/opslag/advertentie';
 import { wisselGroep } from '@/lib/groepen';
 import { usePaginaInfo } from '@/ui/paginaInfo';
-import { howtoTekst } from '@/lib/howto';
 import { heroHoogte } from '@/lib/welkomFotos';
 import { WELKOM_FOTO } from '@/ui/welkomFotos';
 import { VELD } from '@/ui/invoerStijl';
@@ -101,7 +100,6 @@ export default function ProfielScherm() {
   // WEEK-193: "Hoe werkt het?" zit achter het info-icoon rechtsboven, niet meer bovenaan de pagina.
   const { popup } = usePaginaInfo({
     pagina: 'gezin',
-    tekst: howtoTekst((k) => t(k as Sleutel)),
     kleur: KLEUR,
     infoLabel: t('pagina.infoKnop'),
     sluitLabel: t('pagina.sluiten'),

@@ -55,7 +55,7 @@ const GROEN = '#2e7d4f';
 export default function Bereiding() {
   const { t, taal } = useTaal();
   // WEEK-233: info-icoon rechtsboven met uitleg over de pagina en de vinkjes.
-  const { popup } = usePaginaInfo({ pagina: 'bereiding', tekst: t('pagina.bereidingInfo'), kleur: PETROL, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'bereiding', kleur: PETROL, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const { id, naam, minuten, dag } = useLocalSearchParams<{ id: string; naam: string; minuten?: string; dag?: string }>();
   const { width } = useWindowDimensions();
   // WEEK-333: tijdens het koken gaat de gsm niet in slaapmodus; na het sluiten weer wel.

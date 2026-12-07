@@ -54,7 +54,7 @@ type Keuze = { id: string; naam: string; soort: Soort; minuten: number; recept: 
 
 export default function Kies() {
   const { t, taal } = useTaal();
-  const { popup } = usePaginaInfo({ pagina: 'kies', tekst: t('pagina.kiesInfo'), kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'kies', kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const params = useLocalSearchParams<{ moment?: string; index?: string; gemaaktOp?: string; naam?: string }>();
   const moment: Moment = isMoment(params.moment) ? params.moment : 'avond';
   const index = params.index !== undefined ? Number(params.index) : undefined;

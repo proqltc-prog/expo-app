@@ -2,74 +2,42 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { iconenIn, isUitlegIcoon, UITLEG_ICONEN, uitlegDelen, zonderIconen } from './uitlegIconen';
-import { alineas, vetteDelen } from './opmaak';
-import { HOWTO_ONDERDELEN } from './howto';
+import { isUitlegIcoon, UITLEG_ICONEN } from './uitlegIconen';
+import { INFO_VENSTERS, INFO_VENSTER_NAMEN, infoBeeld, infoSleutels, weekmenuInfoBeeld } from './infoVensters';
+import { WEEKMENU_ICONEN } from './planner/weekmenuIconen';
+import { UITLEG_PAGINAS } from './uitlegHandje';
 import { TALEN, VERTALINGEN } from '@/i18n';
 
 const root = join(__dirname, '..', '..');
 const glyphs = (naam: string) =>
   JSON.parse(readFileSync(join(root, 'node_modules', '@expo', 'vector-icons', 'build', 'vendor', 'react-native-vector-icons', 'glyphmaps', `${naam}.json`), 'utf8')) as Record<string, number>;
+const tekst = (taal: (typeof TALEN)[number], k: string) => (VERTALINGEN[taal] as Record<string, string>)[k];
+const vertaal = (taal: (typeof TALEN)[number]) => (k: string) => tekst(taal, k) ?? `!${k}`;
 
-/** Alle uitlegteksten achter een (i): de pagina's en "Hoe werkt het?" op de gezinspagina. */
-const UITLEG_SLEUTELS = [
-  'pagina.lijstInfo',
-  'pagina.kiesInfo',
-  'pagina.frigoInfo',
-  'pagina.bereidingInfo',
-  'pagina.eigenReceptInfo',
-  'pagina.scanInfo',
-  'pagina.gerechtenInfo',
-  'howto.kop',
-  ...HOWTO_ONDERDELEN.map((k) => `howto.${k}`),
-] as const;
-const tekst = (taal: (typeof TALEN)[number], sleutel: string) => (VERTALINGEN[taal] as Record<string, string>)[sleutel];
-
-describe('WEEK-384: iconen in de uitleg', () => {
-  it('splitst tekst, vet en iconen', () => {
-    assert.deepEqual(uitlegDelen('Tik op [[zoek]] en typ'), [
-      { tekst: 'Tik op ', vet: false },
-      { icoon: 'zoek', vet: false },
-      { tekst: ' en typ', vet: false },
-    ]);
-    assert.deepEqual(uitlegDelen('**[[ster]] Sterren**'), [
-      { icoon: 'ster', vet: true },
-      { tekst: ' Sterren', vet: true },
-    ]);
+describe('WEEK-384: iconen van de uitleg', () => {
+  it('elk icoon bestaat echt in Ionicons; het handje bestaat in MaterialCommunityIcons', () => {
+    const ion = glyphs('Ionicons');
+    for (const [naam, ic] of Object.entries(UITLEG_ICONEN)) assert.ok(ion[ic.naam] !== undefined, `${naam}: ${ic.naam}`);
+    for (const i of WEEKMENU_ICONEN) assert.ok(ion[i.icoon] !== undefined, i.icoon);
+    assert.ok(glyphs('MaterialCommunityIcons')['hand-pointing-right'] !== undefined);
   });
-  it('twee iconen na elkaar, en een icoon helemaal vooraan of achteraan', () => {
-    assert.deepEqual(uitlegDelen('[[vorige]] [[volgende]]'), [{ icoon: 'vorige', vet: false }, { tekst: ' ', vet: false }, { icoon: 'volgende', vet: false }]);
-    assert.deepEqual(uitlegDelen('[[klaar]]'), [{ icoon: 'klaar', vet: false }]);
-  });
-  it('een onbekend teken valt weg (nooit haakjes op het scherm)', () => {
-    assert.deepEqual(uitlegDelen('a [[bestaatNiet]]b'), [{ tekst: 'a ', vet: false }, { tekst: 'b', vet: false }]);
-  });
-  it('een losse [[ of ]] zonder naam blijft gewone tekst', () => {
-    assert.deepEqual(uitlegDelen('a [[ b ]] c'), [{ tekst: 'a [[ b ]] c', vet: false }]);
-  });
-  it('regressie WEEK-209: tekst zonder iconen geeft precies wat vetteDelen gaf', () => {
-    for (const t of ['**Kop**\nTekst met **vet** erin.', 'Gewoon.', '** los', '']) assert.deepEqual(uitlegDelen(t), vetteDelen(t).filter((d) => d.tekst.length > 0));
-  });
-  it('zonderIconen haalt de tekens weg zonder dubbele spaties', () => {
-    assert.equal(zonderIconen('Tik op het vergrootglas [[zoek]] en typ.'), 'Tik op het vergrootglas en typ.');
-    assert.equal(zonderIconen('het vinkje [[klaar]].'), 'het vinkje.');
+  it('elk icoon in de lijst wordt in een uitlegvenster gebruikt (geen dode iconen)', () => {
+    const gebruikt = new Set<string>(Object.values(INFO_VENSTERS).flatMap((v) => v.groepen.flatMap((g) => g.regels.map((r) => ('icoon' in r ? r.icoon : '')))));
+    for (const naam of Object.keys(UITLEG_ICONEN)) assert.ok(gebruikt.has(naam), naam);
   });
   it('isUitlegIcoon kent geen namen uit het prototype', () => {
     assert.equal(isUitlegIcoon('toString'), false);
     assert.equal(isUitlegIcoon('__proto__'), false);
-  });
-  it('elk icoon bestaat echt in Ionicons; het handje bestaat in MaterialCommunityIcons', () => {
-    const ion = glyphs('Ionicons');
-    for (const [naam, ic] of Object.entries(UITLEG_ICONEN)) assert.ok(ion[ic.naam] !== undefined, `${naam}: ${ic.naam}`);
-    assert.ok(glyphs('MaterialCommunityIcons')['hand-pointing-right'] !== undefined);
-    assert.ok(ion['information-circle-outline'] !== undefined);
+    assert.equal(isUitlegIcoon('zoek'), true);
   });
   it('regressie: de iconen zijn dezelfde als op het scherm', () => {
     const bron = (pad: string) => readFileSync(join(root, pad), 'utf8');
     const lijst = bron('app/lijst.tsx');
     const frigo = bron('app/frigo.tsx');
     assert.match(lijst, /naam=\{'camera-outline' as IoniconNaam\}/);
+    assert.equal(UITLEG_ICONEN.camera.naam, 'camera-outline');
     assert.match(frigo, /naam="scan-outline"/);
+    assert.equal(UITLEG_ICONEN.scan.naam, 'scan-outline');
     assert.match(frigo, /naam="receipt-outline"/);
     assert.match(frigo, /name="create-outline"/);
     assert.match(frigo, /icoon="calendar-outline"/);
@@ -80,44 +48,95 @@ describe('WEEK-384: iconen in de uitleg', () => {
     assert.match(bron('app/scan.tsx'), /name="keypad-outline"/);
     assert.match(bron('app/scan.tsx'), /name="git-compare-outline"/);
     assert.match(bron('app/eigen-recept.tsx'), /name="link"/);
-    assert.equal(UITLEG_ICONEN.camera.naam, 'camera-outline');
-    assert.equal(UITLEG_ICONEN.scan.naam, 'scan-outline');
+    assert.match(bron('app/eigen-recept.tsx'), /naam="scale-outline"/);
+    assert.match(bron('app/eigen-recept.tsx'), /naam="cloud-download-outline"/);
   });
 });
 
-describe('WEEK-384: uitlegteksten in elke taal', () => {
-  it('elke uitlegtekst bestaat in elke taal', () => {
-    for (const taal of TALEN) for (const k of UITLEG_SLEUTELS) assert.equal(typeof tekst(taal, k), 'string', `${taal} ${k}`);
+describe('WEEK-384: uitlegvensters (korte regels per knop)', () => {
+  it('elke vertaalsleutel bestaat in elke taal en is niet leeg', () => {
+    for (const v of INFO_VENSTER_NAMEN)
+      for (const k of [...infoSleutels(v), 'info.begrepen'])
+        for (const taal of TALEN) assert.ok(tekst(taal, k)?.trim(), `${taal}: ${k}`);
   });
-  it('alle tekens zijn bekende iconen', () => {
+  it('geen vergeten sleutels: elke info.-tekst wordt gebruikt', () => {
+    const gebruikt = new Set(['info.begrepen', ...INFO_VENSTER_NAMEN.flatMap(infoSleutels)]);
+    for (const taal of TALEN) for (const k of Object.keys(VERTALINGEN[taal])) if (k.startsWith('info.')) assert.ok(gebruikt.has(k), `${taal}: ${k} wordt niet gebruikt`);
+  });
+  it('kort, zoals op een telefoon: titel, zin, aantal regels en knoptekst blijven klein', () => {
     for (const taal of TALEN)
-      for (const k of UITLEG_SLEUTELS) for (const n of iconenIn(tekst(taal, k))) assert.ok(isUitlegIcoon(n), `${taal} ${k}: [[${n}]]`);
+      for (const v of INFO_VENSTER_NAMEN) {
+        const b = infoBeeld(v, vertaal(taal));
+        assert.ok(b.titel.length <= 26, `${taal} ${v}: titel`);
+        if (b.intro) assert.ok(b.intro.length <= 125, `${taal} ${v}: intro ${b.intro.length}`);
+        const regels = b.groepen.flatMap((g) => g.regels);
+        assert.ok(regels.length <= 10, `${taal} ${v}: ${regels.length} regels`);
+        for (const g of b.groepen) assert.ok(g.regels.length <= 7, `${taal} ${v}: groep te lang`);
+        for (const r of regels) {
+          assert.ok(r.titel.length <= 32, `${taal} ${v}.${r.id}: titel ${r.titel}`);
+          assert.ok(r.tekst.length <= 120, `${taal} ${v}.${r.id}: tekst ${r.tekst.length}`);
+          assert.ok(!r.tekst.includes('\n') && !r.titel.includes('\n'), `${taal} ${v}.${r.id}: één regel`);
+          if (r.pil) assert.ok(r.pil.length <= 8, `${taal} ${v}.${r.id}: knoptekst past niet: ${r.pil}`);
+        }
+        if (b.voet) assert.ok(b.voet.length <= 125, `${taal} ${v}: voet`);
+      }
   });
-  it('elke taal toont dezelfde iconen als het Nederlands, in dezelfde volgorde', () => {
-    for (const taal of TALEN) for (const k of UITLEG_SLEUTELS) assert.deepEqual(iconenIn(tekst(taal, k)), iconenIn(tekst('nl', k)), `${taal} ${k}`);
+  it('elke regel heeft een icoon of een knoptekst (nooit een lege plek links)', () => {
+    for (const v of INFO_VENSTER_NAMEN)
+      for (const r of infoBeeld(v, vertaal('nl')).groepen.flatMap((g) => g.regels)) assert.ok(r.icoon || r.pil || r.vorm === 'vink', `${v}.${r.id}`);
   });
-  it('de belangrijkste knoppen staan met hun icoon in de uitleg', () => {
-    const moet: Record<string, string[]> = {
-      'pagina.lijstInfo': ['zoek', 'afvinken', 'perGerecht', 'perCategorie', 'winkels', 'camera'],
-      'pagina.frigoInfo': ['zoek', 'scan', 'kasticket', 'potlood', 'kalender', 'inHuis', 'nodig', 'bijna'],
-      'pagina.kiesInfo': ['huisje', 'ster'],
-      'pagina.bereidingInfo': ['vorige', 'volgende', 'klaar', 'wekker', 'inHuisVink'],
-      'pagina.eigenReceptInfo': ['link', 'foto'],
-      'pagina.gerechtenInfo': ['boekje', 'huisje', 'link', 'foto'],
-      'pagina.scanInfo': ['intypen', 'vergelijken'],
-    };
-    for (const [k, iconen] of Object.entries(moet)) for (const i of iconen) assert.ok(iconenIn(tekst('nl', k)).includes(i), `${k} mist [[${i}]]`);
+  it('infoBeeld zet de sleutels om met de vertaalfunctie, in de volgorde van de definitie', () => {
+    const b = infoBeeld('scan', (k) => `[${k}]`);
+    assert.equal(b.titel, '[info.scan.titel]');
+    assert.equal(b.voet, '[info.scan.voet]');
+    assert.deepEqual(b.groepen[0].regels.map((r) => r.id), ['intypen', 'historiek', 'vergelijken', 'delen']);
+    assert.equal(b.groepen[0].regels[0].icoon, 'keypad-outline');
+    assert.equal(b.groepen[0].regels[0].kleur, '#2e7d4f');
   });
-  it('elke alinea levert iets zichtbaars op (geen lege alinea door een icoon)', () => {
-    for (const taal of TALEN) for (const k of UITLEG_SLEUTELS) for (const a of alineas(tekst(taal, k))) assert.ok(uitlegDelen(a).length > 0);
+  it('een venster zonder voet heeft er ook geen veld voor', () => {
+    const b = infoBeeld('bereiding', (k) => k);
+    assert.equal('voet' in b, false);
+    assert.ok(b.intro);
   });
-  it('regressie WEEK-383: In huis zegt eerst wat bijna vervalt, daarna het oudste (niet meer "het oudste eerst")', () => {
-    assert.match(tekst('nl', 'pagina.frigoInfo'), /eerst wat bijna vervalt, daarna het oudste/);
-    assert.doesNotMatch(tekst('nl', 'pagina.frigoInfo'), /het oudste eerst/);
-    assert.doesNotMatch(tekst('en', 'pagina.frigoInfo'), /oldest first/);
+  it('de namen van de vensters zijn dezelfde als die van het handje (behalve het weekmenu)', () => {
+    assert.deepEqual([...INFO_VENSTER_NAMEN].sort(), UITLEG_PAGINAS.filter((p) => p !== 'weekmenu').sort());
   });
-  it('regressie: In huis spreekt over het scan-icoon, niet meer over een camera-icoon', () => {
-    assert.doesNotMatch(tekst('nl', 'pagina.frigoInfo'), /camera-icoon/);
-    assert.doesNotMatch(tekst('de', 'pagina.frigoInfo'), /Kamerasymbol/);
+  it('weekmenu: dezelfde iconen en volgorde als op de kaart; Gekookt is een pilvorm', () => {
+    const b = weekmenuInfoBeeld(vertaal('nl'));
+    const regels = b.groepen[0].regels;
+    assert.deepEqual(regels.map((r) => r.icoon), WEEKMENU_ICONEN.map((i) => i.icoon));
+    const gekookt = regels.find((r) => r.id === 'gekookt');
+    assert.equal(gekookt?.vorm, 'pil');
+    assert.equal(gekookt?.pil, undefined);
+    assert.equal(gekookt?.titel, 'Gekookt');
+    assert.equal(b.titel, 'Wat betekenen de icoontjes?');
+  });
+  it('Hoe werkt het? volgt de tabbladen van de app, met hun icoon', () => {
+    const regels = INFO_VENSTERS.gezin.groepen[0].regels;
+    assert.deepEqual(regels.slice(0, 4).map((r) => r.id), ['menu', 'lijst', 'frigo', 'gerechten']);
+    const layout = readFileSync(join(root, 'app', '_layout.tsx'), 'utf8');
+    assert.match(layout, /name="restaurant-outline"/);
+    assert.equal(UITLEG_ICONEN.menu.naam, 'restaurant-outline');
+    assert.match(layout, /name="cart-outline"/);
+    assert.equal(UITLEG_ICONEN.boodschappen.naam, 'cart-outline');
+    assert.match(layout, /name="book-outline"/);
+  });
+});
+
+describe('WEEK-384: inhoud blijft kloppen met de app (regressies)', () => {
+  it('WEEK-383: bij Gekookt gaat eerst weg wat bijna vervalt, daarna het oudste', () => {
+    assert.equal(tekst('nl', 'info.frigo.voet'), 'Bij Gekookt gaat eerst weg wat bijna vervalt, daarna het oudste.');
+  });
+  it('In huis spreekt over scannen met het scan-icoon, niet over een camera', () => {
+    assert.equal(INFO_VENSTERS.frigo.groepen[1].regels.find((r) => r.id === 'scannen')?.icoon, 'scan');
+    for (const taal of TALEN) assert.doesNotMatch(tekst(taal, 'info.frigo.scannen.tekst'), /camera|Kamera|appareil/i, taal);
+  });
+  it('de oude lange teksten bestaan niet meer', () => {
+    for (const taal of TALEN)
+      for (const k of ['pagina.lijstInfo', 'pagina.frigoInfo', 'pagina.kiesInfo', 'pagina.bereidingInfo', 'pagina.eigenReceptInfo', 'pagina.scanInfo', 'pagina.gerechtenInfo', 'howto.kop', 'howto.menu'])
+        assert.equal(tekst(taal, k), undefined, `${taal}: ${k}`);
+  });
+  it('geen gewone apostrof in de nieuwe teksten (ze staan tussen enkele aanhalingstekens)', () => {
+    for (const taal of TALEN) for (const v of INFO_VENSTER_NAMEN) for (const k of infoSleutels(v)) assert.ok(!tekst(taal, k).includes("'"), `${taal}: ${k}`);
   });
 });

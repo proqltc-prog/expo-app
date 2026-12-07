@@ -53,7 +53,7 @@ type IoniconNaam = ComponentProps<typeof Ionicons>['name'];
 export default function Frigo() {
   const { t, tn, taal } = useTaal();
   // WEEK-177: uitleg via een infoknop rechtsboven in de koptekst; de tekst beschrijft beide sheets.
-  const { popup } = usePaginaInfo({ pagina: 'frigo', tekst: t('pagina.frigoInfo'), kleur: KLEUR, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'frigo', kleur: KLEUR, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [frigo, setFrigo] = useState<FrigoItem[]>([]);
   // De popup voor een los product (WEEK-181/182): nieuw of bewerken; null = dicht. bewerkIds leeg = nieuw product.
   const [losPopup, setLosPopup] = useState<PopupOpties | null>(null);

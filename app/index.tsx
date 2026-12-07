@@ -18,7 +18,6 @@ import { laadFrigo } from '@/opslag/frigo';
 import { toonBereidingsIcoon } from '@/lib/bereiding';
 import { Ionicons } from '@expo/vector-icons';
 import { IconenUitleg } from '@/ui/iconenUitleg';
-import { WEEKMENU_ICONEN } from '@/lib/planner/weekmenuIconen';
 import { trekFrigoAf, type FrigoItem } from '@/lib/frigo';
 import { alInHuisNamen } from '@/lib/planner/frigovoorrang';
 import { kantEnKlaarInHuis } from '@/lib/kantEnKlaar';
@@ -555,7 +554,7 @@ export default function Weekplanning() {
           {/* WEEK-264: infoknop rechts van de titel die de icoontjes op de kaarten uitlegt. */}
           <View style={s.kopRijInfo}>
             {kopStap('planning.kies.plan')}
-            {kaarten && <IconenUitleg iconen={WEEKMENU_ICONEN} t={(k) => t(k as never)} kleur={PETROL} kleurZacht={PETROL_ZACHT} />}
+            {kaarten && <IconenUitleg t={(k) => t(k as never)} kleur={PETROL} />}
           </View>
           {profiel && !gezinIngesteld && <Text style={s.melding}>{t('planning.geenGezin')}</Text>}
           {gezinIngesteld && planZonderHoeveelheden(plan) && (
