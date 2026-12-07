@@ -68,6 +68,6 @@ export function usePaginaInfo({
 }
 
 const s = StyleSheet.create({
-  knop: { paddingHorizontal: 14 },
-  knopRond: { marginRight: 16, width: 42, height: 42, borderRadius: 21, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  knop: { paddingHorizontal: 10 },
+  knopRond: { marginRight: 16, width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
 });

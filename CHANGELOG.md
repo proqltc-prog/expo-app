@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.193.1] – 2026-12-07
+
+**Jira:** [WEEK-385](https://proqltc-1791495894841.atlassian.net/browse/WEEK-385) · **Confluence:** [WEEK-385](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33652737)
+
+- Het tandwiel rechtsboven op het weekmenu is nu het echte instellingenicoon, in dezelfde stijl als de andere iconen, en groter.
+- Het (i)-icoon voor uitleg is overal groter (30 in plaats van 26).
+- Beide knoppen hebben een tikzone van minstens 44 × 44.
+
 ## [0.193.0] – 2026-12-07
 
 **Jira:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/browse/WEEK-384) · **Confluence:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33456129)
