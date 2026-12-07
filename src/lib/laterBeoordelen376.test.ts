@@ -6,7 +6,7 @@ import { moetVragen, nogTeBeoordelen, sterrenNaBereiding, sterrenNaKoken, zetSte
 import { eindeBereiding } from './bereiding';
 import type { Weekplan } from './planner/types';
 
-const score = (receptId: number, sterren = 4): Beoordeling => ({ receptId, sterren, op: '2026-11-30T18:00:00Z', verstuurd: true });
+const score = (receptId: number, sterren = 4): Beoordeling => ({ id: `db-${receptId}`, receptId, sterren, op: '2026-11-30T18:00:00Z' });
 
 function plan(dagen: { id: string; bevestigd?: boolean; gedaan?: boolean }[]): Weekplan {
   return { dagen: dagen.map((d) => ({ bevestigd: d.bevestigd ?? true, gedaan: d.gedaan, recept: { id: d.id, naam: 'Spaghetti pesto' } })) } as unknown as Weekplan;

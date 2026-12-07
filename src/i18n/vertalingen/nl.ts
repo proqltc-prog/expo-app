@@ -155,6 +155,7 @@ export const nl = {
   'planning.gedaan': '✓ Gekookt',
   'planning.beoordeel': 'Beoordeel',
   'planning.beoordeelLabel': 'Beoordeel {recept}',
+  'planning.sterrenLabel': '{recept}: {sterren} van 5 sterren. Tik om aan te passen.',
   'planning.gedaanLabel': '{recept} op gekookt zetten; de ingrediënten gaan uit In huis',
   'planning.iconen.knop': "Uitleg over de icoontjes",
   'planning.iconen.titel': 'Weekmenu',

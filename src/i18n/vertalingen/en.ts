@@ -154,6 +154,7 @@ export const en: Vertalingen = {
   'planning.gedaan': '✓ Cooked',
   'planning.beoordeel': 'Rate',
   'planning.beoordeelLabel': 'Rate {recept}',
+  'planning.sterrenLabel': '{recept}: {sterren} out of 5 stars. Tap to change.',
   'planning.gedaanLabel': 'Mark {recept} as cooked; the ingredients are removed from At home',
   'planning.iconen.knop': "Explanation of the icons",
   'planning.iconen.titel': 'Weekly menu',

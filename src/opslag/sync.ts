@@ -13,6 +13,7 @@ import { ikBeheerder } from '@/lib/gezinbeheer';
 import { normaliseerFrigo } from '@/lib/frigo';
 import { normaliseerEigen } from '@/lib/eigenrecepten';
 import { normaliseerGeschiedenis } from '@/lib/kookgeschiedenis';
+import { leesBeoordeling, normaliseerBeoordelingen } from '@/lib/beoordeling';
 import { leesLijstItem, normaliseerLijst } from '@/lib/lijst';
 import { normaliseerWeekplan } from '@/lib/planner/normaliseer';
 import { normaliseerProfiel } from '@/lib/profiel';
@@ -80,6 +81,13 @@ const ITEMBRONNEN: Partial<Record<ItemSoort, ItemBron>> = {
     lees: (d) => normaliseerGeschiedenis([d])[0] ?? null,
     normaliseer: normaliseerGeschiedenis,
     tijdVan: (i) => (i as { datum?: string }).datum,
+  },
+  // WEEK-387: één sterrenscore per gezin; elk lid mag ze geven of wijzigen, de laatste wijziging geldt.
+  beoordeling: {
+    sleutel: SLEUTEL.beoordelingen,
+    lees: leesBeoordeling,
+    normaliseer: normaliseerBeoordelingen,
+    tijdVan: (i) => (i as { op?: string }).op,
   },
 };
 

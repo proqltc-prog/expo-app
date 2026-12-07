@@ -2,8 +2,10 @@
 // Een venster en geen regel op de kaart: na het laatste gerecht verdwijnen de kaarten (WEEK-125).
 // Niet verplicht: "Later" of naast het venster tikken sluit het. Enkel sterren, geen redenen (afspraak eigenaar).
 // Na een ster: "Bedankt!" en het venster sluit vanzelf na 2 seconden.
+// WEEK-387: ook om bestaande sterren (van het gezin) aan te passen, vanaf de kaart. Dan staan ze al ingevuld en sluit het
+// venster pas vanzelf na een nieuwe tik; tot dan staat er Sluiten (in plaats van Later).
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Beoordeling } from '@/lib/beoordeling';
 
@@ -24,12 +26,17 @@ type Props = {
 export function SterrenVraag({ naam, beoordeling, t, onSterren, onSluit }: Props) {
   const sterren = beoordeling?.sterren ?? 0;
   const open = naam !== undefined;
-  // Na een ster sluit het venster vanzelf (SLUIT_NA_MS); een nieuwe ster binnen die tijd start de teller opnieuw.
+  // WEEK-387: werd er in dit venster al een ster getikt? Bij het openen nog niet (ook niet als er al sterren zijn).
+  const [getikt, setGetikt] = useState(false);
   useEffect(() => {
-    if (!open || !sterren) return;
+    if (open) setGetikt(false);
+  }, [open]);
+  // Na een tik op een ster sluit het venster vanzelf (SLUIT_NA_MS); een nieuwe ster binnen die tijd start de teller opnieuw.
+  useEffect(() => {
+    if (!open || !sterren || !getikt) return;
     const klok = setTimeout(onSluit, SLUIT_NA_MS);
     return () => clearTimeout(klok);
-  }, [open, sterren, beoordeling?.op]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, sterren, getikt, beoordeling?.op]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Modal visible={naam !== undefined} transparent animationType="fade" onRequestClose={onSluit}>
       <Pressable style={s.achtergrond} onPress={onSluit}>
@@ -40,7 +47,10 @@ export function SterrenVraag({ naam, beoordeling, t, onSterren, onSluit }: Props
             {[1, 2, 3, 4, 5].map((n) => (
               <Pressable
                 key={n}
-                onPress={() => onSterren(n)}
+                onPress={() => {
+                  setGetikt(true);
+                  onSterren(n);
+                }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: sterren === n }}
                 accessibilityLabel={t('sterren.label', { n })}
@@ -52,11 +62,11 @@ export function SterrenVraag({ naam, beoordeling, t, onSterren, onSluit }: Props
             ))}
           </View>
           {/* Afspraak eigenaar: enkel de knop Later; na een ster "Bedankt!" en het venster sluit vanzelf na 2 seconden. */}
-          {sterren > 0 ? (
+          {getikt && sterren > 0 ? (
             <Text style={s.bedankt} accessibilityLiveRegion="polite">{t('sterren.bedankt')}</Text>
           ) : (
             <Pressable style={s.knop} onPress={onSluit} accessibilityRole="button">
-              <Text style={s.knopTekst}>{t('sterren.later')}</Text>
+              <Text style={s.knopTekst}>{t(sterren > 0 ? 'pagina.sluiten' : 'sterren.later')}</Text>
             </Pressable>
           )}
         </Pressable>

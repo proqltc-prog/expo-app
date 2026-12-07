@@ -33,8 +33,8 @@ import { laadKookgeschiedenis } from '@/opslag/kookgeschiedenis';
 import { recenteGerechten } from '@/lib/kookgeschiedenis';
 import { laadProfiel } from '@/opslag/profiel';
 import { bijWijziging, GezinsLid, ikId, laadLeden } from '@/opslag/sync';
-import { bewaarSterren, laadBeoordelingen, verstuurBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
-import { Beoordeling, nogTeBeoordelen } from '@/lib/beoordeling';
+import { bewaarSterren, deelBestaandeBeoordelingen, laadBeoordelingen, verstuurBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
+import { Beoordeling, dbReceptId, nogTeBeoordelen, sterrenOpKaart } from '@/lib/beoordeling';
 import { SterrenVraag } from '@/ui/sterrenVraag';
 import { beheerderNaam, magPlanWijzigen } from '@/lib/planner/beheer';
 import { dagSleutel, Sleutel } from '@/i18n';
@@ -164,6 +164,8 @@ export default function Weekplanning() {
       bijWijziging('plan', () => laadPlan().then(setPlan)),
       bijWijziging('profiel', () => laadProfiel().then(setProfiel)),
       bijWijziging('frigo', () => laadFrigo().then(setInHuis)),
+      // WEEK-387: sterren van een ander gezinslid komen meteen op de kaarten.
+      bijWijziging('beoordeling', () => laadBeoordelingen().then(setBeoordelingen)),
     ];
     return () => stop.forEach((f) => f());
   }, []);
@@ -210,8 +212,11 @@ export default function Weekplanning() {
       ikId().then(setMijnId);
       laadLeden().then(setLeden).catch(() => setLeden([]));
       // WEEK-316: sterren die nog niet in de databank staan (bv. offline gegeven), gaan nu mee.
-      laadBeoordelingen().then(setBeoordelingen);
-      void verstuurBeoordelingen();
+      // WEEK-387: sterren van vóór het delen gaan één keer naar de gezinsruimte.
+      void deelBestaandeBeoordelingen()
+        .then(laadBeoordelingen)
+        .then(setBeoordelingen)
+        .then(() => verstuurBeoordelingen());
     }, [])
   );
 
@@ -352,7 +357,8 @@ export default function Weekplanning() {
   // Gekookt (WEEK-19): de ingrediënten gaan uit de frigo; nog eens tikken zet alles terug.
   // Plan en frigo samen in één stap op de nieuwste versie; de knop is uitgeschakeld tot het klaar is (WEEK-28).
   const wisselGedaanKnop = async (index: number) => {
-    if (!plan || bezigGedaan !== null || !mag) return;
+    // WEEK-387: elk gezinslid mag een gerecht op Gekookt zetten, niet enkel de beheerder van het weekmenu.
+    if (!plan || bezigGedaan !== null) return;
     setBezigGedaan(index);
     try {
       const verwacht = { gemaaktOp: plan.gemaaktOp, receptNaam: plan.dagen[index]?.recept.naam ?? '' };
@@ -642,7 +648,7 @@ export default function Weekplanning() {
                       {bevestigd && (
                         <Pressable
                           style={[s.gedaanKnop, s.gedaanOnderFoto, gedaan && s.gedaanKnopAan]}
-                          onPress={() => (mag ? wisselGedaanKnop(index) : toonBeheer(index))}
+                          onPress={() => wisselGedaanKnop(index)}
                           disabled={bezigGedaan !== null}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: !!gedaan }}
@@ -653,6 +659,25 @@ export default function Weekplanning() {
                           <Text style={[s.gedaanTekst, gedaan && s.gedaanTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
                         </Pressable>
                       )}
+                      {/* WEEK-387: de sterren van het gezin staan altijd op de kaart (ook bij een nieuw gepland gerecht); tik = aanpassen. */}
+                      {(() => {
+                        const sterren = sterrenOpKaart(recept.id, beoordelingen);
+                        const receptId = dbReceptId(recept.id);
+                        if (sterren === undefined || receptId === undefined) return null;
+                        return (
+                          <Pressable
+                            style={[s.gedaanKnop, s.gedaanOnderFoto, s.sterrenKnop]}
+                            onPress={() => setSterrenVoor({ receptId, naam: inTaal(recept, taal).naam })}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('planning.sterrenLabel', { recept: inTaal(recept, taal).naam, sterren })}
+                            hitSlop={6}
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <Ionicons key={n} name={n <= sterren ? 'star' : 'star-outline'} size={11} color={GOUD} />
+                            ))}
+                          </Pressable>
+                        );
+                      })()}
                       {/* WEEK-376: gekookt maar nog geen score (bv. "Later" getikt): alsnog beoordelen. */}
                       {(() => {
                         const receptId = nogTeBeoordelen(kaarten.dagen[index], beoordelingen);
@@ -879,6 +904,8 @@ const s = StyleSheet.create({
   kopIcoontjes: { flexDirection: 'row', gap: 8 },
   gedaanOnderFoto: { alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 8, maxWidth: 96 },
   beoordeelKnop: { borderColor: GOUD, paddingHorizontal: 6, gap: 3 },
+  // WEEK-387: vijf kleine sterren in hetzelfde vak als Beoordeel.
+  sterrenKnop: { borderColor: GOUD, paddingHorizontal: 7, paddingVertical: 6, gap: 1 },
   beoordeelTekst: { color: '#9a6400', fontSize: 11 },
   vensterAchtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   venster: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 10 },

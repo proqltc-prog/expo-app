@@ -6,7 +6,7 @@ import { filterOpSterren, gevuldTot, sterrenVan, tikSter, type MinSterren } from
 import type { Beoordeling } from './beoordeling';
 import { VERTALINGEN } from '@/i18n';
 
-const b = (receptId: number, sterren: number): Beoordeling => ({ receptId, sterren, op: '2026-12-01T10:00:00Z', verstuurd: true });
+const b = (receptId: number, sterren: number): Beoordeling => ({ id: `db-${receptId}`, receptId, sterren, op: '2026-12-01T10:00:00Z' });
 const scores = [b(1, 5), b(2, 3), b(3, 1), b(4, 4)];
 const lijst = [
   { id: 'db-2', naam: 'Lasagne' },
