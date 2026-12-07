@@ -92,14 +92,6 @@ export function sterrenOpKaart(id: string | undefined, beoordelingen: readonly B
   return beoordelingen.find((b) => b.receptId === receptId)?.sterren;
 }
 
-/**
- * Vragen tot er een score is (afspraak eigenaar): wie op "Later" tikt, krijgt de vraag bij een volgende keer
- * koken opnieuw; wie het gerecht al beoordeelde, niet meer.
- */
-export function moetVragen(beoordelingen: readonly Beoordeling[], receptId: number): boolean {
-  return !beoordelingen.some((b) => b.receptId === receptId);
-}
-
 /** De rij voor de tabel recept_beoordelingen. */
 export function naarRij(b: Beoordeling): { recept_id: number; sterren: number; bijgewerkt_op: string } {
   return { recept_id: b.receptId, sterren: b.sterren, bijgewerkt_op: b.op };
@@ -107,33 +99,11 @@ export function naarRij(b: Beoordeling): { recept_id: number; sterren: number; b
 
 /**
  * WEEK-333: voor welk gerecht moet de sterrenvraag open na een tik op Gekookt (weekmenu én bereiding)?
- * Enkel als de dag nu gekookt is (niet bij terugzetten), voor gerechten van de app en zolang er geen score is.
+ * Enkel als de dag nu gekookt is (niet bij terugzetten) en voor gerechten van de app.
+ * WEEK-387 (afspraak eigenaar): beoordelen kan enkel via Gekookt, en de vraag komt telkens terug, ook als het gezin
+ * het gerecht al beoordeelde; dan staan de huidige sterren al ingevuld en kan het gezin ze aanpassen.
  */
-export function sterrenNaKoken(
-  dag: { gedaan?: boolean; recept: { id?: string } } | undefined,
-  beoordelingen: readonly Beoordeling[],
-): number | undefined {
+export function sterrenNaKoken(dag: { gedaan?: boolean; recept: { id?: string } } | undefined): number | undefined {
   if (!dag?.gedaan) return undefined;
-  const receptId = dbReceptId(dag.recept.id);
-  return receptId !== undefined && moetVragen(beoordelingen, receptId) ? receptId : undefined;
-}
-
-/**
- * WEEK-376: een gekookt gerecht van de app zonder score kan later nog beoordeeld worden (knop in het weekmenu).
- * Zelfde regel als na Gekookt: wie de vraag met "Later" sloot, kan het nadien alsnog doen.
- */
-export const nogTeBeoordelen = sterrenNaKoken;
-
-/**
- * WEEK-376: moet de sterrenvraag open na de laatste stap van de bereiding van een gerecht dat al gekookt is?
- * Enkel voor gerechten van de app zonder score; anders blijft het gewone einde ("al gekookt").
- */
-export function sterrenNaBereiding(
-  einde: 'koken' | 'alGekookt' | 'nietBevestigd',
-  id: string | undefined,
-  beoordelingen: readonly Beoordeling[],
-): number | undefined {
-  if (einde !== 'alGekookt') return undefined;
-  const receptId = dbReceptId(id);
-  return receptId !== undefined && moetVragen(beoordelingen, receptId) ? receptId : undefined;
+  return dbReceptId(dag.recept.id);
 }

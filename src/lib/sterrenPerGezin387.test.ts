@@ -8,8 +8,6 @@ import {
   leesBeoordeling,
   markeerVerstuurd,
   metDoor,
-  moetVragen,
-  nogTeBeoordelen,
   normaliseerBeoordelingen,
   sterrenNaKoken,
   sterrenOpKaart,
@@ -53,10 +51,9 @@ describe('WEEK-387: het scenario van Pauline', () => {
   it('haar sterren komen bij de andere gezinsleden', () => {
     assert.deepEqual(bijMij, vanPauline);
   });
-  it('niemand krijgt de vraag nog na Gekookt of via de knop Beoordeel', () => {
-    assert.equal(moetVragen(bijMij, 589), false);
-    assert.equal(sterrenNaKoken({ gedaan: true, recept: { id: 'db-589' } }, bijMij), undefined);
-    assert.equal(nogTeBeoordelen({ gedaan: true, recept: { id: 'db-589' } }, bijMij), undefined);
+  it('wie het gerecht opnieuw kookt, ziet haar sterren al ingevuld in de vraag', () => {
+    assert.equal(sterrenNaKoken({ gedaan: true, recept: { id: 'db-589' } }), 589);
+    assert.equal(bijMij.find((b) => b.receptId === 589)?.sterren, 4);
   });
   it('de kaart toont haar 4 sterren, ook bij een nieuw gepland gerecht', () => {
     assert.equal(sterrenOpKaart('db-589', bijMij), 4);
@@ -130,8 +127,9 @@ describe('WEEK-387: delen in de gezinsruimte en de databank', () => {
 
 describe('WEEK-387: de kaart en Gekookt', () => {
   const index = bron('app/index.tsx');
-  it('de sterren staan op de kaart met een label in elke taal', () => {
+  it('de sterren staan als badge op de foto, met een label in elke taal', () => {
     assert.match(index, /sterrenOpKaart\(recept\.id, beoordelingen\)/);
+    assert.match(index, /sterBadge: \{\s*position: 'absolute',\s*top: 5,\s*right: 5,/);
     for (const taal of TALEN) assert.match((VERTALINGEN[taal] as Record<string, string>)['planning.sterrenLabel'], /\{recept\}.*\{sterren\}/, taal);
   });
   it('elk gezinslid mag een gerecht op Gekookt zetten', () => {
@@ -144,10 +142,6 @@ describe('WEEK-387: de kaart en Gekookt', () => {
     assert.match(index, /mag \? herdoeDag\(index\) : toonBeheer\(index\)/);
     assert.match(index, /mag \? kiesZelf\(index\) : toonBeheer\(index\)/);
     assert.match(index, /mag \? setVerwijderVraag\(index\) : toonBeheer\(index\)/);
-  });
-  it('regressie WEEK-376: gekookt zonder sterren houdt de knop Beoordeel', () => {
-    assert.match(index, /nogTeBeoordelen\(kaarten\.dagen\[index\], beoordelingen\)/);
-    assert.equal(nogTeBeoordelen({ gedaan: true, recept: { id: 'db-9' } }, []), 9);
   });
 });
 

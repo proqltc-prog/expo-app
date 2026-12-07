@@ -39,8 +39,8 @@ import { aftellen, isGepauzeerd, resterend, tijdLabel, vindTijden, wekkerId } fr
 import { geschaald, groter, kanGroter, kanKleiner, kleiner, stapLetter } from '@/lib/tekstgrootte';
 import { bewaarTekstStand, laadTekstStand } from '@/opslag/tekstgrootte';
 import { kookwekkers, useKookwekkers, useMeldingTeksten, useNu } from '@/ui/kookwekker';
-import { bewaarSterren, laadBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
-import { sterrenNaBereiding, type Beoordeling } from '@/lib/beoordeling';
+import { bewaarSterren, laadBeoordelingen } from '@/opslag/beoordelingen';
+import { sterrenNaKoken, type Beoordeling } from '@/lib/beoordeling';
 import { inTaal } from '@/lib/planner/vertaal';
 
 const PETROL = '#0F6B66';
@@ -186,8 +186,6 @@ export default function Bereiding() {
   const voorkeurDag = dag !== undefined && dag !== '' ? Number(dag) : undefined;
   const kookDag = kookbareDag(plan, id ?? '', voorkeurDag);
   const einde = eindeBereiding(plan, id ?? '', voorkeurDag);
-  // WEEK-376: al gekookt maar nog geen score (bv. "Later" getikt): na de laatste stap toch de sterrenvraag.
-  const teBeoordelen = sterrenNaBereiding(einde, id, beoordelingen);
 
   // WEEK-108: het kruisje keert altijd terug naar het weekmenu, ongeacht de geschiedenis.
   const sluit = () => router.navigate('/');
@@ -209,8 +207,8 @@ export default function Bereiding() {
   const volgende = () => {
     const basis = doelRef.current ?? index;
     if (basis >= laatste) {
-      if (teBeoordelen !== undefined) setSterrenVoor({ receptId: teBeoordelen, naam: naam ?? '' });
-      else setKlaarVraag(true);
+      // WEEK-387: beoordelen kan enkel via Gekookt; een gerecht dat al gekookt is, krijgt het gewone einde.
+      setKlaarVraag(true);
     }
     else gaNaar(naastDoel(index, doelRef.current, 1, kaarten.length));
   };
@@ -255,9 +253,9 @@ export default function Bereiding() {
       // WEEK-134: een gekookt recept verdwijnt van de boodschappenlijst.
       if (nieuw) await zetLijstBijPlan(nieuw, taal);
       setKlaarVraag(false);
-      // WEEK-333: net gekookt: eerst de sterrenvraag (zolang er geen score is), pas daarna terug naar het weekmenu.
+      // WEEK-333/387: net gekookt: eerst de sterrenvraag (ook als het gezin al sterren gaf), pas daarna terug naar het weekmenu.
       const gekookt = nieuw && gekooktIndex !== undefined ? nieuw.dagen[gekooktIndex] : undefined;
-      const receptId = await sterrenVraagNaKoken(gekookt).catch(() => undefined);
+      const receptId = sterrenNaKoken(gekookt);
       if (gekookt && receptId !== undefined) {
         setBeoordelingen(await laadBeoordelingen());
         setSterrenVoor({ receptId, naam: inTaal(gekookt.recept, taal).naam });
