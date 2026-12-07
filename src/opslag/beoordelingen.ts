@@ -9,8 +9,6 @@ import {
   Beoordeling,
   markeerVerstuurd,
   metDoor,
-  moetVragen,
-  sterrenNaKoken,
   naarRij,
   normaliseerBeoordelingen,
   normaliseerVerstuurd,
@@ -70,16 +68,6 @@ export async function deelBestaandeBeoordelingen(): Promise<void> {
   } catch {
     // zonder opslag of gezin: later opnieuw
   }
-}
-
-/** Moet de sterrenvraag voor dit gerecht open? Zolang het gezin geen score heeft: ja (ook na "Later"). */
-export async function moetSterrenVragen(receptId: number): Promise<boolean> {
-  return moetVragen(await laadBeoordelingen(), receptId);
-}
-
-/** WEEK-333: het gerecht waarvoor de sterrenvraag open moet na Gekookt (weekmenu én bereiding), of undefined. */
-export async function sterrenVraagNaKoken(dag: Parameters<typeof sterrenNaKoken>[0]): Promise<number | undefined> {
-  return sterrenNaKoken(dag, await laadBeoordelingen());
 }
 
 let bezig = false;

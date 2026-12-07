@@ -33,8 +33,8 @@ import { laadKookgeschiedenis } from '@/opslag/kookgeschiedenis';
 import { recenteGerechten } from '@/lib/kookgeschiedenis';
 import { laadProfiel } from '@/opslag/profiel';
 import { bijWijziging, GezinsLid, ikId, laadLeden } from '@/opslag/sync';
-import { bewaarSterren, deelBestaandeBeoordelingen, laadBeoordelingen, verstuurBeoordelingen, sterrenVraagNaKoken } from '@/opslag/beoordelingen';
-import { Beoordeling, dbReceptId, nogTeBeoordelen, sterrenOpKaart } from '@/lib/beoordeling';
+import { bewaarSterren, deelBestaandeBeoordelingen, laadBeoordelingen, verstuurBeoordelingen } from '@/opslag/beoordelingen';
+import { Beoordeling, sterrenNaKoken, sterrenOpKaart } from '@/lib/beoordeling';
 import { SterrenVraag } from '@/ui/sterrenVraag';
 import { beheerderNaam, magPlanWijzigen } from '@/lib/planner/beheer';
 import { dagSleutel, Sleutel } from '@/i18n';
@@ -369,7 +369,7 @@ export default function Weekplanning() {
         // Vragen tot er een score is: na "Later" opnieuw bij een volgende keer koken, na een score niet meer.
         // WEEK-333: dezelfde regel als na Gekookt in de bereiding (sterrenNaKoken).
         const dag = nieuw.dagen[index];
-        const receptId = await sterrenVraagNaKoken(dag);
+        const receptId = sterrenNaKoken(dag);
         if (dag && receptId !== undefined) setSterrenVoor({ receptId, naam: inTaal(dag.recept, taal).naam });
         // WEEK-134: een gekookt recept verdwijnt van de lijst.
         await zetLijstBijPlan(nieuw);
@@ -611,7 +611,20 @@ export default function Weekplanning() {
                     <View style={s.kaartRij}>
                     <View style={s.kaartLinks}>
                     {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
-                    <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
+                    <View>
+                      <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
+                      {/* WEEK-387: de sterren van het gezin als klein badge rechtsboven op de foto; enkel tonen, geen knop. */}
+                      {(() => {
+                        const sterren = sterrenOpKaart(recept.id, beoordelingen);
+                        if (sterren === undefined) return null;
+                        return (
+                          <View style={s.sterBadge} accessible accessibilityLabel={t('planning.sterrenLabel', { recept: inTaal(recept, taal).naam, sterren })}>
+                            <Ionicons name="star" size={12} color={GOUD} />
+                            <Text style={s.sterBadgeTekst}>{sterren}</Text>
+                          </View>
+                        );
+                      })()}
+                    </View>
                       {/* WEEK-284: wijzigen (bevestigen, ander gerecht, zelf kiezen, verwijderen) enkel zolang het gerecht niet bevestigd is. */}
                       {wijzigbaar && (
                       <View style={s.actieRij}>
@@ -659,42 +672,6 @@ export default function Weekplanning() {
                           <Text style={[s.gedaanTekst, gedaan && s.gedaanTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
                         </Pressable>
                       )}
-                      {/* WEEK-387: de sterren van het gezin staan altijd op de kaart (ook bij een nieuw gepland gerecht); tik = aanpassen. */}
-                      {(() => {
-                        const sterren = sterrenOpKaart(recept.id, beoordelingen);
-                        const receptId = dbReceptId(recept.id);
-                        if (sterren === undefined || receptId === undefined) return null;
-                        return (
-                          <Pressable
-                            style={[s.gedaanKnop, s.gedaanOnderFoto, s.sterrenKnop]}
-                            onPress={() => setSterrenVoor({ receptId, naam: inTaal(recept, taal).naam })}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('planning.sterrenLabel', { recept: inTaal(recept, taal).naam, sterren })}
-                            hitSlop={6}
-                          >
-                            {[1, 2, 3, 4, 5].map((n) => (
-                              <Ionicons key={n} name={n <= sterren ? 'star' : 'star-outline'} size={11} color={GOUD} />
-                            ))}
-                          </Pressable>
-                        );
-                      })()}
-                      {/* WEEK-376: gekookt maar nog geen score (bv. "Later" getikt): alsnog beoordelen. */}
-                      {(() => {
-                        const receptId = nogTeBeoordelen(kaarten.dagen[index], beoordelingen);
-                        if (receptId === undefined) return null;
-                        return (
-                          <Pressable
-                            style={[s.gedaanKnop, s.gedaanOnderFoto, s.beoordeelKnop]}
-                            onPress={() => setSterrenVoor({ receptId, naam: inTaal(recept, taal).naam })}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('planning.beoordeelLabel', { recept: inTaal(recept, taal).naam })}
-                            hitSlop={6}
-                          >
-                            <Ionicons name="star-outline" size={14} color={GOUD} />
-                            <Text style={[s.gedaanTekst, s.beoordeelTekst]} numberOfLines={1}>{t('planning.beoordeel')}</Text>
-                          </Pressable>
-                        );
-                      })()}
                     </View>
                     <View style={s.kaartInhoud}>
                     <View style={s.kaartKopRij}>
@@ -903,10 +880,25 @@ const s = StyleSheet.create({
   kaartKopRij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   kopIcoontjes: { flexDirection: 'row', gap: 8 },
   gedaanOnderFoto: { alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 8, maxWidth: 96 },
-  beoordeelKnop: { borderColor: GOUD, paddingHorizontal: 6, gap: 3 },
-  // WEEK-387: vijf kleine sterren in hetzelfde vak als Beoordeel.
-  sterrenKnop: { borderColor: GOUD, paddingHorizontal: 7, paddingVertical: 6, gap: 1 },
-  beoordeelTekst: { color: '#9a6400', fontSize: 11 },
+  // WEEK-387: sterren van het gezin rechtsboven op de foto.
+  sterBadge: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    height: 20,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  sterBadgeTekst: { fontSize: 12, fontWeight: '800', color: '#7a4f00', lineHeight: 14 },
   vensterAchtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   venster: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 10 },
   vensterTitel: { fontSize: 17, fontWeight: '800', color: INKT },
