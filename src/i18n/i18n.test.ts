@@ -233,14 +233,14 @@ describe('namen In huis, Boodschappen, Voor het menu / Andere producten (WEEK-23
     for (const taal of ['nl', 'fr', 'de', 'en'] as const) {
       assert.doesNotMatch(vertaal(taal, 'uitleg.huishouden.tekst'), /taken|tâches|Aufgaben|chores/iu, taal);
     }
-    assert.doesNotMatch(vertaal('nl', 'howto.frigo'), /vink af wat je al in huis hebt/iu);
+    assert.doesNotMatch(vertaal('nl', 'info.gezin.frigo.tekst'), /vink af wat je al in huis hebt/iu);
   });
 });
 
 describe('uitleg Andere producten en invoervelden (WEEK-240)', () => {
   test('de uitleg noemt meer dan één soort product, niet enkel wc-papier', () => {
     for (const taal of ['nl', 'fr', 'de', 'en'] as const) {
-      for (const k of ['pagina.lijstInfo', 'pagina.frigoInfo'] as const) {
+      for (const k of ['info.lijst.andere.tekst'] as const) {
         const v = vertaal(taal, k);
         assert.doesNotMatch(v, /wc-papier|papier toilette|Toilettenpapier|toilet paper/iu, `${taal} ${k}`);
         assert.ok(v.split(',').length >= 3, `${taal} ${k}: meerdere voorbeelden`);
@@ -269,7 +269,7 @@ describe('ingrediënt wijzigen (WEEK-241)', () => {
     assert.equal(vertaal('en', 'recept.eenheid.teentje'), 'clove(s)');
   });
   test('de info van In huis belooft niet meer dat je de eenheid kunt wijzigen', () => {
-    assert.doesNotMatch(vertaal('nl', 'pagina.frigoInfo'), /hoeveelheid en de eenheid aan/);
+    assert.doesNotMatch(vertaal('nl', 'info.frigo.hoeveelheid.tekst'), /eenheid/);
   });
 });
 
@@ -327,13 +327,14 @@ describe('datumKort', () => {
 describe('infovenster Kies een gerecht (WEEK-263)', () => {
   test('bij Ons gezin staat de zin over een nieuw recept op een eigen regel, zonder plusteken', () => {
     for (const taal of TALEN) {
-      const tekst = (VERTALINGEN[taal] as Record<string, string>)['pagina.kiesInfo'];
-      const laatste = tekst.split('\n').at(-1) ?? '';
+      // WEEK-384: de verwijzing staat in de voetregel van het uitlegpaneel.
+      const tekst = (VERTALINGEN[taal] as Record<string, string>)['info.kies.voet'];
+      const laatste = tekst;
       assert.ok(!tekst.includes('+'), `${taal}: geen plusteken`);
       assert.match(laatste, /gerecht|plat|Gericht|dish/i, `${taal}: de laatste regel gaat over een nieuw gerecht`);
     }
     // WEEK-321: toevoegen gebeurt niet meer in Zelf kiezen; de laatste regel verwijst naar de tab Gerechten.
-    assert.equal(nl['pagina.kiesInfo'].split('\n').at(-1), 'Dat doe je bij Onze gerechten, onderaan.');
+    assert.equal(nl['info.kies.voet'], 'Een eigen gerecht toevoegen? Dat doe je bij Onze gerechten.');
   });
 });
 
@@ -390,7 +391,8 @@ describe('info-teksten na WEEK-319', () => {
   });
   test('Scan: geen oordeel meer in de info', () => {
     for (const taal of TALEN) {
-      const t = (VERTALINGEN[taal] as Record<string, string>)['pagina.scanInfo'];
+      const alles = VERTALINGEN[taal] as Record<string, string>;
+      const t = Object.keys(alles).filter((k) => k.startsWith('info.scan.')).map((k) => alles[k]).join(' ');
       assert.doesNotMatch(t, /oordeel|un avis|Bewertung|rating/, taal);
     }
   });
@@ -407,7 +409,7 @@ describe('WEEK-321: tab Gerechten in plaats van Scan', () => {
   });
   test('de nieuwe teksten staan in elke taal', () => {
     for (const taal of TALEN) {
-      for (const k of ['tab.gerechten', 'kies.bronAlle', 'kies.bronApp', 'kies.eigenLabel', 'lijst.scanLos', 'pagina.gerechtenInfo', 'howto.gerechten', 'uitleg.gerechten.titel', 'uitleg.gerechten.tekst']) {
+      for (const k of ['tab.gerechten', 'kies.bronAlle', 'kies.bronApp', 'kies.eigenLabel', 'lijst.scanLos', 'info.gerechten.titel', 'info.gezin.gerechten.tekst', 'uitleg.gerechten.titel', 'uitleg.gerechten.tekst']) {
         assert.ok(tekst(taal, k), `${taal}: ${k}`);
       }
     }
@@ -415,13 +417,13 @@ describe('WEEK-321: tab Gerechten in plaats van Scan', () => {
   test('Zelf kiezen verwijst naar de tab Gerechten om een gerecht toe te voegen, met dezelfde naam als de tab', () => {
     for (const taal of TALEN) {
       const tab = tekst(taal, 'tab.gerechten');
-      assert.ok(tekst(taal, 'pagina.kiesInfo').includes(tab), taal);
+      assert.ok(tekst(taal, 'info.kies.voet').includes(tab), taal);
       assert.ok(tekst(taal, 'kies.gezinLeeg').includes(tab), taal);
     }
   });
   test('Boodschappen vermeldt het scan-icoon in de info', () => {
     const woord = { nl: /camera/, fr: /appareil photo/, de: /Kamera/, en: /camera/ } as const;
-    for (const taal of TALEN) assert.match(tekst(taal, 'pagina.lijstInfo'), woord[taal], taal);
+    for (const taal of TALEN) assert.match(tekst(taal, 'info.lijst.scannen.tekst'), woord[taal], taal);
   });
 });
 
@@ -450,7 +452,7 @@ describe('WEEK-322: In huis legt uit dat wat een bevestigd gerecht mist, terug o
     const lijst = { nl: /boodschappenlijst/, fr: /liste de courses/, de: /Einkaufsliste/, en: /shopping list/ } as const;
     for (const taal of TALEN) {
       const tekst = VERTALINGEN[taal] as Record<string, string>;
-      assert.match(tekst['pagina.frigoInfo'], lijst[taal], taal);
+      assert.match(tekst['info.frigo.weghalen.tekst'], lijst[taal], taal);
       assert.match(tekst['frigo.terugTitel'], lijst[taal], taal);
       for (const k of ['frigo.terugUitleg', 'frigo.terugOk', 'frigo.naarLijst']) assert.ok(tekst[k], `${taal}: ${k}`);
       assert.equal(tekst['frigo.terugOpLijst'], undefined, taal);

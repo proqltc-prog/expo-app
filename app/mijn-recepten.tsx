@@ -27,7 +27,7 @@ const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88
 export default function MijnRecepten() {
   const { t, tn, taal } = useTaal();
   // WEEK-321: zoals elke tab een info-icoon rechtsboven.
-  const { popup } = usePaginaInfo({ tekst: t('pagina.gerechtenInfo'), kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'gerechten', kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [lijst, setLijst] = useState<EigenRecept[]>([]);
   // WEEK-259: vanuit een recept terug naar dit scherm, met hetzelfde terugpad (bv. naar Kies een gerecht).
   const { terug } = useLocalSearchParams<{ terug?: string }>();

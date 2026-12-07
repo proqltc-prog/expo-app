@@ -69,7 +69,7 @@ function GerechtRegel({ lijst, frigo, dag, recept }: { lijst: LijstItem[]; frigo
 export default function Lijst() {
   const { t, tn, taal } = useTaal();
   // WEEK-177: uitleg via een infoknop rechtsboven in de koptekst; de tekst geldt voor beide tabbladen.
-  const { popup } = usePaginaInfo({ tekst: t('pagina.lijstInfo'), kleur: ORANJE, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'lijst', kleur: ORANJE, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [items, setItems] = useState<LijstItem[]>([]);
   // WEEK-327: Missie volbracht. doorGebruiker: enkel na een eigen vinkje (niet bij openen of een wijziging van het gezin).
   const [missie, setMissie] = useState<{ aantal: number; zin: number } | null>(null);

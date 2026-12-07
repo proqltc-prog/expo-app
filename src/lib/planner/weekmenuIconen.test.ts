@@ -19,6 +19,7 @@ describe('uitleg bij de icoontjes van het weekmenu (WEEK-264)', () => {
         assert.ok(v[icoonUitlegSleutel(i)]?.trim(), `${taal}: ${icoonUitlegSleutel(i)}`);
       }
       assert.ok(v['planning.iconen.titel']?.trim(), `${taal}: planning.iconen.titel`);
+      assert.ok(v['planning.iconen.intro']?.trim(), `${taal}: planning.iconen.intro`);
       assert.ok(v['planning.iconen.knop']?.trim(), `${taal}: planning.iconen.knop`);
     }
   });
