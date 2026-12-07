@@ -1,7 +1,7 @@
-// WEEK-384: de uitleg achter (i) als paneel dat van onderen opschuift (zoals een "bottom sheet" in Android en iOS).
+// WEEK-384: de uitleg achter (i) als venster in het midden van het scherm, net als de andere meldingen in de app.
 // Bovenaan titel en één zin; daaronder per knop één regel: links het icoon zoals op het scherm (zelfde vorm en kleur),
 // rechts een korte titel en één korte zin. Groepen staan in een zacht vlak, zodat je in één oogopslag ziet wat bij elkaar hoort.
-// Sluiten: Begrepen, het kruisje, naast het paneel tikken of de terugknop.
+// Sluiten: Begrepen, het kruisje, naast het venster tikken of de terugknop.
 import { ComponentProps, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -67,28 +67,27 @@ export function InfoBlad({ beeld, kleur, open, onSluit, sluitLabel, klaarLabel, 
   klaarLabel: string;
   meerLabel: string;
 }) {
-  const onder = useSafeAreaInsets().bottom;
-  // Het paneel blijft zichtbaar tot het weggeschoven is; pas dan gaat de Modal dicht.
+  const rand = useSafeAreaInsets();
+  // Het venster blijft zichtbaar tot het vervaagd is; pas dan gaat de Modal dicht.
   const [zichtbaar, setZichtbaar] = useState(open);
   const stand = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (open) {
       setZichtbaar(true);
-      Animated.timing(stand, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: NATIEF }).start();
+      Animated.timing(stand, { toValue: 1, duration: 200, easing: Easing.out(Easing.cubic), useNativeDriver: NATIEF }).start();
     } else if (zichtbaar) {
-      Animated.timing(stand, { toValue: 0, duration: 180, easing: Easing.in(Easing.quad), useNativeDriver: NATIEF }).start(() => setZichtbaar(false));
+      Animated.timing(stand, { toValue: 0, duration: 150, easing: Easing.in(Easing.quad), useNativeDriver: NATIEF }).start(() => setZichtbaar(false));
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const schuif = stand.interpolate({ inputRange: [0, 1], outputRange: [420, 0] });
+  const schaal = stand.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
 
   return (
     <Modal visible={zichtbaar} transparent animationType="none" onRequestClose={onSluit} statusBarTranslucent>
-      <View style={s.scherm}>
+      <View style={[s.scherm, { paddingTop: 20 + rand.top, paddingBottom: 20 + rand.bottom }]}>
         <Animated.View style={[StyleSheet.absoluteFill, s.achtergrond, { opacity: stand }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onSluit} accessibilityLabel={sluitLabel} />
         </Animated.View>
-        <Animated.View style={[s.blad, { paddingBottom: 14 + onder, transform: [{ translateY: schuif }] }]} accessibilityViewIsModal>
-          <View style={s.greep} />
+        <Animated.View style={[s.blad, { opacity: stand, transform: [{ scale: schaal }] }]} accessibilityViewIsModal>
           <View style={s.kop}>
             <Text style={s.titel} accessibilityRole="header">
               {beeld.titel}
@@ -134,25 +133,23 @@ export function InfoBlad({ beeld, kleur, open, onSluit, sluitLabel, klaarLabel, 
 }
 
 const s = StyleSheet.create({
-  scherm: { flex: 1, justifyContent: 'flex-end' },
+  scherm: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16 },
   achtergrond: { backgroundColor: 'rgba(16,24,20,0.5)' },
   blad: {
     width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    maxHeight: '88%',
+    maxWidth: 520,
+    maxHeight: '100%',
     backgroundColor: '#fff',
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderRadius: 24,
     paddingHorizontal: 18,
-    paddingTop: 8,
+    paddingTop: 18,
+    paddingBottom: 16,
     shadowColor: '#000',
-    shadowOpacity: 0.16,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 16,
   },
-  greep: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#D6DBD7', marginBottom: 10 },
   kop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   titel: { flex: 1, minWidth: 0, fontSize: 21, fontWeight: '800', color: INKT },
   kruis: { width: 32, height: 32, borderRadius: 16, backgroundColor: VLAK, alignItems: 'center', justifyContent: 'center' },
