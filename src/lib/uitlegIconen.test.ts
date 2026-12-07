@@ -109,7 +109,8 @@ describe('WEEK-384: uitlegvensters (korte regels per knop)', () => {
     assert.equal(gekookt?.vorm, 'pil');
     assert.equal(gekookt?.pil, undefined);
     assert.equal(gekookt?.titel, 'Gekookt');
-    assert.equal(b.titel, 'Wat betekenen de icoontjes?');
+    assert.equal(b.titel, 'Weekmenu');
+    assert.equal(b.intro, 'Wat je met elke dag van je menu kan doen.');
   });
   it('Hoe werkt het? volgt de tabbladen van de app, met hun icoon', () => {
     const regels = INFO_VENSTERS.gezin.groepen[0].regels;

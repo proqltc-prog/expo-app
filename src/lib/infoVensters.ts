@@ -226,6 +226,7 @@ export function infoBeeld(v: InfoVensterNaam, t: (sleutel: string) => string): I
 export function weekmenuInfoBeeld(t: (sleutel: string) => string): InfoBeeld {
   return {
     titel: t('planning.iconen.titel'),
+    intro: t('planning.iconen.intro'),
     groepen: [
       {
         regels: WEEKMENU_ICONEN.map((i) => {
