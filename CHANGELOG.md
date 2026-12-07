@@ -15,7 +15,7 @@ Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 - Het tandwiel rechtsboven op het weekmenu is nu het echte instellingenicoon, in dezelfde stijl als de andere iconen, en groter.
 - Het (i)-icoon voor uitleg is overal groter (30 in plaats van 26).
 - Beide knoppen hebben een tikzone van minstens 44 × 44.
-- Op de foto van het gezinsprofiel staat de (i) in hetzelfde witte rondje als de terugpijl links: zelfde maat, hoogte en afstand tot de rand.
+- Op de foto van het gezinsprofiel staat de (i) in hetzelfde witte rondje als de terugpijl links: zelfde maat, hoogte en afstand tot de rand. Op het web op de computer schuift de (i) mee opzij voor de schuifbalk, zodat ze niet half wegvalt.
 
 ## [0.193.0] – 2026-12-07
 

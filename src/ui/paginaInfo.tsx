@@ -6,10 +6,12 @@ import { InfoBlad } from '@/ui/infoBlad';
 import { InfoKnop, useUitlegHandje } from '@/ui/uitlegHandje';
 import { ROND_ICOON, ROND_KNOP } from '@/ui/terugKnop';
 import { useTaal } from '@/ui/taal';
+import { kopRandRechts } from '@/lib/kopRand';
+import { schuifbalkBreedte } from '@/ui/schuifbalk';
 
 /**
  * Uitleg over een pagina (WEEK-177): een infoknop rechtsboven in de koptekst.
- * WEEK-384: de uitleg is een paneel van onderen met per knop één korte regel en het icoon zoals op het scherm
+ * WEEK-384: de uitleg is een venster in het midden met per knop één korte regel en het icoon zoals op het scherm
  * (inhoud in src/lib/infoVensters.ts); bij het eerste bezoek wijst een handje naar de infoknop tot je erop tikt
  * of de pagina verlaat.
  */
@@ -40,7 +42,7 @@ export function usePaginaInfo({
           kleur={kleur}
           label={infoLabel}
           hand={hand}
-          stijl={rond ? s.knopRond : s.knop}
+          stijl={rond ? [s.knopRond, { marginRight: kopRandRechts(schuifbalkBreedte()) }] : s.knop}
           opFoto={rond}
           grootte={rond ? ROND_ICOON : undefined}
           onPress={() => {
@@ -72,5 +74,6 @@ export function usePaginaInfo({
 const s = StyleSheet.create({
   knop: { paddingHorizontal: 10 },
   // WEEK-385: hetzelfde rondje als de terugpijl links (zelfde maat, afstand tot de rand en schaduw).
-  knopRond: { ...ROND_KNOP, minWidth: 0, minHeight: 0, marginRight: 16 },
+  // De marge rechts komt van kopRandRechts (16, plus de schuifbalk op het web).
+  knopRond: { ...ROND_KNOP, minWidth: 0, minHeight: 0 },
 });

@@ -41,8 +41,9 @@ describe('WEEK-385: grotere iconen rechtsboven', () => {
   it('op de foto van het gezinsprofiel: de (i) en de terugpijl hebben hetzelfde rondje en icoon', () => {
     const pagina = bron('src/ui/paginaInfo.tsx');
     const terug = bron('src/ui/terugKnop.tsx');
-    assert.match(pagina, /knopRond: \{ \.\.\.ROND_KNOP, minWidth: 0, minHeight: 0, marginRight: 16 \}/);
-    assert.match(terug, /style=\{\{ \.\.\.ROND_KNOP, marginLeft: 16 \}\}/);
+    assert.match(pagina, /knopRond: \{ \.\.\.ROND_KNOP, minWidth: 0, minHeight: 0 \}/);
+    assert.match(pagina, /marginRight: kopRandRechts\(schuifbalkBreedte\(\)\)/);
+    assert.match(terug, /style=\{\{ \.\.\.ROND_KNOP, marginLeft: KOP_RAND \}\}/);
     assert.match(pagina, /grootte=\{rond \? ROND_ICOON : undefined\}/);
     assert.match(terug, /size=\{ROND_ICOON\}/);
   });

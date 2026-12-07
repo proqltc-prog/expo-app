@@ -7,6 +7,7 @@ import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { router, useGlobalSearchParams } from 'expo-router';
 import { type SchermMetTerug, terugVoor } from '@/lib/terug';
 import { terugBestemming } from '@/lib/terugknop';
+import { KOP_RAND } from '@/lib/kopRand';
 import { useTaal } from '@/ui/taal';
 
 export const TERUG_ICOON = 'arrow-back' as const;
@@ -66,7 +67,7 @@ export function KopTerugRond({ scherm }: { scherm: SchermMetTerug }) {
   return (
     <TerugKnop
       pad={terugVoor(scherm, terug)}
-      style={{ ...ROND_KNOP, marginLeft: 16 }}
+      style={{ ...ROND_KNOP, marginLeft: KOP_RAND }}
     />
   );
 }
