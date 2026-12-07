@@ -5,7 +5,7 @@ import { TALEN, type Taal } from '@/i18n';
 import { stamSleutel } from '@/lib/stam';
 import { afdelingVan, LijstItem } from '@/lib/lijst';
 import type { Product } from '@/lib/openfoodfacts';
-import { isoDatum, leesDatum } from '@/lib/houdbaarheid';
+import { houdbaarStatus, isoDatum, leesDatum } from '@/lib/houdbaarheid';
 
 /**
  * Soort frigo-item (WEEK-71).
@@ -414,14 +414,35 @@ export function receptFrigo(frigo: readonly FrigoItem[]): FrigoItem[] {
  * - Heeft het product geen hoeveelheid, dan gaat het hele (oudste) product eruit.
  * Geeft de nieuwe frigo terug en wat er verbruikt werd (om het ongedaan te kunnen maken).
  */
-export function verbruik(frigo: readonly FrigoItem[], ingredienten: readonly Benodigd[]): { frigo: FrigoItem[]; verbruikt: FrigoItem[] } {
+/**
+ * WEEK-383: welk exemplaar gaat eerst op bij Gekookt? Eerst wat al vervallen is of binnen WAARSCHUW_DAGEN dagen
+ * vervalt (de vroegste datum eerst); daarna alles volgens de datum van ingave, het oudste eerst (ook zonder datum).
+ * Een vervaldatum ver in de toekomst duwt een product niet naar achteren. Er wordt nooit een datum geschat (WEEK-20).
+ * Negatief = `a` eerst.
+ */
+export function eerstOpgebruiken(a: FrigoItem, b: FrigoItem, nu: Date): number {
+  const dringend = (f: FrigoItem) => {
+    const s = houdbaarStatus(isoDatum(f.houdbaarTot), nu);
+    return s === 'verlopen' || s === 'bijnaVerlopen';
+  };
+  const da = dringend(a);
+  const db = dringend(b);
+  if (da !== db) return da ? -1 : 1;
+  if (da && db) {
+    const v = (isoDatum(a.houdbaarTot) ?? '').localeCompare(isoDatum(b.houdbaarTot) ?? '');
+    if (v) return v;
+  }
+  return a.toegevoegdOp.localeCompare(b.toegevoegdOp);
+}
+
+export function verbruik(frigo: readonly FrigoItem[], ingredienten: readonly Benodigd[], nu: Date = new Date()): { frigo: FrigoItem[]; verbruikt: FrigoItem[] } {
   let rest = frigo.map((f) => ({ ...f }));
   const verbruikt: FrigoItem[] = [];
   for (const ing of ingredienten) {
     // Hoeveelheid van het recept, in de eenheid van het ingrediënt.
     let nodig = ing.hoeveelheid !== undefined && ing.hoeveelheid > 0 ? ing.hoeveelheid : undefined;
     // WEEK-353: elk product in huis dat een gekend ingrediënt is, telt mee (vroeger enkel die van het weekmenu).
-    const kandidaten = rest.filter((f) => teltVoorIngredient(f, ing) && pastBij(f, ing)).sort((a, b) => a.toegevoegdOp.localeCompare(b.toegevoegdOp));
+    const kandidaten = rest.filter((f) => teltVoorIngredient(f, ing) && pastBij(f, ing)).sort((a, b) => eerstOpgebruiken(a, b, nu));
     for (const f of kandidaten) {
       if (nodig === undefined) {
         if (f.hoeveelheid !== undefined) continue;
