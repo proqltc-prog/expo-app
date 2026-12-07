@@ -1,14 +1,18 @@
 // WEEK-268: het instellingen-/gezinsicoon rechtsboven op het weekmenu. Zolang het gezin niet ingesteld en bewaard is,
 // licht het op met een zachte, kloppende ring (zonder tekst), zodat duidelijk is dat de gebruiker daar moet tikken.
+// WEEK-385: het echte instellingenicoon (zelfde reeks en lijndikte als de andere iconen), groter, met een tikzone van 44.
 // Na bewaren gaat de ring meteen weg (signaal uit de opslag); bij een wijziging van een ander toestel ook (synchronisatie).
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { gezinIcoonOplichten, Profiel } from '@/lib/profiel';
 import { bijProfielBewaard, laadProfiel } from '@/opslag/profiel';
 import { bijWijziging } from '@/opslag/sync';
 
 const OPLICHT = '#F08A24';
+/** WEEK-385: grootte van het tandwiel rechtsboven op het weekmenu. */
+export const GEZIN_ICOON_GROOTTE = 28;
 
 function useGezinOplichten(): boolean {
   const [profiel, setProfiel] = useState<Profiel | null>(null);
@@ -65,16 +69,15 @@ export function GezinKnop({ kleur, label }: { kleur: string; label: string }) {
             <View pointerEvents="none" style={s.gloed} />
           </>
         )}
-        <Text style={[s.icoon, { color: oplichten ? '#fff' : kleur }]}>⚙</Text>
+        <Ionicons name="settings-outline" size={GEZIN_ICOON_GROOTTE} color={oplichten ? '#fff' : kleur} />
       </View>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  knop: { paddingHorizontal: 14 },
-  vak: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: 36, height: 36, borderRadius: 18, backgroundColor: OPLICHT },
-  gloed: { position: 'absolute', width: 36, height: 36, borderRadius: 18, backgroundColor: OPLICHT, shadowColor: OPLICHT, shadowOpacity: 0.5, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
-  icoon: { fontSize: 22, lineHeight: 26 },
+  knop: { paddingHorizontal: 10 },
+  vak: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: OPLICHT },
+  gloed: { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: OPLICHT, shadowColor: OPLICHT, shadowOpacity: 0.5, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
 });

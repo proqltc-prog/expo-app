@@ -152,6 +152,9 @@ function Gloed({ kleur, minder }: { kleur: string; minder: boolean }) {
 }
 
 /** Het (i)-icoon met, als `hand`, het handje en de gloed. */
+/** WEEK-385: grootte van het (i)-icoon rechtsboven (was 26). */
+export const INFO_ICOON_GROOTTE = 30;
+
 export function InfoKnop({
   kleur,
   label,
@@ -159,7 +162,7 @@ export function InfoKnop({
   hand,
   stijl,
   opFoto = false,
-  grootte = 26,
+  grootte = INFO_ICOON_GROOTTE,
 }: {
   kleur: string;
   label: string;
@@ -184,11 +187,11 @@ export function InfoKnop({
 
 const s = StyleSheet.create({
   rij: { flexDirection: 'row', alignItems: 'center' },
-  knop: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  knop: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
   hand: { width: 34, height: 40, alignItems: 'flex-end', justifyContent: 'center', marginRight: -9 },
   handOpFoto: { width: 46, marginRight: 6 },
   handBel: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
   handSchaduw: { textShadowColor: 'rgba(255,255,255,0.95)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 0 } },
   gloedVak: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  gloed: { width: 38, height: 38, borderRadius: 19 },
+  gloed: { width: 42, height: 42, borderRadius: 21 },
 });
