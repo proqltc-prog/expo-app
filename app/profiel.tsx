@@ -149,7 +149,11 @@ export default function ProfielScherm() {
       setAfmeldVraag(false);
       setAfmeldFout(false);
       // WEEK-100: bij elk vertrek (knop, menu of bewaren) onthouden zodat de weekplanner opnieuw start.
-      return () => onthoudVertrekUitGezinsprofiel();
+      // WEEK-388: het scherm blijft bestaan na het verlaten; bij de volgende opening staat alles weer dicht.
+      return () => {
+        onthoudVertrekUitGezinsprofiel();
+        setUitgeklapt(new Set());
+      };
     }, [])
   );
 
