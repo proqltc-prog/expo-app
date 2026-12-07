@@ -127,9 +127,10 @@ describe('WEEK-387: delen in de gezinsruimte en de databank', () => {
 
 describe('WEEK-387: de kaart en Gekookt', () => {
   const index = bron('app/index.tsx');
-  it('de sterren staan als badge op de foto, met een label in elke taal', () => {
-    assert.match(index, /sterrenOpKaart\(recept\.id, beoordelingen\)/);
-    assert.match(index, /sterBadge: \{\s*position: 'absolute',\s*top: 5,\s*right: 5,/);
+  it('de sterren staan achter de kooktijd, zonder achtergrond, met een label in elke taal', () => {
+    assert.match(index, /t\('algemeen\.minuten', \{ n: recept\.minuten \}\)\}<\/Text>\s*\{\/\* WEEK-387: de sterren van het gezin achter de kooktijd/);
+    assert.match(index, /sterren: \{ flexDirection: 'row', alignItems: 'center', gap: 2 \},/);
+    assert.doesNotMatch(index, /sterBadge/);
     for (const taal of TALEN) assert.match((VERTALINGEN[taal] as Record<string, string>)['planning.sterrenLabel'], /\{recept\}.*\{sterren\}/, taal);
   });
   it('elk gezinslid mag een gerecht op Gekookt zetten', () => {

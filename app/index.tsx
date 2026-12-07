@@ -611,20 +611,7 @@ export default function Weekplanning() {
                     <View style={s.kaartRij}>
                     <View style={s.kaartLinks}>
                     {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
-                    <View>
-                      <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
-                      {/* WEEK-387: de sterren van het gezin als klein badge rechtsboven op de foto; enkel tonen, geen knop. */}
-                      {(() => {
-                        const sterren = sterrenOpKaart(recept.id, beoordelingen);
-                        if (sterren === undefined) return null;
-                        return (
-                          <View style={s.sterBadge} accessible accessibilityLabel={t('planning.sterrenLabel', { recept: inTaal(recept, taal).naam, sterren })}>
-                            <Ionicons name="star" size={12} color={GOUD} />
-                            <Text style={s.sterBadgeTekst}>{sterren}</Text>
-                          </View>
-                        );
-                      })()}
-                    </View>
+                    <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
                       {/* WEEK-284: wijzigen (bevestigen, ander gerecht, zelf kiezen, verwijderen) enkel zolang het gerecht niet bevestigd is. */}
                       {wijzigbaar && (
                       <View style={s.actieRij}>
@@ -727,6 +714,17 @@ export default function Weekplanning() {
                     <View style={s.rij}>
                       <Text style={[s.badge, { backgroundColor: SOORT_KLEUR[recept.soort] }]}>{t(`soort.${recept.soort}`)}</Text>
                       <Text style={s.min}>{t('algemeen.minuten', { n: recept.minuten })}</Text>
+                      {/* WEEK-387: de sterren van het gezin achter de kooktijd; enkel tonen, geen knop. */}
+                      {(() => {
+                        const sterren = sterrenOpKaart(recept.id, beoordelingen);
+                        if (sterren === undefined) return null;
+                        return (
+                          <View style={s.sterren} accessible accessibilityLabel={t('planning.sterrenLabel', { recept: inTaal(recept, taal).naam, sterren })}>
+                            <Ionicons name="star" size={13} color={GOUD} />
+                            <Text style={s.sterrenTekst}>{sterren}</Text>
+                          </View>
+                        );
+                      })()}
                     </View>
                     {melding && melding.index === index && (
             <View style={s.infoVak} accessibilityRole="alert">
@@ -880,25 +878,9 @@ const s = StyleSheet.create({
   kaartKopRij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   kopIcoontjes: { flexDirection: 'row', gap: 8 },
   gedaanOnderFoto: { alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 8, maxWidth: 96 },
-  // WEEK-387: sterren van het gezin rechtsboven op de foto.
-  sterBadge: {
-    position: 'absolute',
-    top: 5,
-    right: 5,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    height: 20,
-    paddingHorizontal: 6,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.94)',
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
-  sterBadgeTekst: { fontSize: 12, fontWeight: '800', color: '#7a4f00', lineHeight: 14 },
+  // WEEK-387: sterren van het gezin achter de kooktijd, zonder achtergrond.
+  sterren: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  sterrenTekst: { color: '#9a6400', fontSize: 13, fontWeight: '700' },
   vensterAchtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   venster: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 10 },
   vensterTitel: { fontSize: 17, fontWeight: '800', color: INKT },
