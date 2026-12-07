@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.194.1] – 2026-12-07
+
+**Jira:** [WEEK-388](https://proqltc-1791495894841.atlassian.net/browse/WEEK-388) · **Confluence:** [WEEK-388](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33947649)
+
+- Gezinsprofiel: bij elke opening staan alle blokken weer dicht. Voorheen bleven blokken open die je bij een vorig bezoek opengeklapt had.
+
 ## [0.194.0] – 2026-12-07
 
 **Jira:** [WEEK-387](https://proqltc-1791495894841.atlassian.net/browse/WEEK-387) · **Confluence:** [WEEK-387](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33914881)
