@@ -7,8 +7,10 @@ export const SLEUTEL = {
   favorieten: 'favorieten:v1',
   /** Eigen gerechten (WEEK-45): gedeeld met de gezinsruimte (WEEK-192, WEEK-275); enkel de beheerder wijzigt ze (WEEK-276). */
   eigenRecepten: 'eigenrecepten:v1',
-  /** Sterren na Gekookt (WEEK-316): per gebruiker, naar de tabel recept_beoordelingen; niet in de gezinssynchronisatie. */
+  /** Sterren na Gekookt (WEEK-316). WEEK-387: één score per gezin, gedeeld in de gezinsruimte (soort "beoordeling"). */
   beoordelingen: 'beoordelingen:v1',
+  /** WEEK-387: welke versies van de eigen beoordelingen al in recept_beoordelingen staan (enkel op dit toestel). */
+  beoordelingenVerstuurd: 'beoordelingen-verstuurd:v1',
   plan: 'weekplan:v1',
   keuzes: 'planningkeuzes:v1',
   profiel: 'gezinsprofiel:v1',
