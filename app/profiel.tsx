@@ -100,6 +100,7 @@ export default function ProfielScherm() {
   const laatstePostcode = useRef('');
   // WEEK-193: "Hoe werkt het?" zit achter het info-icoon rechtsboven, niet meer bovenaan de pagina.
   const { popup } = usePaginaInfo({
+    pagina: 'gezin',
     tekst: howtoTekst((k) => t(k as Sleutel)),
     kleur: KLEUR,
     infoLabel: t('pagina.infoKnop'),

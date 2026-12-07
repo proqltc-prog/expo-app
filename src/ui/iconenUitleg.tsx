@@ -1,9 +1,11 @@
 // WEEK-264: infoknop (i) die in een venster elk icoon van een weekmenukaart toont, zoals op de kaart, met uitleg.
 // Zelfde soort venster als de pagina-uitleg (WEEK-177): sluiten met de knop of door ernaast te tikken.
+// WEEK-384: bij het eerste bezoek wijst een handje naar deze knop (enkel als ze op het scherm staat).
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { icoonTitelSleutel, icoonUitlegSleutel, type WeekmenuIcoon } from '@/lib/planner/weekmenuIconen';
+import { InfoKnop, useUitlegHandje } from '@/ui/uitlegHandje';
 
 export function IconenUitleg({
   iconen,
@@ -18,11 +20,18 @@ export function IconenUitleg({
 }) {
   const [open, setOpen] = useState(false);
   const sluit = () => setOpen(false);
+  const { hand, opInfo } = useUitlegHandje('weekmenu');
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t('planning.iconen.knop')} hitSlop={10}>
-        <Ionicons name="information-circle-outline" size={26} color={kleur} />
-      </Pressable>
+      <InfoKnop
+        kleur={kleur}
+        label={t('planning.iconen.knop')}
+        hand={hand}
+        onPress={() => {
+          opInfo();
+          setOpen(true);
+        }}
+      />
       <Modal visible={open} transparent animationType="fade" onRequestClose={sluit}>
         <Pressable style={s.achtergrond} onPress={sluit} accessibilityLabel={t('pagina.sluiten')}>
           <Pressable style={s.venster} onPress={() => undefined}>

@@ -45,4 +45,6 @@ export const SLEUTEL = {
   kookgeschiedenis: 'kookgeschiedenis:v1',
   /** Toestemming voor anonieme prijsstatistieken (WEEK-359): enkel op dit toestel, niet in de gezinssynchronisatie. */
   prijsstatistiek: 'prijsstatistiek:v1',
+  /** Pagina's waar het handje naar de uitleg (i) al getoond werd (WEEK-384): enkel op dit toestel, niet in de gezinssynchronisatie. */
+  uitlegHandje: 'uitleghandje:v1',
 } as const;

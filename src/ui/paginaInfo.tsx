@@ -1,8 +1,11 @@
-import { useLayoutEffect, useState } from 'react';
+import { ComponentProps, useLayoutEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from 'expo-router';
-import { alineas, vetteDelen } from '@/lib/opmaak';
+import { alineas } from '@/lib/opmaak';
+import { UITLEG_ICONEN, uitlegDelen, type UitlegIcoon } from '@/lib/uitlegIconen';
+import type { UitlegPagina } from '@/lib/uitlegHandje';
+import { InfoKnop, useUitlegHandje } from '@/ui/uitlegHandje';
 import { SchuifMetMeer } from '@/ui/schuifMetMeer';
 import { useTaal } from '@/ui/taal';
 
@@ -11,14 +14,19 @@ import { useTaal } from '@/ui/taal';
  * Geen blok op de pagina zelf, zodat de inhoud de volle ruimte krijgt.
  * De teksten komen van het aanroepende scherm, dus al in de gekozen taal. Alinea's scheiden met een lege regel;
  * **vette delen** (bv. tabbladnamen) staan tussen dubbele sterretjes (WEEK-209).
+ * WEEK-384: [[naam]] in de tekst toont het icoon zoals in de app (src/lib/uitlegIconen.ts); bij het eerste bezoek
+ * wijst een handje naar de infoknop tot je erop tikt of de pagina verlaat.
  */
 export function usePaginaInfo({
+  pagina,
   tekst,
   kleur,
   infoLabel,
   sluitLabel,
   rond = false,
 }: {
+  /** WEEK-384: de pagina, om het handje maar één keer te tonen. */
+  pagina: UitlegPagina;
   tekst: string;
   kleur: string;
   infoLabel: string;
@@ -29,22 +37,25 @@ export function usePaginaInfo({
   const navigation = useNavigation();
   const { t } = useTaal();
   const [open, setOpen] = useState(false);
+  const { hand, opInfo } = useUitlegHandje(pagina);
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable
-          onPress={() => setOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={infoLabel}
-          hitSlop={10}
-          style={rond ? s.knopRond : s.knop}
-        >
-          <Ionicons name="information-circle-outline" size={26} color={kleur} />
-        </Pressable>
+        <InfoKnop
+          kleur={kleur}
+          label={infoLabel}
+          hand={hand}
+          stijl={rond ? s.knopRond : s.knop}
+          opFoto={rond}
+          onPress={() => {
+            opInfo();
+            setOpen(true);
+          }}
+        />
       ),
     });
-  }, [navigation, kleur, infoLabel, rond]);
+  }, [navigation, kleur, infoLabel, rond, hand, opInfo]);
 
   const alinea = alineas(tekst);
   const popup = (
@@ -55,13 +66,7 @@ export function usePaginaInfo({
           {/* WEEK-339: lange uitleg (zeker met grote letters): een pijltje en een overgang tonen dat er nog tekst volgt. */}
           <SchuifMetMeer style={s.scroll} contentContainerStyle={s.inhoud} kleur={kleur} meerLabel={t('pagina.meer')}>
             {alinea.map((a, i) => (
-              <Text key={i} style={s.tekst}>
-                {vetteDelen(a).map((d, n) => (
-                  <Text key={n} style={d.vet ? s.vet : undefined}>
-                    {d.tekst}
-                  </Text>
-                ))}
-              </Text>
+              <UitlegAlinea key={i} alinea={a} kleur={kleur} />
             ))}
           </SchuifMetMeer>
           <Pressable style={[s.knopSluit, { backgroundColor: kleur }]} onPress={() => setOpen(false)} accessibilityRole="button">
@@ -73,6 +78,28 @@ export function usePaginaInfo({
   );
 
   return { popup };
+}
+
+/** Eén alinea van de uitleg: gewone en vette tekst, met de iconen van de app ertussen (WEEK-384). */
+export function UitlegAlinea({ alinea, kleur }: { alinea: string; kleur: string }) {
+  return (
+    <Text style={s.tekst}>
+      {uitlegDelen(alinea).map((d, n) =>
+        'icoon' in d ? (
+          <Ionicons
+            key={n}
+            name={UITLEG_ICONEN[d.icoon].naam as ComponentProps<typeof Ionicons>['name']}
+            size={18}
+            color={(UITLEG_ICONEN[d.icoon] as UitlegIcoon).kleur ?? kleur}
+          />
+        ) : (
+          <Text key={n} style={d.vet ? s.vet : undefined}>
+            {d.tekst}
+          </Text>
+        ),
+      )}
+    </Text>
+  );
 }
 
 const s = StyleSheet.create({

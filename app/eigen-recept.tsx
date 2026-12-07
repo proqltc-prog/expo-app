@@ -101,7 +101,7 @@ const FOUT_TEKST: Record<Fout, string> = {
 export default function EigenReceptScherm() {
   const { t, tn, taal } = useTaal();
   // WEEK-329: info-icoon rechtsboven, zoals op de andere pagina's: uitleg over inlezen en Nog na te kijken.
-  const { popup: infoPopup } = usePaginaInfo({ tekst: t('pagina.eigenReceptInfo'), kleur: KLEUR, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup: infoPopup } = usePaginaInfo({ pagina: 'eigenRecept', tekst: t('pagina.eigenReceptInfo'), kleur: KLEUR, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const params = useLocalSearchParams<{ id?: string; terug?: string }>();
   const id = params.id;
   // WEEK-218: terug naar het scherm vanwaar dit geopend werd (verborgen tab: router.back() ging naar het beginscherm).

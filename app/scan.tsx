@@ -63,7 +63,7 @@ type Status =
 // WEEK-177: de uitleg zit in de koptekst; de popup hangt in de wrapper, zodat elke weergave hem kan tonen.
 export default function Scan() {
   const { t } = useTaal();
-  const { popup } = usePaginaInfo({ tekst: t('pagina.scanInfo'), kleur: '#2e7d4f', infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'scan', tekst: t('pagina.scanInfo'), kleur: '#2e7d4f', infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   return (
     <>
       <ScanInhoud />

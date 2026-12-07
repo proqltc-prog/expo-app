@@ -17,6 +17,7 @@ import {
   vulIn,
 } from '@/i18n';
 import { nl } from '@/i18n/vertalingen/nl';
+import { zonderIconen } from '@/lib/uitlegIconen';
 
 const plaatshouders = (tekst: string) => [...tekst.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -333,7 +334,8 @@ describe('infovenster Kies een gerecht (WEEK-263)', () => {
       assert.match(laatste, /gerecht|plat|Gericht|dish/i, `${taal}: de laatste regel gaat over een nieuw gerecht`);
     }
     // WEEK-321: toevoegen gebeurt niet meer in Zelf kiezen; de laatste regel verwijst naar de tab Gerechten.
-    assert.equal(nl['pagina.kiesInfo'].split('\n').at(-1), 'Dat doe je bij Onze gerechten, onderaan.');
+    // WEEK-384: met het icoon van de tab ertussen; zonder de iconen blijft de zin dezelfde.
+    assert.equal(zonderIconen(nl['pagina.kiesInfo'].split('\n').at(-1) ?? ''), 'Dat doe je bij Onze gerechten, onderaan.');
   });
 });
 

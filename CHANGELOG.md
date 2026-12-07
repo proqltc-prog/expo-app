@@ -8,6 +8,14 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.193.0] – 2026-12-07
+
+**Jira:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/browse/WEEK-384) · **Confluence:** [WEEK-384](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33456129)
+
+- Bij het eerste bezoek aan een pagina wijst een handje naar de uitleg (i), tot je erop tikt of de pagina verlaat; daarna nooit meer op die pagina.
+- In de uitleg staan de iconen zoals in de app, in de 4 talen.
+- Uitleg In huis bijgewerkt: eerst wat bijna vervalt, scan-icoon, overzicht; uitleg Zelf kiezen over de sterrenfilter.
+
 ## [0.192.0] – 2026-12-07
 
 **Jira:** [WEEK-383](https://proqltc-1791495894841.atlassian.net/browse/WEEK-383) · **Confluence:** [WEEK-383](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33325057)
