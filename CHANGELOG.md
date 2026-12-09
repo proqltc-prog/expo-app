@@ -8,6 +8,12 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.194.2] – 2026-12-09
+
+**Jira:** [WEEK-389](https://proqltc-1791495894841.atlassian.net/browse/WEEK-389) · **Confluence:** [WEEK-389](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34471937)
+
+- Een gezinslid dat het weekmenu niet beheert, kan nu echt een gerecht op Gekookt zetten, in het weekmenu en na de bereiding. Daarna komt de sterrenvraag. Voorheen gebeurde er stil niets.
+
 ## [0.194.1] – 2026-12-07
 
 **Jira:** [WEEK-388](https://proqltc-1791495894841.atlassian.net/browse/WEEK-388) · **Confluence:** [WEEK-388](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/33947649)

@@ -46,9 +46,10 @@ export function wijzigPlan(wijziging: (plan: Weekplan) => Weekplan): Promise<Wee
 }
 
 /**
- * Past weekplan én frigo samen aan in één stap, op de nieuwste versie van allebei (WEEK-28),
- * bv. een recept op "gedaan" zetten. Bewaart en deelt enkel wat echt verandert.
- * Een statuswijziging (gedaan) kan enkel de beheerder doen (WEEK-30): voor anderen blijft alles ongewijzigd.
+ * Past weekplan én frigo samen aan in één stap, op de nieuwste versie van allebei (WEEK-28):
+ * een recept op Gekookt zetten of terugzetten (weekmenu en bereiding). Bewaart en deelt enkel wat echt verandert.
+ * WEEK-387/389: elk gezinslid mag Gekookt zetten, niet enkel de beheerder van het weekmenu. Gebruik dit dus
+ * enkel voor Gekookt; andere wijzigingen aan het weekmenu gaan via wijzigPlan (enkel de beheerder, WEEK-30).
  */
 export function wijzigPlanEnFrigo(
   wijziging: (plan: Weekplan, frigo: FrigoItem[]) => { plan: Weekplan; frigo: FrigoItem[] }
@@ -56,7 +57,6 @@ export function wijzigPlanEnFrigo(
   return naElkaar(async () => {
     const plan = await laadPlan();
     if (!plan) return null;
-    if (!magPlanWijzigen(plan, await ikId())) return plan;
     const frigo = await laadFrigo();
     const resultaat = wijziging(plan, frigo);
     if (resultaat.plan === plan) return plan;
