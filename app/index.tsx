@@ -608,10 +608,12 @@ export default function Weekplanning() {
                 const heeftBereiding = toonBereidingsIcoon(bevestigd);
                 return (
                   <View key={`${index}-${dag}`} style={[s.kaart, bevestigd && s.kaartBevestigd, gedaan && s.kaartGedaan]}>
-                    {/* WEEK-390: boven foto en gegevens; onderaan één actiebalk over de volle breedte. */}
+                    {/* WEEK-390: links de foto over de volle hoogte van de kaart, rechts gegevens en knoppen. */}
                     <View style={s.kaartRij}>
                     {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
-                    <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
+                    <View style={s.fotoZij}>
+                      <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} vulOuder />
+                    </View>
                     <View style={s.kaartInhoud}>
                     <View style={s.kaartKopRij}>
                     <View style={s.kaartKop}>
@@ -651,8 +653,6 @@ export default function Weekplanning() {
                           </View>
                         );
                       })()}
-                    </View>
-                    </View>
                     </View>
                     {receptStatus(kaarten.dagen[index]) === 'ontbreekt' ? (
                       <View style={s.ontbreekt}>
@@ -736,6 +736,8 @@ export default function Weekplanning() {
                         )}
                       </View>
                     )}
+                    </View>
+                    </View>
                   </View>
                 );
               })}
@@ -838,12 +840,14 @@ const s = StyleSheet.create({
   // WEEK-261/262
   infoVak: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#E6F1F3', borderRadius: 10, padding: 10 },
   infoTekst: { flex: 1, color: PETROL, fontSize: 13, lineHeight: 18 },
-  kaart: { backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: LIJN },
+  kaart: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: LIJN },
   kaartBevestigd: { borderColor: PETROL, borderWidth: 1.5 },
   statusAan: { color: PETROL, fontSize: 12, fontWeight: '700' },
   statusWacht: { color: '#B4500A', fontSize: 12, fontWeight: '700' },
-  kaartRij: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  kaartInhoud: { flex: 1, minWidth: 0, gap: 4 },
+  // WEEK-390: de foto loopt links over de volle hoogte; de kaart zelf heeft dan geen binnenrand.
+  kaartRij: { flexDirection: 'row', alignItems: 'stretch', minHeight: 128 },
+  fotoZij: { width: 96 },
+  kaartInhoud: { flex: 1, minWidth: 0, gap: 4, padding: 12 },
   kaartGedaan: { backgroundColor: '#f3f8f5', borderColor: '#cfe3d7' },
   dag: { fontSize: 13, color: MUTED, fontWeight: '600' },
   // WEEK-106: dag en status onder elkaar, zodat de status niet tegen de dagnaam aan staat.
@@ -863,14 +867,15 @@ const s = StyleSheet.create({
   kleineKnopTekst: { color: '#7a3a06', fontSize: 12, fontWeight: '700' },
   // WEEK-106: links uitgelijnd en binnen de kaart; bij weinig breedte schuiven ze naar de volgende regel.
   // WEEK-390: de knoppen onderaan de kaart, gecentreerd, zonder lijn erboven.
-  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 14 },
+  // Verdeeld over de kolom (hoogstens 200 breed): past ook op een smalle telefoon (4 × 38 + 3 × 6).
+  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 8, width: '100%', maxWidth: 200 },
   // Gekookt: een fijne pil in dezelfde hoogte als de ronde knoppen; zacht vlak, na koken gevuld.
-  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: '#E6F0ED' },
+  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: '#E6F0ED' },
   gekooktKnopAan: { backgroundColor: PETROL },
   gekooktTekst: { color: PETROL, fontSize: 14, fontWeight: '700' },
   gekooktTekstAan: { color: '#fff' },
   infoInKaart: { marginTop: 10 },
-  actieIcoon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: PETROL, alignItems: 'center', justifyContent: 'center' },
+  actieIcoon: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: PETROL, alignItems: 'center', justifyContent: 'center' },
   actieIcoonAan: { backgroundColor: PETROL },
   // WEEK-284
   actieIcoonKlein: { width: 32, height: 32, borderRadius: 16 },
