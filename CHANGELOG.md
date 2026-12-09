@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.195.0] – 2026-12-09
+
+**Jira:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/browse/WEEK-390) · **Confluence:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34537473)
+
+- Weekmenu: de kaart van een gerecht is rustiger. Links de foto met daaronder de knoppen; rechts de gegevens (één status, naam op hoogstens 2 regels, soort · kooktijd · sterren).
+- Vóór bevestigen staan de vier keuzes onder de foto, twee per rij; na bevestigen een fijne knop Gekookt (zachte pil) onder de foto en het vuilbakje naast het boekje; na koken staat Gekookt aan en is de status niet meer dubbel.
+
 ## [0.194.2] – 2026-12-09
 
 **Jira:** [WEEK-389](https://proqltc-1791495894841.atlassian.net/browse/WEEK-389) · **Confluence:** [WEEK-389](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34471937)

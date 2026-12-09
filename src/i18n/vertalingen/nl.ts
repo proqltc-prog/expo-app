@@ -152,7 +152,6 @@ export const nl = {
   'planning.porties': 'Hoeveelheden voor {personen}',
   'planning.reset': 'Ander gerecht voor {dag}',
   'planning.gekookt': 'Gekookt',
-  'planning.gedaan': '✓ Gekookt',
   'planning.sterrenLabel': '{recept}: {sterren} van 5 sterren',
   'planning.gedaanLabel': '{recept} op gekookt zetten; de ingrediënten gaan uit In huis',
   'planning.iconen.knop': "Uitleg over de icoontjes",
