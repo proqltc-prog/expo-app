@@ -12,8 +12,8 @@ Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
 **Jira:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/browse/WEEK-390) · **Confluence:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34537473)
 
-- Weekmenu: de kaart van een gerecht is rustiger. Boven de foto en de gegevens (één status, naam op hoogstens 2 regels, soort · kooktijd · sterren), onderaan één actiebalk over de volle breedte.
-- Vóór bevestigen staan de vier keuzes in de actiebalk; na bevestigen één brede knop Gekookt met het vuilbakje; na koken staat Gekookt aan en is de status niet meer dubbel.
+- Weekmenu: de kaart van een gerecht is rustiger. Boven de foto en de gegevens (één status, naam op hoogstens 2 regels, soort · kooktijd · sterren), onderaan de knoppen gecentreerd, zonder lijn erboven.
+- Vóór bevestigen staan de vier keuzes in de actiebalk; na bevestigen een fijne knop Gekookt (zachte pil) met het vuilbakje; na koken staat Gekookt aan en is de status niet meer dubbel.
 
 ## [0.194.2] – 2026-12-09
 

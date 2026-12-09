@@ -26,16 +26,17 @@ describe('WEEK-390: kaart met actiebalk onderaan', () => {
     for (const icoon of ['checkmark-circle-outline', 'refresh-outline', 'create-outline', 'trash-outline']) assert.match(balk, new RegExp(`naam="${icoon}"`), icoon);
     assert.equal((balk.match(/mag \? /g) ?? []).length, 4);
   });
-  it('na bevestigen: één brede knop Gekookt voor elk gezinslid, met het vuilbakje (regressie WEEK-319/389)', () => {
+  it('na bevestigen: een fijne knop Gekookt voor elk gezinslid, met het vuilbakje (regressie WEEK-319/389)', () => {
     const balk = kaart.slice(kaart.indexOf(') : bevestigd ? ('), kaart.indexOf(') : null}'));
     assert.match(balk, /style=\{\(\{ pressed \}\) => \[s\.gekooktKnop, gedaan && s\.gekooktKnopAan/);
     assert.match(balk, /onPress=\{\(\) => wisselGedaanKnop\(index\)\}/);
     assert.match(balk, /accessibilityRole="checkbox"/);
     assert.match(balk, /naam="trash-outline"/);
-    assert.match(index, /gekooktKnop: \{ flex: 1,[^}]*height: 44/);
+    assert.match(index, /gekooktKnop: \{ flexDirection: 'row'[^}]*height: 40, paddingHorizontal: 18, borderRadius: 20/);
+    assert.doesNotMatch(index, /gekooktKnop: \{ flex: 1/);
   });
-  it('de actiebalk loopt over de volle breedte, onder een dunne lijn', () => {
-    assert.match(index, /actieBalk: \{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet\.hairlineWidth/);
+  it('de knoppen onderaan staan gecentreerd, zonder lijn erboven', () => {
+    assert.match(index, /actieBalk: \{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 14 \}/);
     assert.ok(kaart.indexOf('<View style={s.actieBalk}>') > kaart.indexOf('{/* WEEK-387: de sterren van het gezin achter de kooktijd'));
   });
   it('regressie WEEK-387: de sterren blijven achter de kooktijd', () => {

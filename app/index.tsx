@@ -711,7 +711,7 @@ export default function Weekplanning() {
                           {bezigGedaan === index ? (
                             <ActivityIndicator size="small" color={gedaan ? '#fff' : PETROL} />
                           ) : (
-                            <Ionicons name={gedaan ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={gedaan ? '#fff' : PETROL} />
+                            <Ionicons name={gedaan ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={gedaan ? '#fff' : PETROL} />
                           )}
                           <Text style={[s.gekooktTekst, gedaan && s.gekooktTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
                         </Pressable>
@@ -862,11 +862,12 @@ const s = StyleSheet.create({
   kleineKnop: { borderWidth: 1.5, borderColor: ORANJE, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   kleineKnopTekst: { color: '#7a3a06', fontSize: 12, fontWeight: '700' },
   // WEEK-106: links uitgelijnd en binnen de kaart; bij weinig breedte schuiven ze naar de volgende regel.
-  // WEEK-390: de actiebalk onderaan de kaart, over de volle breedte, gescheiden door een dunne lijn.
-  actieBalk: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: LIJN },
-  gekooktKnop: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, borderRadius: 12, borderWidth: 1.5, borderColor: PETROL, backgroundColor: '#fff' },
+  // WEEK-390: de knoppen onderaan de kaart, gecentreerd, zonder lijn erboven.
+  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 14 },
+  // Gekookt: een fijne pil in dezelfde hoogte als de ronde knoppen; zacht vlak, na koken gevuld.
+  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: '#E6F0ED' },
   gekooktKnopAan: { backgroundColor: PETROL },
-  gekooktTekst: { color: PETROL, fontSize: 15, fontWeight: '800' },
+  gekooktTekst: { color: PETROL, fontSize: 14, fontWeight: '700' },
   gekooktTekstAan: { color: '#fff' },
   infoInKaart: { marginTop: 10 },
   actieIcoon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: PETROL, alignItems: 'center', justifyContent: 'center' },
