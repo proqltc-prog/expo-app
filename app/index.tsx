@@ -608,10 +608,60 @@ export default function Weekplanning() {
                 const heeftBereiding = toonBereidingsIcoon(bevestigd);
                 return (
                   <View key={`${index}-${dag}`} style={[s.kaart, bevestigd && s.kaartBevestigd, gedaan && s.kaartGedaan]}>
-                    {/* WEEK-390: boven foto en gegevens; onderaan één actiebalk over de volle breedte. */}
+                    {/* WEEK-390: links de foto met daaronder de knoppen (zoals vóór WEEK-390), rechts de gegevens. */}
                     <View style={s.kaartRij}>
-                    {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
-                    <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
+                    <View style={s.kaartLinks}>
+                      {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
+                      <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} />
+                      {/* WEEK-284: vóór bevestigen de vier keuzes onder de foto, twee per rij. */}
+                      {wijzigbaar ? (
+                        <View style={s.actieRij}>
+                          <ActieIcoon
+                            naam="checkmark-circle-outline"
+                            label={t('planning.bevestigDeze')}
+                            onPress={() => (mag ? bevestigDagKnop(index) : toonBeheer(index))}
+                          />
+                          <ActieIcoon
+                            naam="refresh-outline"
+                            label={t('planning.reset', { dag: t(dagSleutel(dag)) })}
+                            bezig={bezigDag === index}
+                            onPress={() => (mag ? herdoeDag(index) : toonBeheer(index))}
+                          />
+                          {magZelfKiezen(kaarten.dagen[index]) && (
+                            <ActieIcoon
+                              naam="create-outline"
+                              label={t('planning.zelfKiezen')}
+                              onPress={() => (mag ? kiesZelf(index) : toonBeheer(index))}
+                            />
+                          )}
+                          {magDagVerwijderen(kaarten.dagen[index]) && (
+                            <ActieIcoon
+                              naam="trash-outline"
+                              label={t('planning.verwijderLabel', { dag: t(dagSleutel(dag)) })}
+                              onPress={() => (mag ? setVerwijderVraag(index) : toonBeheer(index))}
+                            />
+                          )}
+                      
+                        </View>
+                      ) : bevestigd ? (
+                        // WEEK-390: na bevestigen een fijne knop Gekookt onder de foto, voor elk gezinslid (WEEK-389).
+                        <Pressable
+                                                  style={({ pressed }) => [s.gekooktKnop, gedaan && s.gekooktKnopAan, pressed && { opacity: 0.85 }]}
+                                                  onPress={() => wisselGedaanKnop(index)}
+                                                  disabled={bezigGedaan !== null}
+                                                  accessibilityRole="checkbox"
+                                                  accessibilityState={{ checked: !!gedaan }}
+                                                  accessibilityLabel={t('planning.gedaanLabel', { recept: inTaal(recept, taal).naam })}
+                                                >
+                                                  {bezigGedaan === index ? (
+                                                    <ActivityIndicator size="small" color={gedaan ? '#fff' : PETROL} />
+                                                  ) : (
+                                                    <Ionicons name={gedaan ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={gedaan ? '#fff' : PETROL} />
+                                                  )}
+                                                  <Text style={[s.gekooktTekst, gedaan && s.gekooktTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
+                                                </Pressable>
+                      ) : null}
+                    </View>
                     <View style={s.kaartInhoud}>
                     <View style={s.kaartKopRij}>
                     <View style={s.kaartKop}>
@@ -622,6 +672,15 @@ export default function Weekplanning() {
                       )}
                     </View>
                     {/* WEEK-284: het boekje (ingrediënten en bereiding) rechtsboven op de kaart, bij elk gerecht. */}
+                    <View style={s.kopIcoontjes}>
+                    {!wijzigbaar && bevestigd && !gedaan && magDagVerwijderen(kaarten.dagen[index]) && (
+                      <ActieIcoon
+                        klein
+                        naam="trash-outline"
+                        label={t('planning.verwijderLabel', { dag: t(dagSleutel(dag)) })}
+                        onPress={() => (mag ? setVerwijderVraag(index) : toonBeheer(index))}
+                      />
+                    )}
                     {heeftBereiding && (
                       <ActieIcoon
                         klein
@@ -631,6 +690,7 @@ export default function Weekplanning() {
                         onPress={() => router.push({ pathname: '/bereiding', params: { id: recept.id, naam: inTaal(recept, taal).naam, minuten: String(recept.minuten), dag: String(index) } })}
                       />
                     )}
+                    </View>
                     </View>
                     {/* WEEK-390: de naam op hoogstens 2 regels, zodat elke kaart even rustig oogt. */}
                     <Text style={s.naam} numberOfLines={2}>{inTaal(recept, taal).naam}</Text>
@@ -668,63 +728,6 @@ export default function Weekplanning() {
                     ) : (
                       null
                     )}
-                    {/* WEEK-390: de actiebalk. Vóór bevestigen de vier keuzes (WEEK-284), na bevestigen één brede knop Gekookt
-                        met het vuilbakje (WEEK-319), na koken staat Gekookt aan (opnieuw tikken zet terug). */}
-                    {wijzigbaar ? (
-                      <View style={s.actieBalk}>
-                        <ActieIcoon
-                          naam="checkmark-circle-outline"
-                          label={t('planning.bevestigDeze')}
-                          onPress={() => (mag ? bevestigDagKnop(index) : toonBeheer(index))}
-                        />
-                        <ActieIcoon
-                          naam="refresh-outline"
-                          label={t('planning.reset', { dag: t(dagSleutel(dag)) })}
-                          bezig={bezigDag === index}
-                          onPress={() => (mag ? herdoeDag(index) : toonBeheer(index))}
-                        />
-                        {magZelfKiezen(kaarten.dagen[index]) && (
-                          <ActieIcoon
-                            naam="create-outline"
-                            label={t('planning.zelfKiezen')}
-                            onPress={() => (mag ? kiesZelf(index) : toonBeheer(index))}
-                          />
-                        )}
-                        {magDagVerwijderen(kaarten.dagen[index]) && (
-                          <ActieIcoon
-                            naam="trash-outline"
-                            label={t('planning.verwijderLabel', { dag: t(dagSleutel(dag)) })}
-                            onPress={() => (mag ? setVerwijderVraag(index) : toonBeheer(index))}
-                          />
-                        )}
-                      </View>
-                    ) : bevestigd ? (
-                      <View style={s.actieBalk}>
-                        <Pressable
-                          style={({ pressed }) => [s.gekooktKnop, gedaan && s.gekooktKnopAan, pressed && { opacity: 0.85 }]}
-                          onPress={() => wisselGedaanKnop(index)}
-                          disabled={bezigGedaan !== null}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: !!gedaan }}
-                          accessibilityLabel={t('planning.gedaanLabel', { recept: inTaal(recept, taal).naam })}
-                        >
-                          {bezigGedaan === index ? (
-                            <ActivityIndicator size="small" color={gedaan ? '#fff' : PETROL} />
-                          ) : (
-                            <Ionicons name={gedaan ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={gedaan ? '#fff' : PETROL} />
-                          )}
-                          <Text style={[s.gekooktTekst, gedaan && s.gekooktTekstAan]} numberOfLines={1}>{t('planning.gekookt')}</Text>
-                        </Pressable>
-                        {/* WEEK-319: een bevestigd, nog niet gekookt gerecht verwijderen. */}
-                        {magDagVerwijderen(kaarten.dagen[index]) && (
-                          <ActieIcoon
-                            naam="trash-outline"
-                            label={t('planning.verwijderLabel', { dag: t(dagSleutel(dag)) })}
-                            onPress={() => (mag ? setVerwijderVraag(index) : toonBeheer(index))}
-                          />
-                        )}
-                      </View>
-                    ) : null}
                     {melding && melding.index === index && (
                       <View style={[s.infoVak, s.infoInKaart]} accessibilityRole="alert">
                         <Ionicons name="information-circle" size={20} color={PETROL} />
@@ -862,12 +865,14 @@ const s = StyleSheet.create({
   kleineKnop: { borderWidth: 1.5, borderColor: ORANJE, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
   kleineKnopTekst: { color: '#7a3a06', fontSize: 12, fontWeight: '700' },
   // WEEK-106: links uitgelijnd en binnen de kaart; bij weinig breedte schuiven ze naar de volgende regel.
-  // WEEK-390: de knoppen onderaan de kaart, gecentreerd, zonder lijn erboven.
-  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 14 },
-  // Gekookt: een fijne pil in dezelfde hoogte als de ronde knoppen; zacht vlak, na koken gevuld.
-  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: '#E6F0ED' },
+  // WEEK-390: links de foto met daaronder de knoppen, twee per rij (zoals vóór WEEK-390).
+  kaartLinks: { width: 96, gap: 8 },
+  actieRij: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  kopIcoontjes: { flexDirection: 'row', gap: 8 },
+  // Gekookt: een fijne pil onder de foto; zacht vlak, na koken gevuld.
+  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 36, width: 96, borderRadius: 18, backgroundColor: '#E6F0ED' },
   gekooktKnopAan: { backgroundColor: PETROL },
-  gekooktTekst: { color: PETROL, fontSize: 14, fontWeight: '700' },
+  gekooktTekst: { color: PETROL, fontSize: 13, fontWeight: '700' },
   gekooktTekstAan: { color: '#fff' },
   infoInKaart: { marginTop: 10 },
   actieIcoon: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: PETROL, alignItems: 'center', justifyContent: 'center' },
