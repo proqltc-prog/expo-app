@@ -76,16 +76,14 @@ type Props = {
   vol?: boolean;
   breedte?: number;
   hoogte?: number;
-  /** WEEK-390: vult de ouder volledig (de foto over de volle hoogte van de kaart in het weekmenu). */
-  vulOuder?: boolean;
 };
 
-export function GerechtFoto({ pad, stijl, stijlFotos, vol, breedte = 96, hoogte = 72, vulOuder }: Props) {
+export function GerechtFoto({ pad, stijl, stijlFotos, vol, breedte = 96, hoogte = 72 }: Props) {
   const gekozen = kiesFoto(pad, stijl, stijlFotos);
   const vlag = vlagVoorStijl(stijl);
-  const formaat = vulOuder ? StyleSheet.absoluteFill : vol ? { width: '100%' as const, aspectRatio: 16 / 10 } : { width: breedte, height: hoogte };
+  const formaat = vol ? { width: '100%' as const, aspectRatio: 16 / 10 } : { width: breedte, height: hoogte };
   return (
-    <View style={[formaat, { borderRadius: vol || vulOuder ? 0 : 10, overflow: 'hidden', backgroundColor: '#E8ECE6' }]}>
+    <View style={[formaat, { borderRadius: vol ? 0 : 10, overflow: 'hidden', backgroundColor: '#E8ECE6' }]}>
       {gekozen && (
         <Image
           source={{ uri: fotoUrl(SUPABASE.url, gekozen), cacheKey: gekozen }}

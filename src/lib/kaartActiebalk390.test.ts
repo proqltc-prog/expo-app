@@ -35,16 +35,17 @@ describe('WEEK-390: kaart met actiebalk onderaan', () => {
     assert.match(index, /gekooktKnop: \{ flexDirection: 'row'[^}]*height: 38, paddingHorizontal: 16, borderRadius: 19/);
     assert.doesNotMatch(index, /gekooktKnop: \{ flex: 1/);
   });
-  it('de foto loopt links over de volle hoogte; gegevens en knoppen staan in de rechterkolom', () => {
-    assert.match(index, /kaartRij: \{ flexDirection: 'row', alignItems: 'stretch'/);
-    assert.match(kaart, /<View style=\{s\.fotoZij\}>\s*<GerechtFoto [^>]*vulOuder \/>/);
+  it('de foto staat links in de echte verhouding (4:3), niet uitgerekt; gegevens en knoppen in de rechterkolom', () => {
+    assert.match(index, /kaartRij: \{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 \}/);
+    assert.match(kaart, /<GerechtFoto [^>]*breedte=\{fotoMaat\.breedte\} hoogte=\{fotoMaat\.hoogte\} \/>/);
+    assert.doesNotMatch(index, /vulOuder|fotoZij/);
     const kolom = kaart.slice(kaart.indexOf('<View style={s.kaartInhoud}>'));
     assert.ok(kolom.indexOf('<View style={s.actieBalk}>') > kolom.indexOf('{/* WEEK-387: de sterren van het gezin achter de kooktijd'));
   });
-  it('de knoppen zijn verdeeld over de kolom en passen op een smalle telefoon (4 × 38 + 3 × 6 ≤ 200)', () => {
-    assert.match(index, /actieBalk: \{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 8, width: '100%', maxWidth: 200 \}/);
+  it('de knoppen zijn verdeeld over de kolom en passen op een smalle telefoon (4 × 38 + 3 × 4 ≤ 200)', () => {
+    assert.match(index, /actieBalk: \{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginTop: 8, width: '100%', maxWidth: 200 \}/);
     assert.match(index, /actieIcoon: \{ width: 38, height: 38/);
-    assert.ok(4 * 38 + 3 * 6 <= 200);
+    assert.ok(4 * 38 + 3 * 4 <= 200);
   });
   it('regressie WEEK-387: de sterren blijven achter de kooktijd', () => {
     assert.match(kaart, /t\('algemeen\.minuten', \{ n: recept\.minuten \}\)\}<\/Text>\s*\{\/\* WEEK-387: de sterren van het gezin achter de kooktijd/);

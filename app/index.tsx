@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { kaartFotoMaat } from '@/lib/kaartFoto';
 import { router, useFocusEffect } from 'expo-router';
 import { Moment, Soort } from '@/data/recept';
 import { Stijlbeeld } from '@/ui/stijlbeeld';
@@ -125,6 +126,8 @@ function ActieIcoon({ naam, label, onPress, aan, bezig, klein }: { naam: keyof t
 
 export default function Weekplanning() {
   const { t, tn, taal } = useTaal();
+  // WEEK-390: de foto op de kaart in 4:3, zo groot als de breedte toelaat naast de knoppen.
+  const fotoMaat = kaartFotoMaat(useWindowDimensions().width);
   const [profiel, setProfiel] = useState<Profiel | null>(null);
   const [plan, setPlan] = useState<Weekplan | null>(null);
   // WEEK-366: wat nu in huis ligt, voor het label "♻ Al in huis" bij elk gerecht.
@@ -608,12 +611,10 @@ export default function Weekplanning() {
                 const heeftBereiding = toonBereidingsIcoon(bevestigd);
                 return (
                   <View key={`${index}-${dag}`} style={[s.kaart, bevestigd && s.kaartBevestigd, gedaan && s.kaartGedaan]}>
-                    {/* WEEK-390: links de foto over de volle hoogte van de kaart, rechts gegevens en knoppen. */}
+                    {/* WEEK-390: links de foto in de echte verhouding (4:3), rechts gegevens en knoppen. */}
                     <View style={s.kaartRij}>
                     {/* WEEK-244: foto van keuken en soort gerecht, met de vlag van de keuken. */}
-                    <View style={s.fotoZij}>
-                      <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} vulOuder />
-                    </View>
+                    <GerechtFoto pad={recept.foto} stijl={recept.stijlen[0]} stijlFotos={stijlFotos} breedte={fotoMaat.breedte} hoogte={fotoMaat.hoogte} />
                     <View style={s.kaartInhoud}>
                     <View style={s.kaartKopRij}>
                     <View style={s.kaartKop}>
@@ -840,14 +841,13 @@ const s = StyleSheet.create({
   // WEEK-261/262
   infoVak: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#E6F1F3', borderRadius: 10, padding: 10 },
   infoTekst: { flex: 1, color: PETROL, fontSize: 13, lineHeight: 18 },
-  kaart: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: LIJN },
+  kaart: { backgroundColor: '#fff', borderRadius: 16, padding: 12, borderWidth: 1, borderColor: LIJN },
   kaartBevestigd: { borderColor: PETROL, borderWidth: 1.5 },
   statusAan: { color: PETROL, fontSize: 12, fontWeight: '700' },
   statusWacht: { color: '#B4500A', fontSize: 12, fontWeight: '700' },
-  // WEEK-390: de foto loopt links over de volle hoogte; de kaart zelf heeft dan geen binnenrand.
-  kaartRij: { flexDirection: 'row', alignItems: 'stretch', minHeight: 128 },
-  fotoZij: { width: 96 },
-  kaartInhoud: { flex: 1, minWidth: 0, gap: 4, padding: 12 },
+  // WEEK-390: foto links in 4:3, rechts de kolom met gegevens en knoppen.
+  kaartRij: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  kaartInhoud: { flex: 1, minWidth: 0, gap: 4 },
   kaartGedaan: { backgroundColor: '#f3f8f5', borderColor: '#cfe3d7' },
   dag: { fontSize: 13, color: MUTED, fontWeight: '600' },
   // WEEK-106: dag en status onder elkaar, zodat de status niet tegen de dagnaam aan staat.
@@ -867,8 +867,8 @@ const s = StyleSheet.create({
   kleineKnopTekst: { color: '#7a3a06', fontSize: 12, fontWeight: '700' },
   // WEEK-106: links uitgelijnd en binnen de kaart; bij weinig breedte schuiven ze naar de volgende regel.
   // WEEK-390: de knoppen onderaan de kaart, gecentreerd, zonder lijn erboven.
-  // Verdeeld over de kolom (hoogstens 200 breed): past ook op een smalle telefoon (4 × 38 + 3 × 6).
-  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 8, width: '100%', maxWidth: 200 },
+  // Verdeeld over de kolom (hoogstens 200 breed): past ook op een smalle telefoon (4 × 38 + 3 × 4).
+  actieBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginTop: 8, width: '100%', maxWidth: 200 },
   // Gekookt: een fijne pil in dezelfde hoogte als de ronde knoppen; zacht vlak, na koken gevuld.
   gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: '#E6F0ED' },
   gekooktKnopAan: { backgroundColor: PETROL },
