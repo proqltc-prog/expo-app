@@ -15,6 +15,12 @@ Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 ### Opgelost
 - Boodschappenlijst, In huis, Zelf kiezen en Onze gerechten tonen in de webversie weer alle regels; vroeger stopten ze na de eerste 10 (een ingrediënt, de groep Dranken of gerechten ontbraken).
 - Weekmenu: na Gekookt verdwijnt "Al in huis" op de andere kaarten meteen, zonder de pagina te herladen.
+## [0.195.1] – 2026-12-10
+
+**Jira:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/browse/WEEK-391) · **Confluence:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34963457)
+
+### Gewijzigd
+- Weekmenu: geen witruimte meer boven de naam van een gerecht. Het vuilbakje en het boekje blijven rechtsboven; op pc en tablet staat de naam meteen onder de datum, naast de icoontjes; op de telefoon staat de naam eronder in de volle breedte, zodat ze niet afgekapt wordt. De naam neemt hoogstens 3 regels.
 
 ## [0.195.0] – 2026-12-09
 

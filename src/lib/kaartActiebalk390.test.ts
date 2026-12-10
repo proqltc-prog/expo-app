@@ -9,8 +9,9 @@ const kaart = index.slice(index.indexOf('kaarten.dagen.map('), index.indexOf('{/
 const links = kaart.slice(kaart.indexOf('<View style={s.kaartLinks}>'), kaart.indexOf('<View style={s.kaartInhoud}>'));
 
 describe('WEEK-390: kaart met de knoppen onder de foto', () => {
-  it('de naam staat op hoogstens 2 regels', () => {
-    assert.match(kaart, /<Text style=\{s\.naam\} numberOfLines=\{2\}>/);
+  it('de naam staat op hoogstens 3 regels (WEEK-391), naast of onder de icoontjes', () => {
+    assert.match(kaart, /\{inhoudBreed && <Text style=\{s\.naam\} numberOfLines=\{3\}>/);
+    assert.match(kaart, /\{!inhoudBreed && <Text style=\{s\.naam\} numberOfLines=\{3\}>/);
   });
   it('één statuslabel bovenaan, en niet meer na koken (dan zegt de knop het)', () => {
     assert.match(kaart, /\{!gedaan && \(\s*<Text style=\{bevestigd \? s\.statusAan : s\.statusWacht\}>/);
@@ -33,7 +34,8 @@ describe('WEEK-390: kaart met de knoppen onder de foto', () => {
     assert.match(index, /gekooktKnop: \{ flexDirection: 'row'[^}]*height: 36, width: 96, borderRadius: 18/);
   });
   it('het vuilbakje van een bevestigd gerecht staat naast het boekje (regressie WEEK-319)', () => {
-    const kop = kaart.slice(kaart.indexOf('<View style={s.kaartKopRij}>'), kaart.indexOf('<Text style={s.naam}'));
+    // WEEK-391: de icoontjes blijven rechtsboven, in de koprij (vóór de naam op een smalle kaart).
+    const kop = kaart.slice(kaart.indexOf('<View style={[s.kaartKopRij'), kaart.indexOf('{!inhoudBreed && <Text style={s.naam}'));
     assert.match(kop, /<View style=\{s\.kopIcoontjes\}>/);
     assert.match(kop, /!wijzigbaar && bevestigd && !gedaan && magDagVerwijderen\(kaarten\.dagen\[index\]\) && \(\s*<ActieIcoon\s*klein\s*naam="trash-outline"/);
     assert.match(kop, /naam="book-outline"/);
