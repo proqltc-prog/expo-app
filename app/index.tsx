@@ -16,6 +16,7 @@ import { receptStatus } from '@/lib/planner/status';
 import { neemVertrekUitGezinsprofielVlag, startFase } from '@/lib/planner/startfase';
 import { laadFrigo } from '@/opslag/frigo';
 import { toonBereidingsIcoon } from '@/lib/bereiding';
+import { naamNaastIcoontjes } from '@/lib/kaartIndeling';
 import { Ionicons } from '@expo/vector-icons';
 import { IconenUitleg } from '@/ui/iconenUitleg';
 import { trekFrigoAf, type FrigoItem } from '@/lib/frigo';
@@ -138,6 +139,8 @@ export default function Weekplanning() {
   // WEEK-284: de kaart waarop de vraag "Deze dag van het weekmenu halen?" open staat (op de pagina, ook op het web).
   const [verwijderVraag, setVerwijderVraag] = useState<number | null>(null);
   const [bezigGedaan, setBezigGedaan] = useState<number | null>(null);
+  // WEEK-391: is de kaart breed genoeg om de naam naast de icoontjes rechtsboven te zetten?
+  const [inhoudBreed, setInhoudBreed] = useState(true);
   // WEEK-316: sterren na Gekookt. `sterrenVoor` = het gerecht waarvoor het venster open staat.
   const [sterrenVoor, setSterrenVoor] = useState<{ receptId: number; naam: string } | null>(null);
   const [beoordelingen, setBeoordelingen] = useState<Beoordeling[]>([]);
@@ -662,8 +665,14 @@ export default function Weekplanning() {
                                                 </Pressable>
                       ) : null}
                     </View>
-                    <View style={s.kaartInhoud}>
-                    <View style={s.kaartKopRij}>
+                    <View
+                      style={s.kaartInhoud}
+                      // WEEK-391: breed genoeg? Dan staat de naam naast de icoontjes, anders eronder in de volle breedte.
+                      onLayout={(e) => { const breed = naamNaastIcoontjes(e.nativeEvent.layout.width); if (breed !== inhoudBreed) setInhoudBreed(breed); }}
+                    >
+                    {/* WEEK-391: op een smalle kaart staat de datum mooi midden naast de icoontjes. */}
+                    <View style={[s.kaartKopRij, !inhoudBreed && { alignItems: 'center' }]}>
+                    <View style={s.kaartKopTekst}>
                     <View style={s.kaartKop}>
                       <Text style={s.dag}>{(datum ? kortDatum(datum, taal) : '') || t(dagSleutel(dag))}{moment && moment !== 'avond' ? ` · ${t(`moment.${moment}`)}` : ''}</Text>
                       {/* WEEK-390: één statuslabel; na koken staat de status in de actiebalk (✓ Gekookt), niet dubbel. */}
@@ -671,7 +680,10 @@ export default function Weekplanning() {
                         <Text style={bevestigd ? s.statusAan : s.statusWacht}>{t(bevestigd ? 'planning.bevestigd' : 'planning.nogTeBevestigen')}</Text>
                       )}
                     </View>
-                    {/* WEEK-284: het boekje (ingrediënten en bereiding) rechtsboven op de kaart, bij elk gerecht. */}
+                    {/* WEEK-391: op een brede kaart de naam meteen onder de datum, naast de icoontjes (hoogstens 3 regels). */}
+                    {inhoudBreed && <Text style={s.naam} numberOfLines={3}>{inTaal(recept, taal).naam}</Text>}
+                    </View>
+                    {/* WEEK-284/391: vuilbakje en boekje rechtsboven op de kaart. */}
                     <View style={s.kopIcoontjes}>
                     {!wijzigbaar && bevestigd && !gedaan && magDagVerwijderen(kaarten.dagen[index]) && (
                       <ActieIcoon
@@ -692,8 +704,8 @@ export default function Weekplanning() {
                     )}
                     </View>
                     </View>
-                    {/* WEEK-390: de naam op hoogstens 2 regels, zodat elke kaart even rustig oogt. */}
-                    <Text style={s.naam} numberOfLines={2}>{inTaal(recept, taal).naam}</Text>
+                    {/* WEEK-391: op een smalle kaart (telefoon) de naam in de volle breedte onder datum en icoontjes. */}
+                    {!inhoudBreed && <Text style={s.naam} numberOfLines={3}>{inTaal(recept, taal).naam}</Text>}
                     {!gedaan && uitFrigo && uitFrigo.length > 0 && (
                       <Text style={s.uitFrigo} numberOfLines={1}>{t('planning.uitFrigo', { namen: uitFrigo.join(', ') })}</Text>
                     )}
@@ -850,7 +862,8 @@ const s = StyleSheet.create({
   kaartGedaan: { backgroundColor: '#f3f8f5', borderColor: '#cfe3d7' },
   dag: { fontSize: 13, color: MUTED, fontWeight: '600' },
   // WEEK-106: dag en status onder elkaar, zodat de status niet tegen de dagnaam aan staat.
-  kaartKop: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 },
+  kaartKopTekst: { flex: 1, minWidth: 0 },
+  kaartKop: { minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 2 },
   naam: { fontSize: 17, fontWeight: '700', marginTop: 2, color: INKT },
   bevestigdTekst: { color: PETROL, fontWeight: '700', fontSize: 13, marginTop: 4 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-start', gap: 8, marginTop: 4 },
