@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.195.1] – 2026-12-10
+
+**Jira:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/browse/WEEK-391) · **Confluence:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34963457)
+
+### Gewijzigd
+- Weekmenu: geen witruimte meer boven de naam van een gerecht. Het vuilbakje en het boekje blijven rechtsboven; op pc en tablet staat de naam meteen onder de datum, naast de icoontjes; op de telefoon staat de naam eronder in de volle breedte, zodat ze niet afgekapt wordt. De naam neemt hoogstens 3 regels.
+
 ## [0.195.0] – 2026-12-09
 
 **Jira:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/browse/WEEK-390) · **Confluence:** [WEEK-390](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34537473)
