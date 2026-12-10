@@ -1,3 +1,4 @@
+import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
 import { ACCENT } from '@/ui/kleuren';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -239,6 +240,8 @@ export default function Kies() {
       />
       {bezig && <ActivityIndicator color={KLEUR} style={{ marginVertical: 8 }} />}
       <FlatList
+        // WEEK-392: alles meteen tekenen; de webversie tekende enkel de eerste 10 gerechten en laadde niet bij bij het scrollen.
+        initialNumToRender={LIJST_ALLES_TEKENEN}
         data={keuzes}
         keyExtractor={(k) => k.id}
         keyboardShouldPersistTaps="handled"

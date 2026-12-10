@@ -365,6 +365,8 @@ export default function Weekplanning() {
       const nieuw = await wijzigPlanEnFrigo((huidig, frigo) => wisselGedaan(huidig, frigo, index, verwacht));
       if (nieuw) {
         setPlan(nieuw);
+        // WEEK-392: de voorraad is net veranderd (ingrediënten uit of terug in huis); ook "Al in huis" op de andere kaarten bijwerken.
+        laadFrigo().then(setInHuis).catch(() => {});
         // WEEK-316: net gekookt (niet bij terugzetten): vraag hoe het was, enkel voor gerechten van de app.
         // Vragen tot er een score is: na "Later" opnieuw bij een volgende keer koken, na een score niet meer.
         // WEEK-333: dezelfde regel als na Gekookt in de bereiding (sterrenNaKoken).

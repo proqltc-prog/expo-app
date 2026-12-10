@@ -462,3 +462,9 @@ export function normaliseerLijst(ruw: unknown): LijstItem[] {
     : [];
 }
 
+
+/**
+ * WEEK-392: hoeveel regels de boodschappenlijst meteen tekent. De lijst is kort, dus alles: anders tekent de
+ * webversie na het openklappen van een gerecht enkel de eerste 10 regels (kop + 9 ingrediënten) en ontbreekt de rest.
+ */
+export const LIJST_ALLES_TEKENEN = 1000;

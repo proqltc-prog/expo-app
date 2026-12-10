@@ -30,6 +30,7 @@ import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/los
 import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen';
 import { laadLijst } from '@/opslag/lijst';
 import type { LijstItem } from '@/lib/lijst';
+import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
 import { andereWeergave, ZOEKEN_STANDAARD_OPEN } from '@/lib/lijstKop';
 import type { Weergave } from '@/lib/lijst';
 import { frigoPerGerecht } from '@/lib/frigoPerGerecht';
@@ -458,6 +459,8 @@ export default function Frigo() {
 
       {/* De kop (sheets, zoeken, invoer) scrolt mee met de lijst. */}
       <SectionList
+        // WEEK-392: alles meteen tekenen; anders toont de webversie enkel de eerste groepen (Dranken ontbrak).
+        initialNumToRender={LIJST_ALLES_TEKENEN}
         sections={secties}
         ListHeaderComponent={kop}
         keyExtractor={(r) => r.sleutel}

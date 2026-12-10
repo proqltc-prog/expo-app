@@ -1,7 +1,7 @@
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { alleenHuidigPlan, bewerkLijstItem, eigenItem, lijstInTaal, LijstItem, LijstRegel, LijstSectie, magBewerken, opSheet, planSleutel, receptItem, secties as maakSecties, sectieKeuze, staatOpLijst, telRegels, vinkAf, voornaam, Weergave } from '@/lib/lijst';
+import { alleenHuidigPlan, LIJST_ALLES_TEKENEN, bewerkLijstItem, eigenItem, lijstInTaal, LijstItem, LijstRegel, LijstSectie, magBewerken, opSheet, planSleutel, receptItem, secties as maakSecties, sectieKeuze, staatOpLijst, telRegels, vinkAf, voornaam, Weergave } from '@/lib/lijst';
 import { eenheidVan } from '@/data/ingredienten';
 import { CatalogusItem, legeTabUitleg, Sheet } from '@/lib/frigoSheets';
 import { inTaal } from '@/lib/planner/vertaal';
@@ -423,6 +423,9 @@ export default function Lijst() {
           />
 
           <SectionList
+            // WEEK-392: de lijst is kort (hoogstens enkele honderden regels). Alles meteen tekenen, anders toont de
+            // webversie na het openklappen van een gerecht enkel de eerste 10 regels (kop + 9 ingrediënten).
+            initialNumToRender={LIJST_ALLES_TEKENEN}
             ListHeaderComponent={kop}
             sections={data}
             keyExtractor={(r, i) => `${r.sleutel}-${i}`}

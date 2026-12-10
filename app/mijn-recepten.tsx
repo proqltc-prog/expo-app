@@ -1,3 +1,4 @@
+import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
 import { ACCENT, ACCENT_ZACHT } from '@/ui/kleuren';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -110,6 +111,8 @@ export default function MijnRecepten() {
     <View style={s.scherm}>
       {popup}
       <FlatList
+        // WEEK-392: alles meteen tekenen; de webversie tekende enkel de eerste 10 gerechten en laadde niet bij bij het scrollen.
+        initialNumToRender={LIJST_ALLES_TEKENEN}
         data={zichtbaar}
         keyExtractor={(r) => r.id}
         ListHeaderComponent={kop}
