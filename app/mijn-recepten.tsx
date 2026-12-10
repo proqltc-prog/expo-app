@@ -1,5 +1,5 @@
 import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
-import { ACCENT, ACCENT_ZACHT } from '@/ui/kleuren';
+import { ACCENT, ACCENT_KNOP, ACCENT_ZACHT } from '@/ui/kleuren';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,7 +28,7 @@ const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88
 export default function MijnRecepten() {
   const { t, tn, taal } = useTaal();
   // WEEK-321: zoals elke tab een info-icoon rechtsboven.
-  const { popup } = usePaginaInfo({ pagina: 'gerechten', kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'gerechten', kleur: ACCENT_KNOP, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [lijst, setLijst] = useState<EigenRecept[]>([]);
   // WEEK-259: vanuit een recept terug naar dit scherm, met hetzelfde terugpad (bv. naar Kies een gerecht).
   const { terug } = useLocalSearchParams<{ terug?: string }>();

@@ -11,7 +11,7 @@ export type UitlegIcoon = {
   kleur?: string;
 };
 
-const HUIS = '#B4472B'; // het huisje van eigen gerechten (Zelf kiezen, Onze gerechten)
+const HUIS = '#C98A2E'; // het huisje van eigen gerechten (Zelf kiezen, Onze gerechten); WEEK-392: amber = ACCENT in src/ui/kleuren.ts
 const GOUD = '#f5a623'; // de sterren
 const SCAN_GROEN = '#2e7d4f'; // de scanner naast een lijstregel en de scanpagina
 
