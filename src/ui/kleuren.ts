@@ -1,5 +1,5 @@
 // Tweede accentkleur naast het groen, voor secundaire acties en opvallende tekst (WEEK-198).
-// WEEK-392: van terracotta (#A9472A) naar amber: warm, herfstig en minder agressief.
+// WEEK-393: van terracotta (#A9472A) naar amber: warm, herfstig en minder agressief.
 // Amber is licht; daarom twee diepere tinten uit dezelfde kleur, zodat tekst overal goed leesbaar blijft.
 /** Amber: icoontjes, randen en vlakken zonder tekst. */
 export const ACCENT = '#C98A2E';

@@ -17,18 +17,18 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-test('WEEK-392: de accentkleur is amber, geen terracotta meer', () => {
+test('WEEK-393: de accentkleur is amber, geen terracotta meer', () => {
   assert.equal(ACCENT, '#C98A2E');
   assert.equal(ACCENT_ZACHT, '#FAEDD7');
 });
 
-test('WEEK-392: knoppen met witte tekst en kleine tekst blijven leesbaar', () => {
+test('WEEK-393: knoppen met witte tekst en kleine tekst blijven leesbaar', () => {
   assert.ok(contrast(ACCENT_KNOP, '#FFFFFF') >= 3, 'witte vette tekst op een knop: minstens 3:1');
   assert.ok(contrast(ACCENT_TEKST, '#FFFFFF') >= 4.5, 'kleine tekst op wit: minstens 4,5:1');
   assert.ok(contrast(ACCENT_TEKST, ACCENT_ZACHT) >= 4.5, 'kleine tekst op zachte amber: minstens 4,5:1');
 });
 
-test('WEEK-392: geen terracotta meer in de accentplaatsen (regressie WEEK-198)', () => {
+test('WEEK-393: geen terracotta meer in de accentplaatsen (regressie WEEK-198)', () => {
   for (const p of ['src/ui/kleuren.ts', 'src/ui/scanBlokken.tsx', 'src/ui/gezinsruimte.tsx', 'app/kies.tsx', 'app/mijn-recepten.tsx', 'src/ui/gerechtFoto.tsx', 'src/lib/uitlegIconen.ts']) {
     const code = bron(p).split('\n').filter((r) => !r.trim().startsWith('//')).join('\n');
     assert.doesNotMatch(code, /#A9472A|#B4472B/i, p);

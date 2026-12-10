@@ -44,7 +44,7 @@ import { SterrenFilter } from '@/ui/sterrenFilter';
 // en een filter Alle · Van de app · Ons gezin. Toevoegen en beheren gebeurt in de tab Gerechten.
 
 const KLEUR = '#2e7d4f';
-// WEEK-392: het huisje van eigen gerechten in de accentkleur (amber).
+// WEEK-393: het huisje van eigen gerechten in de accentkleur (amber).
 const HUIS = ACCENT;
 const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88e5', vlees: '#e53935' };
 const BRON_TEKST = { alle: 'kies.bronAlle', app: 'kies.bronApp', gezin: 'kies.tabGezin' } as const;
