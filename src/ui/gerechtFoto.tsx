@@ -2,7 +2,7 @@
 // De foto komt uit de opslag van Supabase en wordt op het toestel bewaard (cachePolicy "disk"):
 // een foto die het toestel al heeft, wordt nooit opnieuw gedownload. Een nieuwe foto heeft een nieuwe naam
 // (met de Pexels-id) en wordt dus wel opgehaald.
-import { ACCENT } from '@/ui/kleuren';
+import { PALET } from '@/lib/thema';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -31,7 +31,7 @@ export function VlagTeken({ vlag }: { vlag: Vlag }) {
       <View style={[s.vlag, s.midden]}>
         {vlag.teken === 'olijf' && <Ionicons name="leaf" size={14} color="#5B7F2A" />}
         {/* WEEK-316: een huisje i.p.v. een hartje, zodat het niet op een favoriet lijkt. */}
-        {vlag.teken === 'gezin' && <Ionicons name="home" size={13} color={ACCENT} />}
+        {vlag.teken === 'gezin' && <Ionicons name="home" size={13} color={PALET.oranje} />}
         {vlag.teken === 'stokjes' && (
           <View style={s.stokjes}>
             <View style={[s.stokje, { transform: [{ rotate: '-18deg' }] }]} />
@@ -84,7 +84,7 @@ export function GerechtFoto({ pad, stijl, stijlFotos, vol, breedte = 96, hoogte 
   const vlag = vlagVoorStijl(stijl);
   const formaat = vol ? { width: '100%' as const, aspectRatio: 16 / 10 } : { width: breedte, height: hoogte };
   return (
-    <View style={[formaat, { borderRadius: vol ? 0 : 10, overflow: 'hidden', backgroundColor: '#E8ECE6' }]}>
+    <View style={[formaat, { borderRadius: vol ? 0 : 10, overflow: 'hidden', backgroundColor: PALET.mist }]}>
       {gekozen && (
         <Image
           source={{ uri: fotoUrl(SUPABASE.url, gekozen), cacheKey: gekozen }}
@@ -112,7 +112,7 @@ export function heeftStijlFoto(stijl: string): boolean {
 const s = StyleSheet.create({
   foto: { width: '100%', height: '100%' },
   hoek: { position: 'absolute', right: 5, bottom: 5 },
-  vlag: { width: 24, height: 16, borderRadius: 3, overflow: 'hidden', borderWidth: 1.5, borderColor: '#FFFFFF', backgroundColor: '#FFFFFF' },
+  vlag: { width: 24, height: 16, borderRadius: 3, overflow: 'hidden', borderWidth: 1.5, borderColor: PALET.wit, backgroundColor: PALET.wit },
   midden: { alignItems: 'center', justifyContent: 'center' },
   bol: { width: 8, height: 8, borderRadius: 4, overflow: 'hidden' },
   bolOnder: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 4 },

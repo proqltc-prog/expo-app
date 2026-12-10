@@ -1,11 +1,12 @@
 // Kalender om de periode van het weekplan te kiezen (WEEK-97). Een startdag en een laatste dag, max. 7 dagen, niet in het verleden.
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { dagenTussen, geldigeBegin, maandCellen, maandKop, kortDatum, weekKoppen, MAX_PLANDAGEN } from '@/lib/planner/datums';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
+const KLEUR = PALET.petrol;
 const MAANDEN_VOORUIT = 6;
 
 type Props = {
@@ -131,18 +132,18 @@ export function Kalender({ vandaag, begin, onBevestig, onSluit }: Props) {
 const s = StyleSheet.create({
   achter: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', padding: 16 },
   kaart: { backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 10 },
-  titel: { fontSize: 18, fontWeight: '800', color: '#17201a' },
-  hint: { fontSize: 13, color: '#5e6b63' },
+  titel: { fontSize: 18, fontWeight: '800', color: PALET.inkt },
+  hint: { fontSize: 13, color: PALET.grijs },
   koptekst: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
-  maand: { fontSize: 16, fontWeight: '700', color: '#17201a' },
+  maand: { fontSize: 16, fontWeight: '700', color: PALET.inkt },
   rij: { flexDirection: 'row' },
-  weekKop: { flex: 1, textAlign: 'center', fontSize: 11, color: '#5e6b63', fontWeight: '600' },
+  weekKop: { flex: 1, textAlign: 'center', fontSize: 11, color: PALET.grijs, fontWeight: '600' },
   cel: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
-  celBereik: { backgroundColor: '#d5ede0' },
+  celBereik: { backgroundColor: PALET.petrolZacht },
   celEind: { backgroundColor: KLEUR },
-  celTekst: { fontSize: 14, color: '#17201a', fontWeight: '600' },
-  celTekstAan: { color: '#17201a' },
-  verleden: { color: '#b8c0ba' },
+  celTekst: { fontSize: 14, color: PALET.inkt, fontWeight: '600' },
+  celTekstAan: { color: PALET.inkt },
+  verleden: { color: PALET.grijsLicht },
   uit: { opacity: 0.35 },
   knoppen: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 8 },
   knop: { backgroundColor: KLEUR, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10 },

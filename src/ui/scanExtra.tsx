@@ -1,5 +1,6 @@
 // WEEK-302/303/306: historiek, vergelijking en gezonder alternatief bij de scanner.
 // De logica staat in src/lib (scanHistoriek, vergelijk, openfoodfacts); hier enkel de weergave.
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,11 +10,11 @@ import { wisselKeuze, type HistoriekItem } from '@/lib/scanHistoriek';
 import { telWinst, vergelijk, type VergelijkRij, type VergelijkSleutel } from '@/lib/vergelijk';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
-const PAPIER = '#F5F9F8';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E3E3DC';
+const KLEUR = PALET.petrol;
+const PAPIER = PALET.papier;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
 const GOED_BG = '#DCEFE3';
 const GOED_TEKST = '#1D5A38';
 
@@ -29,7 +30,7 @@ const NUTRI: Record<string, { bg: string; tekst: string }> = {
 export function NutriLetter({ letter }: { letter?: string }) {
   const kleur = letter ? NUTRI[letter] : undefined;
   return (
-    <View style={[s.letter, { backgroundColor: kleur?.bg ?? '#EEEEE8' }]}>
+    <View style={[s.letter, { backgroundColor: kleur?.bg ?? PALET.mist }]}>
       <Text style={[s.letterTekst, { color: kleur?.tekst ?? MUTED }]}>{letter ? letter.toUpperCase() : '–'}</Text>
     </View>
   );
@@ -256,7 +257,7 @@ const s = StyleSheet.create({
   inhoud: { padding: 16, gap: 10 },
   kop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titel: { fontSize: 22, fontWeight: '700', color: INKT },
-  sluit: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEEEE8' },
+  sluit: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: PALET.mist },
   uitleg: { fontSize: 13, lineHeight: 18, color: MUTED },
   klein: { fontSize: 12, color: MUTED },
   samenvatting: { fontSize: 15, fontWeight: '700', color: INKT },

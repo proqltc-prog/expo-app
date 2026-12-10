@@ -2,13 +2,14 @@
 // het blok Privacy van het profiel.
 // WEEK-386: kort en algemeen: wat we bewaren, wat nooit, waarvoor (algemene doeleinden). Alle details staan in het
 // privacybeleid (link onderaan). In het profiel ook dat deze gegevens blijven als je je account laat verwijderen.
+import { PALET } from '@/lib/thema';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRIVACY_URL } from '@/lib/privacy';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const KLEUR = PALET.petrol;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 export function StatistiekUitleg({ metVerwijderen = false }: { metVerwijderen?: boolean }) {
   const { t } = useTaal();

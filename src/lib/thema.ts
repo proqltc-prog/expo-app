@@ -1,31 +1,44 @@
-// WEEK-394: kleurthema "Trend 2027" (gekozen in Figma, voorstel D).
-// Hoofdkleur blauwgroen naar Pantone 2027 Aqua Splash, iets dieper zodat witte tekst leesbaar blijft;
-// Boodschappen persimmon en In huis koel blauw uit het Pinterest-palet 2026; Onze gerechten blijft amber.
-// Elk tabblad heeft zo een eigen kleur. Pure constanten, zonder React Native, zodat ze testbaar zijn.
+// WEEK-395: drie hoofdkleuren voor de hele app: petrol, oranje en een wit-groene achtergrond.
+// Petrol = wat je aanklikt en wat in orde of in huis is; oranje = wat aandacht vraagt en het accent.
+// Elke pagina haalt haar kleuren hier; thema395.test.ts laat geen losse kleurcodes meer toe.
+// Pure constanten, zonder React Native, zodat ze testbaar zijn.
+export const PALET = {
+  // ── De drie hoofdkleuren, met hun tinten ──
+  petrol: '#16736F',
+  /** Zachte vlakjes en het actieve tabblad. */
+  petrolZacht: '#D8F0EE',
+  /** Tekst op een zacht petrol vlak. */
+  petrolDonker: '#0F524F',
+  oranje: '#DB6A35',
+  oranjeZacht: '#FCE6DA',
+  /** Oranje als kleine tekst, op wit en op zacht oranje. */
+  oranjeTekst: '#9A3F05',
+  /** Achtergrond van elke pagina. */
+  papier: '#F5F9F8',
 
-/** Hoofdkleur van de app en van het Weekmenu (was petrol #16736F en groen #16736F). */
-export const HOOFD = '#16736F';
-/** Zachte tint van de hoofdkleur: vlakjes, kopbalk van het Weekmenu. */
-export const HOOFD_ZACHT = '#D8F0EE';
+  // ── Neutraal ──
+  wit: '#FFFFFF',
+  inkt: '#17201A',
+  grijs: '#5E6B63',
+  grijsLicht: '#7F8B84',
+  rand: '#E4E8E1',
+  randDonker: '#C9CFC7',
+  /** Neutraal vlak op wit: schakelaars, balken, uitlegvakjes. */
+  mist: '#EBF1EF',
 
-/** Boodschappen: persimmon (was #DB6A35). */
-export const BOODSCHAPPEN = '#DB6A35';
-export const BOODSCHAPPEN_ZACHT = '#FCE6DA';
-
-/** In huis: koel blauw (had vroeger dezelfde kleur als het Weekmenu). */
-export const IN_HUIS = '#3468B5';
-export const IN_HUIS_ZACHT = '#E0EAF8';
-
-/** Onze gerechten: de amber van WEEK-393 (zie src/ui/kleuren.ts). */
-export const GERECHTEN_ZACHT = '#FAEDD7';
-
-/** Achtergrond van de pagina's (was #F5F9F8). */
-export const PAPIER = '#F5F9F8';
-
-/** Kopbalk en actief tabblad per tab. */
-export const TAB_KLEUREN = {
-  index: { kleur: HOOFD, zacht: HOOFD_ZACHT },
-  lijst: { kleur: BOODSCHAPPEN, zacht: BOODSCHAPPEN_ZACHT },
-  frigo: { kleur: IN_HUIS, zacht: IN_HUIS_ZACHT },
-  'mijn-recepten': { kleur: '#8C5E1C', zacht: GERECHTEN_ZACHT }, // ACCENT_TEKST: leesbaar als kleine tekst
+  // ── Signaalkleuren: die betekenen iets en horen niet bij het thema ──
+  fout: '#C62828',
+  foutZacht: '#FBE4E1',
+  foutRand: '#F1C4C4',
+  foutDonker: '#7F1D16',
+  vegetarisch: '#4CAF50',
+  vis: '#1E88E5',
+  vlees: '#E53935',
+  ster: '#F5A623',
+  sterTekst: '#8A5A00',
+  sterZacht: '#FFF7E6',
+  sterRand: '#F2D49B',
 } as const;
+
+/** De kleur van een gerecht volgens zijn soort (signaalkleur). */
+export const SOORT_KLEUR = { vegetarisch: PALET.vegetarisch, vis: PALET.vis, vlees: PALET.vlees } as const;

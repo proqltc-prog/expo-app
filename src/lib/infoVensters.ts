@@ -3,6 +3,7 @@
 // Pure logica: welke regels er per pagina zijn en welke vertaalsleutels ze gebruiken. Het scherm tekent ze
 // (src/ui/infoBlad.tsx). Teksten: info.<venster>.titel / .intro / .voet, info.<venster>.kop.<groep>,
 // info.<venster>.<regel>.titel / .tekst (en .pil voor een knop met tekst).
+import { PALET } from '@/lib/thema';
 import { KLEUREN } from '@/lib/voorraadBeeld';
 import { UITLEG_ICONEN, type UitlegIcoon, type UitlegIcoonNaam } from '@/lib/uitlegIconen';
 import { icoonTitelSleutel, icoonUitlegSleutel, WEEKMENU_ICONEN } from '@/lib/planner/weekmenuIconen';
@@ -53,7 +54,7 @@ export const INFO_VENSTERS = {
         noot: true,
         regels: [
           { id: 'inHuis', icoon: 'inHuis', vorm: 'tegel', zacht: KLEUREN.inHuisZacht },
-          { id: 'nodig', icoon: 'nodig', vorm: 'tegel', zacht: '#EAF4EE' },
+          { id: 'nodig', icoon: 'nodig', vorm: 'tegel', zacht: PALET.petrolZacht },
           { id: 'bijna', icoon: 'bijna', vorm: 'tegel', zacht: KLEUREN.bijnaZacht },
         ],
       },

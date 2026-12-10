@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.198.0] – 2026-12-10
+
+### Verbeterd
+- **WEEK-395** – De app gebruikt nog drie hoofdkleuren: petrol, oranje en een wit-groene achtergrond. Petrol is wat je aanklikt en wat in huis is; oranje vraagt aandacht (nog te kopen, bijna vervallen). De eigen kleur per tabblad verdwijnt, en elke pagina heeft dezelfde achtergrond. De kleuren voor vegetarisch, vis, vlees, fouten, sterren en voedingsscores blijven.
+  - Jira: [WEEK-395](https://proqltc-1791495894841.atlassian.net/browse/WEEK-395)
+  - Confluence: [WEEK-395 – Drie hoofdkleuren](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35422231)
+
 ## [0.197.0] – 2026-12-10
 
 ### Verbeterd

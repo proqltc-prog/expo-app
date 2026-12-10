@@ -1,3 +1,4 @@
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { Image, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -13,20 +14,19 @@ import { BORDEN_BOVEN, heroHoogte, merkDelen, START_KENMERKEN, uitlegFoto, WEEKP
 import { WEEK_BORD, WELKOM_FOTO } from '@/ui/welkomFotos';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
-const KLEUR_ZACHT = '#D8F0EE';
-// WEEK-289: warme crème als achtergrond, oranje als warme accentkleur.
-const PAPIER = '#FBF6EE';
-const ORANJE = '#E8710A';
-const GROEN = '#16736F';
-const ACCENTEN = [KLEUR, ORANJE, GROEN];
-const ZACHTE_RAND = '#EDE3D3';
+const KLEUR = PALET.petrol;
+const KLEUR_ZACHT = PALET.petrolZacht;
+// WEEK-289: oranje als warme accentkleur; WEEK-395: wit-groene achtergrond.
+const PAPIER = PALET.papier;
+const ORANJE = PALET.oranje;
+const ACCENTEN = [KLEUR, ORANJE];
+const ZACHTE_RAND = PALET.rand;
 // Plan je week: deze dag staat uitgelicht als volle pil, zoals vandaag in een agenda-app.
 const DAG_UITGELICHT = 'woensdag';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E4E8E1';
-const FOUT = '#B3261E';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
+const FOUT = PALET.fout;
 
 type Stap = 'start' | 'uitleg' | 'aanmelden';
 
@@ -91,8 +91,8 @@ export default function Welkom() {
         <View>
         {/* WEEK-289: sfeerfoto bovenaan (een gedeelde tafel), rechte onderrand die zacht overloopt; het logo ligt half over de foto. */}
         <View style={[s.heroFoto, { height: hero }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Image source={WELKOM_FOTO.start} style={s.vulFoto} resizeMode="cover" />
-          <LinearGradient colors={['rgba(23,32,26,0.20)', 'rgba(23,32,26,0)', 'rgba(251,246,238,0)', PAPIER]} locations={[0, 0.3, 0.8, 1]} style={StyleSheet.absoluteFill} />
+          <Image source={WELKOM_FOTO.start} style={[s.vulFoto, s.heroRand]} resizeMode="cover" />
+          <LinearGradient colors={['rgba(23,32,26,0.20)', 'rgba(23,32,26,0)', 'rgba(245,249,248,0)', PAPIER]} locations={[0, 0.3, 0.8, 0.98]} style={StyleSheet.absoluteFill} />
         </View>
         <View style={s.hero}>
           <View style={s.logoBadge}>
@@ -157,8 +157,8 @@ export default function Welkom() {
         <View style={[s.uitlegHero, { height: heroUitleg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {foto && foto !== 'weekplan' ? (
             <>
-              <Image source={WELKOM_FOTO[foto]} style={s.vulFoto} resizeMode="cover" />
-              <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(251,246,238,0)', PAPIER]} locations={[0, 0.3, 0.8, 1]} style={StyleSheet.absoluteFill} />
+              <Image source={WELKOM_FOTO[foto]} style={[s.vulFoto, s.heroRand]} resizeMode="cover" />
+              <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(245,249,248,0)', PAPIER]} locations={[0, 0.3, 0.8, 0.98]} style={StyleSheet.absoluteFill} />
             </>
           ) : foto === 'weekplan' ? (
             // WEEK-289: zeven borden, volledig zichtbaar, met de dag eronder (niets op het eten).
@@ -181,7 +181,7 @@ export default function Welkom() {
                   })}
                 </View>
               ))}
-              <LinearGradient colors={['rgba(251,246,238,0)', PAPIER]} style={s.bordenOvergang} pointerEvents="none" />
+              <LinearGradient colors={['rgba(245,249,248,0)', PAPIER]} style={s.bordenOvergang} pointerEvents="none" />
             </View>
           ) : (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: scherm.kleur }]} />
@@ -228,8 +228,8 @@ export default function Welkom() {
   return (
     <ScrollView contentContainerStyle={s.aanmeldContainer}>
       <View style={[s.heroFoto, { height: Math.round(hero * 0.95) }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Image source={WELKOM_FOTO.start} style={s.vulFoto} resizeMode="cover" />
-        <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(251,246,238,0)', PAPIER]} locations={[0, 0.35, 0.75, 1]} style={StyleSheet.absoluteFill} />
+        <Image source={WELKOM_FOTO.start} style={[s.vulFoto, s.heroRand]} resizeMode="cover" />
+        <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(245,249,248,0)', PAPIER]} locations={[0, 0.35, 0.75, 0.98]} style={StyleSheet.absoluteFill} />
       </View>
       <View style={s.terugRond}>
         <TerugKnop onPress={() => setStap('start')} kleur={INKT} style={s.terugInRond} />
@@ -274,21 +274,23 @@ const s = StyleSheet.create({
   startContainer: { flexGrow: 1, paddingBottom: 28, backgroundColor: PAPIER, justifyContent: 'space-between' },
   // WEEK-289: op het web neemt een Image anders de grootte van het bestand aan in plaats van die van de kaart.
   vulFoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  heroFoto: { width: '100%', overflow: 'hidden', backgroundColor: KLEUR_ZACHT },
+  // WEEK-395: de foto stopt net voor de rand, zodat er onder het verloop geen dun lijntje overblijft.
+  heroRand: { height: '99%' },
+  heroFoto: { width: '100%', overflow: 'hidden', backgroundColor: PAPIER },
   hero: { alignItems: 'center', gap: 8, marginTop: -46, paddingHorizontal: 24 },
-  logoBadge: { padding: 5, borderRadius: 24, backgroundColor: '#fff', shadowColor: '#3A2A12', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6, marginBottom: 6 },
+  logoBadge: { padding: 5, borderRadius: 24, backgroundColor: '#fff', shadowColor: PALET.inkt, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6, marginBottom: 6 },
   logo: { width: 72, height: 72, borderRadius: 19 },
   merk: { fontSize: 42, fontWeight: '900', color: INKT, textAlign: 'center', lineHeight: 46, letterSpacing: -1 },
   scheiding: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
-  scheidingLijn: { width: 44, height: 1.5, borderRadius: 1, backgroundColor: '#E6D8C2' },
-  slogan: { fontSize: 17, color: '#3E4A43', textAlign: 'center', maxWidth: 330, lineHeight: 25, fontWeight: '500' },
+  scheidingLijn: { width: 44, height: 1.5, borderRadius: 1, backgroundColor: PALET.randDonker },
+  slogan: { fontSize: 17, color: PALET.grijs, textAlign: 'center', maxWidth: 330, lineHeight: 25, fontWeight: '500' },
   kenmerken: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', rowGap: 6, marginTop: 10 },
   kenmerk: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  kenmerkPunt: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#D9C9AE', marginHorizontal: 5 },
-  kenmerkTekst: { fontSize: 12.5, fontWeight: '600', color: '#3E4A43' },
+  kenmerkPunt: { width: 4, height: 4, borderRadius: 2, backgroundColor: PALET.randDonker, marginHorizontal: 5 },
+  kenmerkTekst: { fontSize: 12.5, fontWeight: '600', color: PALET.grijs },
   startKnoppen: { paddingHorizontal: 24, marginTop: 22 },
   uitlegContainer: { flexGrow: 1, paddingBottom: 28, backgroundColor: PAPIER },
-  uitlegHero: { width: '100%', overflow: 'hidden', backgroundColor: '#E3EEEC' },
+  uitlegHero: { width: '100%', overflow: 'hidden', backgroundColor: PAPIER },
   uitlegBovenaan: { position: 'absolute', top: 48, left: 20 },
   stapChip: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
   stapChipTekst: { color: INKT, fontWeight: '800', fontSize: 13 },
@@ -297,16 +299,16 @@ const s = StyleSheet.create({
   borden: { flex: 1, justifyContent: 'center', gap: 18, paddingTop: 84, paddingBottom: 30 },
   bordenRij: { flexDirection: 'row', justifyContent: 'center', gap: 10 },
   bord: { alignItems: 'center' },
-  bordRand: { overflow: 'hidden', borderWidth: 3, borderColor: '#fff', backgroundColor: '#fff', shadowColor: '#3A2A12', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
+  bordRand: { overflow: 'hidden', borderWidth: 3, borderColor: '#fff', backgroundColor: '#fff', shadowColor: PALET.inkt, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
   bordenOvergang: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 36 },
   dagPil: { marginTop: 10, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 9 },
   dagPilAan: { backgroundColor: KLEUR },
   dagTekst: { fontSize: 12, fontWeight: '700', color: KLEUR },
   dagTekstAan: { color: '#fff' },
   uitlegTekst: { alignItems: 'center', gap: 8, paddingHorizontal: 24, marginTop: -34, flex: 1 },
-  badge: { width: 66, height: 66, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6, shadowColor: '#3A2A12', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  badge: { width: 66, height: 66, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6, shadowColor: PALET.inkt, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   uitlegTitel: { fontSize: 32, fontWeight: '900', color: INKT, textAlign: 'center', lineHeight: 37, letterSpacing: -0.8 },
-  uitlegUitleg: { fontSize: 17, color: '#3E4A43', textAlign: 'center', maxWidth: 340, lineHeight: 25, fontWeight: '500' },
+  uitlegUitleg: { fontSize: 17, color: PALET.grijs, textAlign: 'center', maxWidth: 340, lineHeight: 25, fontWeight: '500' },
   vol: { flex: 1 },
   navBalk: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, marginTop: 20 },
   navTerug: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: ZACHTE_RAND, alignItems: 'center', justifyContent: 'center' },
@@ -315,17 +317,17 @@ const s = StyleSheet.create({
   terugRond: { position: 'absolute', top: 44, left: 16, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   terugInRond: { padding: 0, margin: 0 },
   aanmeldKop: { alignItems: 'center', gap: 6, marginTop: -40, paddingHorizontal: 24 },
-  logoBadgeKlein: { padding: 4, borderRadius: 20, backgroundColor: '#fff', shadowColor: '#3A2A12', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6, marginBottom: 6 },
+  logoBadgeKlein: { padding: 4, borderRadius: 20, backgroundColor: '#fff', shadowColor: PALET.inkt, shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6, marginBottom: 6 },
   logoKlein: { width: 60, height: 60, borderRadius: 16 },
   titelGroot: { fontSize: 30, fontWeight: '900', color: INKT, textAlign: 'center', letterSpacing: -0.5 },
   aanmeldKnoppen: { paddingHorizontal: 24, marginTop: 28 },
-  knopWit: { backgroundColor: '#fff', borderWidth: 1, borderColor: ZACHTE_RAND, borderRadius: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: '#3A2A12', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  knopWit: { backgroundColor: '#fff', borderWidth: 1, borderColor: ZACHTE_RAND, borderRadius: 16, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: PALET.inkt, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
   knopWitTekst: { color: INKT, fontWeight: '700', fontSize: 17 },
-  infoKaart: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF3E6', borderRadius: 14, padding: 14, marginTop: 4 },
-  infoTekst: { flex: 1, fontSize: 13, lineHeight: 19, color: '#6B4A23' },
+  infoKaart: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: PALET.oranjeZacht, borderRadius: 14, padding: 14, marginTop: 4 },
+  infoTekst: { flex: 1, fontSize: 13, lineHeight: 19, color: PALET.oranjeTekst },
   onderaan: { gap: 14 },
   stippen: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  stip: { width: 8, height: 6, borderRadius: 999, backgroundColor: '#C9D6CF' },
+  stip: { width: 8, height: 6, borderRadius: 999, backgroundColor: PALET.randDonker },
   stipActief: { width: 26, backgroundColor: KLEUR },
   knop: { backgroundColor: KLEUR, borderRadius: 16, paddingVertical: 17, alignItems: 'center' },
   knopTekst: { color: '#fff', fontWeight: '700', fontSize: 17 },

@@ -1,5 +1,6 @@
 // Opstart bij de eerste opening (WEEK-79, WEEK-185). Pure logica, zonder React Native.
 // Startscherm, daarna de uitleg, daarna aanmelden. Nieuwe gebruiker: naar de instellingen. Bekende gebruiker: naar het weekmenu.
+import { PALET } from '@/lib/thema';
 
 export const ROUTE_WELKOM = '/welkom';
 /** Na Aan de slag: de instellingen, om naam, taal en gezinsruimte in te stellen. */
@@ -31,15 +32,15 @@ export type UitlegScherm = { icoon: string; kleur: string; titel: string; tekst:
 
 /** De uitlegschermen, in volgorde: weekplanner, huishouden, frigo, lijst, scanner, seizoen en winkels. */
 export const UITLEG_SCHERMEN: readonly UitlegScherm[] = [
-  { icoon: 'calendar-outline', kleur: '#16736F', titel: 'uitleg.weekplan.titel', tekst: 'uitleg.weekplan.tekst' },
-  { icoon: 'people-outline', kleur: '#7A5AA6', titel: 'uitleg.huishouden.titel', tekst: 'uitleg.huishouden.tekst' },
+  { icoon: 'calendar-outline', kleur: PALET.petrol, titel: 'uitleg.weekplan.titel', tekst: 'uitleg.weekplan.tekst' },
+  { icoon: 'people-outline', kleur: PALET.oranje, titel: 'uitleg.huishouden.titel', tekst: 'uitleg.huishouden.tekst' },
   // WEEK-239: "In huis" krijgt dezelfde doos als de tab onderaan.
-  { icoon: 'archive-outline', kleur: '#2E7D9A', titel: 'uitleg.frigo.titel', tekst: 'uitleg.frigo.tekst' },
-  { icoon: 'cart-outline', kleur: '#DB6A35', titel: 'uitleg.lijst.titel', tekst: 'uitleg.lijst.tekst' },
+  { icoon: 'archive-outline', kleur: PALET.petrol, titel: 'uitleg.frigo.titel', tekst: 'uitleg.frigo.tekst' },
+  { icoon: 'cart-outline', kleur: PALET.oranje, titel: 'uitleg.lijst.titel', tekst: 'uitleg.lijst.tekst' },
   // WEEK-321: de tab Gerechten in de plaats van Scan; scannen staat nu in de uitleg van de boodschappenlijst.
-  { icoon: 'book-outline', kleur: '#16736F', titel: 'uitleg.gerechten.titel', tekst: 'uitleg.gerechten.tekst' },
-  { icoon: 'leaf-outline', kleur: '#6B8F2A', titel: 'uitleg.seizoen.titel', tekst: 'uitleg.seizoen.tekst' },
-  { icoon: 'storefront-outline', kleur: '#B5562A', titel: 'uitleg.winkels.titel', tekst: 'uitleg.winkels.tekst' },
+  { icoon: 'book-outline', kleur: PALET.petrol, titel: 'uitleg.gerechten.titel', tekst: 'uitleg.gerechten.tekst' },
+  { icoon: 'leaf-outline', kleur: PALET.oranje, titel: 'uitleg.seizoen.titel', tekst: 'uitleg.seizoen.tekst' },
+  { icoon: 'storefront-outline', kleur: PALET.petrol, titel: 'uitleg.winkels.titel', tekst: 'uitleg.winkels.tekst' },
 ];
 
 /** WEEK-289: waar je heen gaat op de uitlegschermen: een ander scherm, terug naar de start of verder naar aanmelden. */

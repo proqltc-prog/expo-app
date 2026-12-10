@@ -1,6 +1,7 @@
+import { PALET } from '@/lib/thema';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-const KLEUR = '#16736F';
+const KLEUR = PALET.petrol;
 
 /** Keuzeknoppen (chips); enkelvoudig of meervoudig, afhankelijk van hoe de aanroeper `gekozen` bijhoudt. */
 export function Chips<T extends string | number>({ opties, gekozen, label, onWissel }: {

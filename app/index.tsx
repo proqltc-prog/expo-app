@@ -1,3 +1,4 @@
+import { PALET, SOORT_KLEUR } from '@/lib/thema';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -47,17 +48,16 @@ import { kooktijdNaarDb, stijlNaarDb } from '@/lib/planner/brug';
 import { KOOKTIJD_BEREIK, KooktijdCode } from '@/lib/kooktijd';
 import { alleDagenAfgerond, bevestigPlanDag, magDagVerwijderen, magDagWijzigen, magZelfKiezen, blokkadeNieuwPlan, openBevestigdeDagen, planZonderHoeveelheden, zichtbaarWeekmenu } from '@/lib/planner/dagBevestigen';
 
-const PETROL = '#16736F';
-const PETROL_ZACHT = '#D8F0EE';
+const PETROL = PALET.petrol;
+const PETROL_ZACHT = PALET.petrolZacht;
 // WEEK-376: dezelfde goudkleur als de sterren (src/ui/sterrenVraag.tsx).
-const GOUD = '#f5a623';
-const ORANJE = '#DB6A35';
-const ORANJE_ZACHT = '#FCE6DA';
-const PAPIER = '#F5F9F8';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E4E8E1';
-const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88e5', vlees: '#e53935' };
+const GOUD = PALET.ster;
+const ORANJE = PALET.oranje;
+const ORANJE_ZACHT = PALET.oranjeZacht;
+const PAPIER = PALET.papier;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
 
 // Vaste vertaalsleutels per keuze: TypeScript controleert ze zo mee.
 // WEEK-199: de kooktijd toont het tijdsbestek erbij ("Gemiddeld (31–45 min)"), met de grenzen uit src/lib/kooktijd.ts.
@@ -549,7 +549,7 @@ export default function Weekplanning() {
             <Switch
               value={!!keuzes.enkelVegetarisch}
               onValueChange={zetVegetarisch}
-              trackColor={{ true: PETROL, false: '#C9CFC7' }}
+              trackColor={{ true: PETROL, false: PALET.randDonker }}
               thumbColor="#fff"
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -850,18 +850,18 @@ const s = StyleSheet.create({
   tegelAan: { borderColor: PETROL, borderWidth: 2.5 },
   tegelTekst: { padding: 10, fontWeight: '700', color: INKT },
   tegelTekstAan: { color: PETROL },
-  melding: { backgroundColor: ORANJE_ZACHT, color: '#7a3a06', borderRadius: 10, padding: 10, fontSize: 13 },
+  melding: { backgroundColor: ORANJE_ZACHT, color: PALET.oranjeTekst, borderRadius: 10, padding: 10, fontSize: 13 },
   leeg: { color: MUTED, textAlign: 'center', marginTop: 8 },
   // WEEK-261/262
-  infoVak: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#E6F1F3', borderRadius: 10, padding: 10 },
+  infoVak: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: PALET.petrolZacht, borderRadius: 10, padding: 10 },
   infoTekst: { flex: 1, color: PETROL, fontSize: 13, lineHeight: 18 },
   kaart: { backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: LIJN },
   kaartBevestigd: { borderColor: PETROL, borderWidth: 1.5 },
   statusAan: { color: PETROL, fontSize: 12, fontWeight: '700' },
-  statusWacht: { color: '#B4500A', fontSize: 12, fontWeight: '700' },
+  statusWacht: { color: PALET.oranjeTekst, fontSize: 12, fontWeight: '700' },
   kaartRij: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   kaartInhoud: { flex: 1, minWidth: 0, gap: 4 },
-  kaartGedaan: { backgroundColor: '#f3f8f5', borderColor: '#cfe3d7' },
+  kaartGedaan: { backgroundColor: PALET.papier, borderColor: PALET.rand },
   dag: { fontSize: 13, color: MUTED, fontWeight: '600' },
   // WEEK-106: dag en status onder elkaar, zodat de status niet tegen de dagnaam aan staat.
   kaartKopTekst: { flex: 1, minWidth: 0 },
@@ -875,17 +875,17 @@ const s = StyleSheet.create({
   gepland: { color: MUTED, fontSize: 12, marginTop: 2 },
   uitFrigo: { color: PETROL, fontSize: 12, marginTop: 2, fontWeight: '600' },
   ontbreekt: { backgroundColor: ORANJE_ZACHT, borderRadius: 10, padding: 10, marginTop: 8, gap: 8 },
-  ontbreektTekst: { color: '#7a3a06', fontSize: 13, fontWeight: '600' },
+  ontbreektTekst: { color: PALET.oranjeTekst, fontSize: 13, fontWeight: '600' },
   ontbreektKnoppen: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   kleineKnop: { borderWidth: 1.5, borderColor: ORANJE, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
-  kleineKnopTekst: { color: '#7a3a06', fontSize: 12, fontWeight: '700' },
+  kleineKnopTekst: { color: PALET.oranjeTekst, fontSize: 12, fontWeight: '700' },
   // WEEK-106: links uitgelijnd en binnen de kaart; bij weinig breedte schuiven ze naar de volgende regel.
   // WEEK-390: links de foto met daaronder de knoppen, twee per rij (zoals vóór WEEK-390).
   kaartLinks: { width: 96, gap: 8 },
   actieRij: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   kopIcoontjes: { flexDirection: 'row', gap: 8 },
   // Gekookt: een fijne pil onder de foto; zacht vlak, na koken gevuld.
-  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 36, width: 96, borderRadius: 18, backgroundColor: '#E6F0ED' },
+  gekooktKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, height: 36, width: 96, borderRadius: 18, backgroundColor: PALET.petrolZacht },
   gekooktKnopAan: { backgroundColor: PETROL },
   gekooktTekst: { color: PETROL, fontSize: 13, fontWeight: '700' },
   gekooktTekstAan: { color: '#fff' },
@@ -897,16 +897,16 @@ const s = StyleSheet.create({
   kaartKopRij: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   // WEEK-387: sterren van het gezin achter de kooktijd, zonder achtergrond.
   sterren: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  sterrenTekst: { color: '#9a6400', fontSize: 13, fontWeight: '700' },
+  sterrenTekst: { color: PALET.sterTekst, fontSize: 13, fontWeight: '700' },
   vensterAchtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   venster: { width: '100%', maxWidth: 400, backgroundColor: '#fff', borderRadius: 16, padding: 18, gap: 10 },
   vensterTitel: { fontSize: 17, fontWeight: '800', color: INKT },
   vensterTekst: { fontSize: 14, color: MUTED },
   vensterKnoppen: { flexDirection: 'row', gap: 10, marginTop: 6 },
   vensterKnop: { flex: 1, height: 46, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  verwijderNee: { borderColor: '#C9CFC7', backgroundColor: '#fff' },
-  verwijderNeeTekst: { color: '#444', fontSize: 15, fontWeight: '700' },
-  verwijderJa: { borderColor: '#B4472B', backgroundColor: '#B4472B' },
+  verwijderNee: { borderColor: PALET.randDonker, backgroundColor: '#fff' },
+  verwijderNeeTekst: { color: PALET.inkt, fontSize: 15, fontWeight: '700' },
+  verwijderJa: { borderColor: PALET.fout, backgroundColor: PALET.fout },
   verwijderJaTekst: { color: '#fff', fontSize: 15, fontWeight: '700' },
   tweedeKnop: { borderWidth: 1.5, borderColor: PETROL, borderRadius: 14, padding: 12, alignItems: 'center' },
   tweedeKnopTekst: { color: PETROL, fontWeight: '700', fontSize: 15 },

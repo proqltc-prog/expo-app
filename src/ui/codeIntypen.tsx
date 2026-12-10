@@ -1,4 +1,5 @@
 // WEEK-352: de cijfers van een streepjescode intypen, als de camera niet lukt of de streepjes beschadigd zijn.
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,10 +7,10 @@ import { controleerCode, type CodeFout } from '@/lib/streepjescode';
 import { useTaal } from '@/ui/taal';
 import type { Sleutel } from '@/i18n';
 
-const KLEUR = '#16736F';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const ORANJE = '#B54708';
+const KLEUR = PALET.petrol;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const ORANJE = PALET.oranjeTekst;
 
 const FOUT_TEKST: Record<CodeFout, Sleutel> = {
   leeg: 'scan.codeLeeg',
@@ -64,7 +65,7 @@ export function CodeIntypen({ zichtbaar, onCode, onSluit }: Props) {
             autoFocus
             maxLength={20}
             placeholder="5410000123456"
-            placeholderTextColor="#9AA59E"
+            placeholderTextColor={PALET.grijsLicht}
             style={[s.veld, fout ? s.veldFout : null]}
             accessibilityLabel={t('scan.intypenTitel')}
             returnKeyType="search"
@@ -90,7 +91,7 @@ const s = StyleSheet.create({
   kop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titel: { fontSize: 18, fontWeight: '700', color: INKT, flex: 1 },
   uitleg: { color: MUTED, fontSize: 14 },
-  veld: { borderWidth: 1.5, borderColor: '#CBD3CD', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, fontSize: 20, letterSpacing: 1, color: INKT },
+  veld: { borderWidth: 1.5, borderColor: PALET.randDonker, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14, fontSize: 20, letterSpacing: 1, color: INKT },
   veldFout: { borderColor: ORANJE },
   fout: { color: ORANJE, fontSize: 14, fontWeight: '600' },
   knoppen: { flexDirection: 'row', gap: 10, marginTop: 4 },

@@ -1,4 +1,4 @@
-import { IN_HUIS, IN_HUIS_ZACHT } from '@/lib/thema';
+import { PALET } from '@/lib/thema';
 import { ComponentProps, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,12 +44,12 @@ import { wijzigInHuis, zetLijstNaFrigo } from '@/opslag/lijstBijPlan';
 
 
 // Het goedgekeurde thema van het weekmenu: petrol voor acties, oranje voor aandacht, papier als achtergrond.
-const KLEUR = IN_HUIS; // WEEK-394: In huis krijgt een eigen kleur, koel blauw
-const PAPIER = '#F5F9F8';
-const ORANJE = '#DB6A35';
-const ORANJE_ZACHT = '#FCE6DA';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const KLEUR = PALET.petrol; // WEEK-395: petrol = in huis en aanklikbaar
+const PAPIER = PALET.papier;
+const ORANJE = PALET.oranje;
+const ORANJE_ZACHT = PALET.oranjeZacht;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 type IoniconNaam = ComponentProps<typeof Ionicons>['name'];
 
 export default function Frigo() {
@@ -352,7 +352,7 @@ export default function Frigo() {
             getal={overzicht.nodig}
             tekst={t('frigo.overzichtNodig')}
             kleur={KLEUREN.inHuisDonker}
-            zacht="#EAF4EE"
+            zacht={PALET.petrolZacht}
             icoon="restaurant-outline"
             aan={overzichtFilter === 'nodig'}
             onPress={overzicht.nodig ? () => setGekozenOverzicht((f) => wisselOverzichtFilter(geldigOverzichtFilter(f, overzicht), 'nodig')) : undefined}
@@ -363,7 +363,7 @@ export default function Frigo() {
             getal={overzicht.bijna}
             tekst={t('frigo.overzichtBijna')}
             kleur={overzicht.vervallen ? KLEUREN.vervallenDonker : overzicht.bijna ? KLEUREN.bijnaDonker : MUTED}
-            zacht={overzicht.vervallen ? KLEUREN.vervallenZacht : overzicht.bijna ? KLEUREN.bijnaZacht : '#EEF1EC'}
+            zacht={overzicht.vervallen ? KLEUREN.vervallenZacht : overzicht.bijna ? KLEUREN.bijnaZacht : PALET.mist}
             icoon="time-outline"
           />
         </View>
@@ -481,10 +481,10 @@ export default function Frigo() {
                   <>
                     {/* WEEK-357: ook bij een dichte afdeling zie je dat er een hoeveelheid ontbreekt. */}
                     {section.regels.some((r) => r.hoeveelheid === undefined && r.ids.some((id) => { const f = perId.get(id); return !!f && mistHoeveelheid(f); })) && (
-                      <Ionicons name="alert-circle" size={16} color="#B54708" accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
+                      <Ionicons name="alert-circle" size={16} color={PALET.oranjeTekst} accessibilityLabel={t('frigo.hoeveelheidOntbreekt')} />
                     )}
                     {/* WEEK-368: ook bij een dichte afdeling zie je dat een hoeveelheid niet logisch lijkt. */}
-                    {section.regels.some((r) => twijfelHoeveelheid(r.hoeveelheid, r.eenheid)) && <Ionicons name="help-circle" size={16} color="#B54708" />}
+                    {section.regels.some((r) => twijfelHoeveelheid(r.hoeveelheid, r.eenheid)) && <Ionicons name="help-circle" size={16} color={PALET.oranjeTekst} />}
                     {/* WEEK-378: iets vervalt bijna of is vervallen: ook zichtbaar bij een dichte groep. */}
                     {(() => {
                       const tonen = section.regels.map((r) => statusVan(r).toon);
@@ -599,12 +599,12 @@ const s = StyleSheet.create({
   vensterGerecht: { fontSize: 14, fontWeight: '400', color: MUTED },
   vensterKnoppen: { flexDirection: 'row', gap: 10, marginTop: 6 },
   vensterKnop: { flex: 1, minHeight: 46, paddingHorizontal: 8, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  vensterOk: { borderColor: '#C9CFC7', backgroundColor: '#fff' },
-  vensterOkTekst: { color: '#444', fontSize: 15, fontWeight: '700' },
+  vensterOk: { borderColor: PALET.randDonker, backgroundColor: '#fff' },
+  vensterOkTekst: { color: PALET.inkt, fontSize: 15, fontWeight: '700' },
   vensterLijst: { borderColor: ORANJE, backgroundColor: ORANJE },
   vensterLijstTekst: { color: '#fff', fontSize: 15, fontWeight: '700', textAlign: 'center' },
   uitleg: { color: MUTED },
-  ontbreekt: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, backgroundColor: '#B54708' },
+  ontbreekt: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4, paddingHorizontal: 8, borderRadius: 999, backgroundColor: PALET.oranjeTekst },
   ontbreektTekst: { color: '#fff', fontWeight: '700', fontSize: 12 },
   ticketKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 12, borderRadius: 14, borderWidth: 1.5, borderColor: KLEUR, backgroundColor: '#fff' },
   ticketKnopTekst: { color: KLEUR, fontWeight: '700', fontSize: 15 },
@@ -620,46 +620,46 @@ const s = StyleSheet.create({
   plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700' },
   scan: { width: 44, height: 44, flexShrink: 0, borderRadius: 10, borderWidth: 1.5, borderColor: KLEUR, alignItems: 'center', justifyContent: 'center' },
   teller: { color: MUTED, marginVertical: 10, fontWeight: '600' },
-  chip: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#fff' },
+  chip: { borderWidth: 1, borderColor: PALET.randDonker, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#fff' },
   chipAan: { backgroundColor: KLEUR, borderColor: KLEUR },
-  chipTekst: { color: '#444' },
+  chipTekst: { color: PALET.inkt },
   chipTekstAan: { color: '#fff', fontWeight: '600' },
   kop: { fontWeight: '800', fontSize: 15, color: INKT, marginTop: 18, marginBottom: 2 },
   groepKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kopKrimp: { flexShrink: 1 },
   groepTeller: { color: MUTED, fontWeight: '700', fontSize: 13, flexShrink: 0 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 12, marginTop: 8, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E4E8E1' },
-  itemVervallen: { borderColor: '#F1C4BE' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 12, marginTop: 8, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: PALET.rand },
+  itemVervallen: { borderColor: PALET.foutRand },
   labels: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 4 },
   overzicht: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 2 },
   groepKopRij: { flexDirection: 'row', marginTop: 14, paddingRight: 2 },
   tekstBlok: { flex: 1 },
   naam: { fontSize: 16, fontWeight: '600', color: INKT },
   sinds: { fontSize: 12, color: MUTED, marginTop: 2 },
-  hoeveelheid: { fontSize: 14, color: '#777' },
+  hoeveelheid: { fontSize: 14, color: PALET.grijs },
   potlood: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: ORANJE_ZACHT },
-  potloodRecept: { backgroundColor: IN_HUIS_ZACHT },
-  weg: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f1f1' },
-  wegTekst: { fontSize: 18, color: '#888', fontWeight: '700', lineHeight: 20 },
+  potloodRecept: { backgroundColor: PALET.petrolZacht },
+  weg: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: PALET.mist },
+  wegTekst: { fontSize: 18, color: PALET.grijs, fontWeight: '700', lineHeight: 20 },
   rijLink: { color: KLEUR, fontWeight: '600', fontSize: 13, marginBottom: 6 },
   houdbaarRij: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
   houdbaarKies: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   zonderMarge: { marginBottom: 0 },
-  houdbaar: { fontSize: 12, color: '#777', marginTop: 2 },
-  bijna: { color: ORANJE, fontWeight: '700' },
-  verlopen: { color: '#B23A05', fontWeight: '700' },
-  schakelaar: { flexDirection: 'row', backgroundColor: '#EEF1EC', borderRadius: 18, padding: 5, marginTop: 12 },
+  houdbaar: { fontSize: 12, color: PALET.grijs, marginTop: 2 },
+  bijna: { color: PALET.oranjeTekst, fontWeight: '700' },
+  verlopen: { color: PALET.oranjeTekst, fontWeight: '700' },
+  schakelaar: { flexDirection: 'row', backgroundColor: PALET.mist, borderRadius: 18, padding: 5, marginTop: 12 },
   keuze: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14 },
   keuzeAan: { backgroundColor: '#fff', shadowColor: INKT, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   ico: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   icoTekst: { fontSize: 16 },
   keuzeTekst: { color: MUTED, fontWeight: '700', fontSize: 14, flexShrink: 1 },
   keuzeTekstAan: { color: INKT },
-  tellerBlok: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, borderWidth: 1, borderColor: '#E4E8E1', alignItems: 'center', justifyContent: 'center' },
+  tellerBlok: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, borderWidth: 1, borderColor: PALET.rand, alignItems: 'center', justifyContent: 'center' },
   tellerTekst: { fontSize: 12, fontWeight: '700', color: MUTED },
   tellerTekstAan: { color: '#fff' },
   streep: { height: 3, borderRadius: 2, marginTop: 6 },
-  zoekVeld: { borderWidth: 1, borderColor: '#ddd', borderRadius: 10, paddingHorizontal: 12, height: 44, backgroundColor: '#fff', marginTop: 10 },
+  zoekVeld: { borderWidth: 1, borderColor: PALET.randDonker, borderRadius: 10, paddingHorizontal: 12, height: 44, backgroundColor: '#fff', marginTop: 10 },
   resultaten: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  leegTekst: { color: '#777' },
+  leegTekst: { color: PALET.grijs },
 });

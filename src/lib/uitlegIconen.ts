@@ -1,5 +1,6 @@
 // WEEK-384: in de uitleg achter (i) staat bij een knop hetzelfde icoon als in de app, zodat je de link meteen legt.
 // Pure gegevens: het scherm tekent elk icoon met Ionicons in de kleur hieronder (zonder kleur: de kleur van de pagina).
+import { PALET } from '@/lib/thema';
 import { KLEUREN } from '@/lib/voorraadBeeld';
 import { IN_HUIS_ICOON, SHEET_ICOON } from '@/lib/frigoSheets';
 import { BOODSCHAPPEN_ICOON, WINKEL_ICOON } from '@/lib/lijstIcoon';
@@ -11,9 +12,9 @@ export type UitlegIcoon = {
   kleur?: string;
 };
 
-const HUIS = '#C98A2E'; // het huisje van eigen gerechten (Zelf kiezen, Onze gerechten); WEEK-393: amber = ACCENT in src/ui/kleuren.ts
-const GOUD = '#f5a623'; // de sterren
-const SCAN_GROEN = '#16736F'; // de scanner naast een lijstregel en de scanpagina
+const HUIS = PALET.oranje; // het huisje van eigen gerechten (Zelf kiezen, Onze gerechten)
+const GOUD = PALET.ster; // de sterren
+const SCAN_GROEN = PALET.petrol; // de scanner naast een lijstregel en de scanpagina
 
 /** Elk icoon dat in een uitleg mag staan. De namen volgen de knoppen in de app (zie de pagina's in app/). */
 export const UITLEG_ICONEN = {

@@ -1,3 +1,4 @@
+import { PALET } from '@/lib/thema';
 import { ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { eenheidVan, IngredientCode } from '@/data/ingredienten';
@@ -8,7 +9,7 @@ import { eenheidNaam } from '@/i18n';
 import { useTaal } from '@/ui/taal';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
 
-const INKT = '#17201A';
+const INKT = PALET.inkt;
 
 type Props = {
   sheet: Sheet;
@@ -169,11 +170,11 @@ const s = StyleSheet.create({
   plus: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700' },
   plusKlein: { fontSize: 22, fontWeight: '700' },
-  leeg: { color: '#666' },
+  leeg: { color: PALET.grijs },
   lijst: { maxHeight: 260, borderRadius: 10 },
-  rij: { borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
+  rij: { borderWidth: 1, borderColor: PALET.rand, borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
   rijKop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   naam: { fontSize: 15, color: INKT, fontWeight: '600', flexShrink: 1 },
-  eenheid: { fontSize: 13, color: '#5E6B63' },
+  eenheid: { fontSize: 13, color: PALET.grijs },
   hoeveelheidRij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

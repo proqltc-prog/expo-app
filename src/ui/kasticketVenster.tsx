@@ -1,5 +1,6 @@
 // WEEK-356: een kasticket inlezen. Foto nemen of kiezen, Google Gemini leest het ticket (Supabase-functie kasticket),
 // de gebruiker kijkt de lijst na en zet alles met één tik in In huis.
+import { PALET } from '@/lib/thema';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,11 +12,11 @@ import { leesKasticketUitFoto } from '@/opslag/kasticket';
 import { kiesFoto, type FotoBron } from '@/opslag/receptFoto';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
-const ZACHT = '#D8F0EE';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const ORANJE = '#B54708';
+const KLEUR = PALET.petrol;
+const ZACHT = PALET.petrolZacht;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const ORANJE = PALET.oranjeTekst;
 
 type Stand =
   | { soort: 'kies' }
@@ -200,7 +201,7 @@ const s = StyleSheet.create({
   knopUit: { opacity: 0.45 },
   knopTekst: { color: '#fff', fontWeight: '700', fontSize: 16, flexShrink: 1, textAlign: 'center' },
   lijst: { flexGrow: 0, flexShrink: 1 },
-  rij: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 12, padding: 10, backgroundColor: '#fff' },
+  rij: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: PALET.rand, borderRadius: 12, padding: 10, backgroundColor: '#fff' },
   rijAan: { borderColor: KLEUR, backgroundColor: ZACHT },
   naam: { fontSize: 15, fontWeight: '700', color: INKT },
   tekst: { fontSize: 12, color: MUTED, marginTop: 2 },

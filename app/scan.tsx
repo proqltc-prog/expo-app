@@ -1,3 +1,4 @@
+import { PALET } from '@/lib/thema';
 import { useCallback, useRef, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -43,12 +44,12 @@ import { WebScanner, type WebScanFout } from '@/ui/webScanner';
 import { CodeIntypen } from '@/ui/codeIntypen';
 
 // Thema (WEEK-71): dezelfde kleuren als frigo en lijst. Petrol voor de hoofdacties, oranje voor afwijzen.
-const KLEUR = '#16736F';
-const PAPIER = '#F5F9F8';
-const ORANJE = '#DB6A35';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E4E8E1';
+const KLEUR = PALET.petrol;
+const PAPIER = PALET.papier;
+const ORANJE = PALET.oranje;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
 
 type Status =
   | { soort: 'scannen' }
@@ -63,7 +64,7 @@ type Status =
 // WEEK-177: de uitleg zit in de koptekst; de popup hangt in de wrapper, zodat elke weergave hem kan tonen.
 export default function Scan() {
   const { t } = useTaal();
-  const { popup } = usePaginaInfo({ pagina: 'scan', kleur: '#16736F', infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'scan', kleur: PALET.petrol, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   return (
     <>
       <ScanInhoud />
@@ -636,7 +637,7 @@ function ScanInhoud() {
 }
 
 const s = StyleSheet.create({
-  bevestiging: { position: 'absolute', top: 60, left: 16, right: 16, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
+  bevestiging: { position: 'absolute', top: 60, left: 16, right: 16, zIndex: 2, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(22,115,111,0.92)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
   bevestigingTekst: { color: '#fff', fontWeight: '700', fontSize: 14, flex: 1 },
   midden: { flex: 1, backgroundColor: PAPIER, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
   tekst: { fontSize: 16, textAlign: 'center', color: INKT },
@@ -654,7 +655,7 @@ const s = StyleSheet.create({
   knoppen: { flexDirection: 'row', gap: 10, marginTop: 16 },
   bron: { color: MUTED, fontSize: 12, marginTop: 12, textAlign: 'center' },
   historiekPlaats: { position: 'absolute', bottom: 24, left: 12, right: 12, alignItems: 'center' },
-  laatst: { alignSelf: 'stretch', backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 14, padding: 10, gap: 8 },
+  laatst: { alignSelf: 'stretch', backgroundColor: 'rgba(22,115,111,0.92)', borderRadius: 14, padding: 10, gap: 8 },
   laatstKop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   laatstTitel: { color: '#fff', fontWeight: '700', fontSize: 14 },
   laatstAlle: { color: '#fff', fontWeight: '700', fontSize: 14, textDecorationLine: 'underline' },
@@ -664,11 +665,11 @@ const s = StyleSheet.create({
   laatstUitleg: { color: '#fff', fontSize: 12, opacity: 0.9 },
   vergelijkBalk: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: KLEUR, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, marginTop: 10 },
   vergelijkBalkTekst: { flex: 1, minWidth: 0, color: '#fff', fontWeight: '700', fontSize: 14 },
-  historiekKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14 },
+  historiekKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(22,115,111,0.92)', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 14 },
   historiekTekst: { color: '#fff', fontWeight: '700', fontSize: 14 },
   // WEEK-352
   bovenKnoppen: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  bovenKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(15,107,102,0.92)', borderRadius: 22, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1.5, borderColor: 'transparent' },
+  bovenKnop: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(22,115,111,0.92)', borderRadius: 22, paddingVertical: 9, paddingHorizontal: 12, borderWidth: 1.5, borderColor: 'transparent' },
   bovenKnopAan: { backgroundColor: '#fff', borderColor: KLEUR },
   naMelding: { color: '#fff', fontSize: 15, fontWeight: '700' },
   naKnoppen: { flexDirection: 'row', gap: 8 },

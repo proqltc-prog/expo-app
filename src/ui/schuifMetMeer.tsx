@@ -1,6 +1,7 @@
 // WEEK-339: een schuifvlak dat toont dat er onderaan nog tekst volgt: een zachte overgang en een rond pijltje.
 // Tik op het pijltje om verder te schuiven. Alles zichtbaar of onderaan beland: het teken verdwijnt.
 // Nodig omdat lange tekst (zeker met grote letters op de gsm) anders zonder waarschuwing onderaan wegvalt.
+import { PALET } from '@/lib/thema';
 import { Ionicons } from '@expo/vector-icons';
 import { type ReactNode, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -19,7 +20,7 @@ type Props = {
 
 const LAGEN = [0.15, 0.35, 0.6, 0.85];
 
-export function SchuifMetMeer({ children, style, contentContainerStyle, achtergrond = '#FFFFFF', kleur, meerLabel }: Props) {
+export function SchuifMetMeer({ children, style, contentContainerStyle, achtergrond = PALET.wit, kleur, meerLabel }: Props) {
   const ref = useRef<ScrollView>(null);
   const [maat, setMaat] = useState({ y: 0, zichtbaar: 0, inhoud: 0 });
   const meer = meerOnder(maat.y, maat.zichtbaar, maat.inhoud);

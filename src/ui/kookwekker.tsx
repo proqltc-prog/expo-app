@@ -2,6 +2,7 @@
 // De wekkers staan buiten de schermen, zodat ze blijven lopen als je even naar Boodschappen of In huis gaat.
 // Signaal: een melding van het toestel met geluid (ook met het scherm uit of de app op de achtergrond) en, zolang de
 // app open is, trillen en een balk bovenaan tot je op Stop tikt. Zonder toestemming voor meldingen blijven trillen en balk.
+import { PALET } from '@/lib/thema';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
@@ -10,7 +11,7 @@ import * as Notifications from 'expo-notifications';
 import { hervat, heeftAlarm, pauzeer, startWekker, tijdLabel, werkBij, type Wekker } from '@/lib/kookwekker';
 import { useTaal } from '@/ui/taal';
 
-const ORANJE = '#DB6A35';
+const ORANJE = PALET.oranje;
 const KANAAL = 'kookwekker';
 const TRIL = [0, 700, 500, 700, 500];
 

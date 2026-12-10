@@ -1,4 +1,5 @@
 // Kalender om één datum te kiezen, bv. de houdbaarheid (WEEK-242). Tik op een dag: die is meteen gekozen.
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -6,8 +7,8 @@ import { maandCellen, maandKop, weekKoppen, kortDatum } from '@/lib/planner/datu
 import { startMaand } from '@/lib/houdbaarheid';
 import { useTaal } from '@/ui/taal';
 
-const INKT = '#17201a';
-const MUTED = '#5e6b63';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 type Props = {
   /** De huidige datum (yyyy-mm-dd), of niets. */

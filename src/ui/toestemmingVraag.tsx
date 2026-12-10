@@ -1,6 +1,7 @@
 // WEEK-359: één vraag bij het eerste openen (na het welkomstscherm): mogen de kastickets anoniem meetellen voor
 // prijsstatistieken? Opgebouwd zoals het toestemmingsscherm van Google: logo en naam, een korte uitleg, "Meer weten",
 // en twee even grote knoppen; niets vooraf gekozen. Zolang er geen antwoord is, wordt niets bewaard.
+import { PALET } from '@/lib/thema';
 import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { usePathname } from 'expo-router';
@@ -10,9 +11,9 @@ import { laadWelkomGezien } from '@/opslag/welkom';
 import { StatistiekUitleg } from '@/ui/statistiekUitleg';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const KLEUR = PALET.petrol;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 export function ToestemmingVraag() {
   const { t } = useTaal();
