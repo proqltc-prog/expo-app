@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.195.2] – 2026-12-10
+
+**Jira:** [WEEK-392](https://proqltc-1791495894841.atlassian.net/browse/WEEK-392) · **Confluence:** [WEEK-392](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35061761)
+
+### Opgelost
+- Boodschappenlijst, In huis, Zelf kiezen en Onze gerechten tonen in de webversie weer alle regels; vroeger stopten ze na de eerste 10 (een ingrediënt, de groep Dranken of gerechten ontbraken).
+- Weekmenu: na Gekookt verdwijnt "Al in huis" op de andere kaarten meteen, zonder de pagina te herladen.
 ## [0.195.1] – 2026-12-10
 
 **Jira:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/browse/WEEK-391) · **Confluence:** [WEEK-391](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/34963457)
