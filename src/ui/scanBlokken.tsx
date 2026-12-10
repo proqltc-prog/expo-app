@@ -17,7 +17,7 @@ import { useTaal } from '@/ui/taal';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E3E3DC';
-const ACCENT = '#A9472A';
+import { ACCENT_TEKST } from '@/ui/kleuren';
 const KLEUR = '#0F6B66';
 
 // Kleuren van de officiële Nutri-Score; tekst donker op de lichte vakken voor het contrast.
@@ -306,7 +306,7 @@ export function ScanBlokken({ product: p }: { product: Product }) {
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={s.additiefTekst}>
-                              <Text style={{ fontWeight: '800', color: ACCENT }}>{code} </Text>
+                              <Text style={{ fontWeight: '800', color: ACCENT_TEKST }}>{code} </Text>
                               {omschrijving ?? ''}
                             </Text>
                             <Text style={[s.euTekst, { color: stijl.tekst }]}>{t(`eu.${regel.status}`)}</Text>
@@ -385,7 +385,7 @@ const s = StyleSheet.create({
   waardeTekst: { fontSize: 13, fontWeight: '700', color: INKT },
   additievenKop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   additief: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingVertical: 4 },
-  additiefCode: { minWidth: 64, fontWeight: '800', color: ACCENT },
+  additiefCode: { minWidth: 64, fontWeight: '800', color: ACCENT_TEKST },
   additiefTekst: { flex: 1, color: INKT },
   plafond: { fontSize: 13, color: INKT, fontWeight: '600' },
   onvoldoende: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FBEBCF', borderRadius: 10, padding: 12 },

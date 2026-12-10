@@ -2,6 +2,7 @@
 // De foto komt uit de opslag van Supabase en wordt op het toestel bewaard (cachePolicy "disk"):
 // een foto die het toestel al heeft, wordt nooit opnieuw gedownload. Een nieuwe foto heeft een nieuwe naam
 // (met de Pexels-id) en wordt dus wel opgehaald.
+import { ACCENT } from '@/ui/kleuren';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -30,7 +31,7 @@ export function VlagTeken({ vlag }: { vlag: Vlag }) {
       <View style={[s.vlag, s.midden]}>
         {vlag.teken === 'olijf' && <Ionicons name="leaf" size={14} color="#5B7F2A" />}
         {/* WEEK-316: een huisje i.p.v. een hartje, zodat het niet op een favoriet lijkt. */}
-        {vlag.teken === 'gezin' && <Ionicons name="home" size={13} color="#B4472B" />}
+        {vlag.teken === 'gezin' && <Ionicons name="home" size={13} color={ACCENT} />}
         {vlag.teken === 'stokjes' && (
           <View style={s.stokjes}>
             <View style={[s.stokje, { transform: [{ rotate: '-18deg' }] }]} />

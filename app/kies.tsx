@@ -1,5 +1,5 @@
 import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
-import { ACCENT } from '@/ui/kleuren';
+import { ACCENT, ACCENT_KNOP, ACCENT_TEKST } from '@/ui/kleuren';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,7 +44,8 @@ import { SterrenFilter } from '@/ui/sterrenFilter';
 // en een filter Alle · Van de app · Ons gezin. Toevoegen en beheren gebeurt in de tab Gerechten.
 
 const KLEUR = '#2e7d4f';
-const HUIS = '#B4472B';
+// WEEK-393: het huisje van eigen gerechten in de accentkleur (amber).
+const HUIS = ACCENT;
 const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88e5', vlees: '#e53935' };
 const BRON_TEKST = { alle: 'kies.bronAlle', app: 'kies.bronApp', gezin: 'kies.tabGezin' } as const;
 
@@ -55,7 +56,7 @@ type Keuze = { id: string; naam: string; soort: Soort; minuten: number; recept: 
 
 export default function Kies() {
   const { t, taal } = useTaal();
-  const { popup } = usePaginaInfo({ pagina: 'kies', kleur: ACCENT, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'kies', kleur: ACCENT_KNOP, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const params = useLocalSearchParams<{ moment?: string; index?: string; gemaaktOp?: string; naam?: string }>();
   const moment: Moment = isMoment(params.moment) ? params.moment : 'avond';
   const index = params.index !== undefined ? Number(params.index) : undefined;
@@ -295,8 +296,8 @@ const s = StyleSheet.create({
   scherm: { flex: 1, padding: 16, gap: 12 },
   moment: { fontSize: 13, color: '#777', fontWeight: '600' },
   melding: { fontSize: 15, lineHeight: 22, color: '#333', backgroundColor: '#fff8e1', padding: 14, borderRadius: 12 },
-  geenGerecht: { borderWidth: 1.5, borderColor: '#B4472B', borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
-  geenGerechtTekst: { color: '#B4472B', fontWeight: '700', fontSize: 15 },
+  geenGerecht: { borderWidth: 1.5, borderColor: ACCENT, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
+  geenGerechtTekst: { color: ACCENT_TEKST, fontWeight: '700', fontSize: 15 },
   tabs: { flexDirection: 'row', gap: 8 },
   // WEEK-321: elke knop zo breed als zijn tekst (in het Frans is "De l’application" veel langer dan "Tous").
   tab: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', flexDirection: 'row', gap: 4, paddingVertical: 8, paddingHorizontal: 10, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: KLEUR, alignItems: 'center', justifyContent: 'center' },

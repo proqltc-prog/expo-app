@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.196.0] – 2026-12-10
+
+**Jira:** [WEEK-393](https://proqltc-1791495894841.atlassian.net/browse/WEEK-393) · **Confluence:** [WEEK-393](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35225601)
+
+### Gewijzigd
+- Accentkleur amber in plaats van terracotta: warmer en minder agressief. Geldt voor Zelf kiezen, Onze gerechten (pagina en uitleg), het huisje van eigen gerechten, de gezinsruimte en de additieven in de scan. Knoppen en kleine tekst krijgen een diepere amber, zodat ze goed leesbaar blijven.
+
 ## [0.195.2] – 2026-12-10
 
 **Jira:** [WEEK-392](https://proqltc-1791495894841.atlassian.net/browse/WEEK-392) · **Confluence:** [WEEK-392](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35061761)
