@@ -43,14 +43,14 @@ import { bewaarSterren, laadBeoordelingen } from '@/opslag/beoordelingen';
 import { sterrenNaKoken, type Beoordeling } from '@/lib/beoordeling';
 import { inTaal } from '@/lib/planner/vertaal';
 
-const PETROL = '#0F6B66';
-const PETROL_ZACHT = '#D5EDEA';
-const ORANJE = '#E8680F';
-const PAPIER = '#F8F8F4';
+const PETROL = '#16736F';
+const PETROL_ZACHT = '#D8F0EE';
+const ORANJE = '#DB6A35';
+const PAPIER = '#F5F9F8';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E4E8E1';
-const GROEN = '#2e7d4f';
+const GROEN = '#16736F';
 
 export default function Bereiding() {
   const { t, taal } = useTaal();

@@ -58,7 +58,7 @@ import { koppelingenUit, type KoppelResultaat, opzoekenTijdelijkOnbereikbaar } f
 // kiezen) en in de popup de hoeveelheid, de eenheid en de categorie invullen. Tikken op een ingrediënt opent de popup opnieuw.
 // Voor een ingrediënt uit de app liggen de eenheid en de categorie vast, zoals op de lijst en in de frigo.
 
-const KLEUR = '#2e7d4f';
+const KLEUR = '#16736F';
 /** WEEK-328: kleur voor een regel die aandacht vraagt in de melding na het inlezen. */
 const ORANJE_MELDING = '#C9500A';
 
@@ -1013,7 +1013,7 @@ const s = StyleSheet.create({
   plusTekst: { color: '#fff', fontSize: 24, fontWeight: '700', lineHeight: 28 },
   verwijder: { fontSize: 18, color: '#c62828', paddingHorizontal: 6 },
   treffer: { backgroundColor: '#f4f8f5', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
-  trefferTekst: { fontSize: 15, color: '#2e7d4f' },
+  trefferTekst: { fontSize: 15, color: '#16736F' },
   stapRij: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   stapNummer: { width: 22, paddingTop: 12, fontWeight: '700', color: '#555', textAlign: 'center' },
   stapVeld: { flex: 1, minHeight: 44 },

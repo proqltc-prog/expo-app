@@ -1,3 +1,4 @@
+import { PAPIER } from '@/lib/thema';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -34,11 +35,11 @@ import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen'
 import { andereWeergave, kiesMissieZin, lijstVoortgang, missieVolbracht, teKopen, toonGroepering, weergaveVoorSheet, ZOEKEN_STANDAARD_OPEN } from '@/lib/lijstKop';
 import { MissieVolbracht } from '@/ui/missieVolbracht';
 
-const KLEUR = '#2e7d4f';
+const KLEUR = '#16736F';
 // Het thema van de frigo en het weekmenu: petrol voor de winkels, oranje voor de boodschappen (WEEK-76).
-const PETROL = '#0F6B66';
-const ORANJE = '#E8680F';
-const ORANJE_ZACHT = '#FDE8D6';
+const PETROL = '#16736F';
+const ORANJE = '#DB6A35';
+const ORANJE_ZACHT = '#FCE6DA';
 const MIST = '#EEF1EC';
 const MUTED = '#5E6B63';
 
@@ -544,7 +545,7 @@ export default function Lijst() {
                     accessibilityRole="button"
                     accessibilityLabel={t('lijst.scanProduct')}
                   >
-                    <Ionicons name={SCANNER_ICOON as IoniconNaam} size={20} color="#2e7d4f" />
+                    <Ionicons name={SCANNER_ICOON as IoniconNaam} size={20} color="#16736F" />
                   </Pressable>
                 )}
               </Pressable>
@@ -565,7 +566,7 @@ export default function Lijst() {
 }
 
 const s = StyleSheet.create({
-  scherm: { flex: 1, paddingHorizontal: 16 },
+  scherm: { flex: 1, paddingHorizontal: 16, backgroundColor: PAPIER }, // WEEK-394: zelfde achtergrond als de andere tabbladen
   // WEEK-286: compacter, zodat de producten meer plaats krijgen.
   hoofdSchakelaar: { flexDirection: 'row', backgroundColor: MIST, borderRadius: 12, padding: 3, marginTop: 6 },
   hoofdTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 10 },

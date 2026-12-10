@@ -12,7 +12,7 @@ import type { Beoordeling } from '@/lib/beoordeling';
 /** Na een ster sluit het venster vanzelf na zoveel milliseconden. */
 const SLUIT_NA_MS = 2000;
 const GOUD = '#f5a623';
-const PETROL = '#0F6B66';
+const PETROL = '#16736F';
 
 type Props = {
   /** Naam van het gerecht; undefined = venster dicht. */

@@ -10,7 +10,7 @@ import * as Notifications from 'expo-notifications';
 import { hervat, heeftAlarm, pauzeer, startWekker, tijdLabel, werkBij, type Wekker } from '@/lib/kookwekker';
 import { useTaal } from '@/ui/taal';
 
-const ORANJE = '#E8680F';
+const ORANJE = '#DB6A35';
 const KANAAL = 'kookwekker';
 const TRIL = [0, 700, 500, 700, 500];
 

@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.197.0] – 2026-12-10
+
+### Verbeterd
+- **WEEK-394** – Nieuw kleurthema "Trend 2027": elk tabblad een eigen kleur, met een zacht gekleurde kopbalk en een gekleurd actief tabblad. Weekmenu blauwgroen (naar Pantone 2027 Aqua Splash), Boodschappen persimmon, In huis koel blauw, Onze gerechten amber. De indeling blijft gelijk; alle kleuren getest op leesbaarheid.
+  - Jira: [WEEK-394](https://proqltc-1791495894841.atlassian.net/browse/WEEK-394)
+  - Confluence: [WEEK-394 – Kleurthema "Trend 2027"](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35422209)
+
 ## [0.196.0] – 2026-12-10
 
 **Jira:** [WEEK-393](https://proqltc-1791495894841.atlassian.net/browse/WEEK-393) · **Confluence:** [WEEK-393](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/35225601)

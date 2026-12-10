@@ -8,8 +8,8 @@ import { isProfielIngesteld } from '@/lib/profiel';
 import { bestemmingNaAanmelden, ROUTE_WELKOM } from '@/lib/welkom';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
-const PAPIER = '#F8F8F4';
+const KLEUR = '#16736F';
+const PAPIER = '#F5F9F8';
 const MUTED = '#5E6B63';
 /** Hoe lang de tussenpagina op de aanmelding wacht (de gebruiker kiest intussen een account in de browser). */
 const MAX_WACHTEN_MS = 120_000;

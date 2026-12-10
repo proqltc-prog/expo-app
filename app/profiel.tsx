@@ -39,8 +39,8 @@ import { WELKOM_FOTO } from '@/ui/welkomFotos';
 import { VELD } from '@/ui/invoerStijl';
 
 // WEEK-289: zelfde huisstijl als de startpagina en Aan de slag (petrol, oranje accent, warme crème).
-const KLEUR = '#0F6B66';
-const KLEUR_ZACHT = '#D5EDEA';
+const KLEUR = '#16736F';
+const KLEUR_ZACHT = '#D8F0EE';
 const ORANJE = '#E8710A';
 const PAPIER = '#FBF6EE';
 const INKT = '#17201A';
@@ -382,7 +382,7 @@ export default function ProfielScherm() {
                 setStatistiek(nieuw);
                 void zetToestemming(nieuw);
               }}
-              trackColor={{ true: '#0F6B66', false: '#C9CFC7' }}
+              trackColor={{ true: '#16736F', false: '#C9CFC7' }}
               thumbColor="#fff"
               accessibilityLabel={t('statistiek.profielSchakelaar')}
             />

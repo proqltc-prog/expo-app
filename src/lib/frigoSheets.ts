@@ -2,6 +2,7 @@
 // - Planner-frigo: ingrediënten uit de catalogus (zoekbaar). Enkel deze tellen mee bij het weekmenu.
 // - Losse producten: vrije invoer en scanner. Tellen niet mee bij het weekmenu; de gebruiker beheert ze zelf.
 // De app verwijdert nooit automatisch iets uit een van beide sheets.
+import { BOODSCHAPPEN, BOODSCHAPPEN_ZACHT, IN_HUIS, IN_HUIS_ZACHT } from '@/lib/thema';
 import { afdelingVan, dbCodeVan, eenheidVan, ingredientenLijstVersie, ingredientNaam, INGREDIENT_CODES, IngredientCode, WINKELNAMEN } from '@/data/ingredienten';
 import type { Afdeling } from '@/data/ingredienten';
 import { TALEN, Taal } from '@/i18n';
@@ -89,12 +90,12 @@ export function inCatalogus(naam: string): IngredientCode | undefined {
 export type Sheet = 'planner' | 'los';
 
 /**
- * Accentkleuren per sheet (WEEK-75): planner-frigo petrol, losse producten oranje.
+ * Accentkleuren per sheet (WEEK-75): planner-frigo blauw van In huis (WEEK-394), losse producten oranje.
  * Het goedgekeurde thema van het weekmenu; zo zijn de twee sheets in één oogopslag te onderscheiden.
  */
 export const SHEET_THEMA: Record<Sheet, { accent: string; accentZacht: string }> = {
-  planner: { accent: '#0F6B66', accentZacht: '#D5EDEA' },
-  los: { accent: '#E8680F', accentZacht: '#FDE8D6' },
+  planner: { accent: IN_HUIS, accentZacht: IN_HUIS_ZACHT }, // WEEK-394: blauw van In huis
+  los: { accent: BOODSCHAPPEN, accentZacht: BOODSCHAPPEN_ZACHT },
 };
 
 export function sheetThema(sheet: Sheet): { accent: string; accentZacht: string } {

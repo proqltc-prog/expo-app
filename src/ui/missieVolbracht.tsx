@@ -41,7 +41,7 @@ const s = StyleSheet.create({
   kaart: { width: '100%', maxWidth: 360, backgroundColor: '#fff', borderRadius: 28, paddingTop: 22, paddingBottom: 24, paddingHorizontal: 24, alignItems: 'center', gap: 10 },
   titel: { fontSize: 26, fontWeight: '900', color: '#17201A', textAlign: 'center' },
   badge: { backgroundColor: '#E6F3F1', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 },
-  badgeTekst: { color: '#0F6B66', fontWeight: '800', fontSize: 15 },
+  badgeTekst: { color: '#16736F', fontWeight: '800', fontSize: 15 },
   zin: { fontSize: 17, color: '#17201A', textAlign: 'center', lineHeight: 24 },
   sluit: { marginTop: 4, fontSize: 13, color: '#5E6B63', fontWeight: '600' },
 });

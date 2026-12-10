@@ -9,14 +9,14 @@ import { WEEKDAGEN, type DagCode, type PlanDag } from './planner/types';
 
 // ── Kleurtaal ────────────────────────────────────────────────────────────────
 
-/** Oranje = nog kopen; groen = in huis; rood = vervallen. Overal dezelfde tinten. */
+/** Oranje = nog kopen; blauw = in huis (WEEK-394, was groen); rood = vervallen. Overal dezelfde tinten. */
 export const KLEUREN = {
-  kopen: '#E8680F',
-  kopenZacht: '#FDE8D6',
+  kopen: '#DB6A35',
+  kopenZacht: '#FCE6DA',
   kopenDonker: '#9A3F05',
-  inHuis: '#1F8A5B',
-  inHuisZacht: '#DFF3E8',
-  inHuisDonker: '#14573A',
+  inHuis: '#3468B5', // WEEK-394: blauw, de kleur van In huis
+  inHuisZacht: '#E0EAF8',
+  inHuisDonker: '#1F4580',
   bijna: '#D97706',
   bijnaZacht: '#FDF0D5',
   bijnaDonker: '#8A4B03',

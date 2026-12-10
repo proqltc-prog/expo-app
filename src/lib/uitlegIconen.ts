@@ -13,7 +13,7 @@ export type UitlegIcoon = {
 
 const HUIS = '#C98A2E'; // het huisje van eigen gerechten (Zelf kiezen, Onze gerechten); WEEK-393: amber = ACCENT in src/ui/kleuren.ts
 const GOUD = '#f5a623'; // de sterren
-const SCAN_GROEN = '#2e7d4f'; // de scanner naast een lijstregel en de scanpagina
+const SCAN_GROEN = '#16736F'; // de scanner naast een lijstregel en de scanpagina
 
 /** Elk icoon dat in een uitleg mag staan. De namen volgen de knoppen in de app (zie de pagina's in app/). */
 export const UITLEG_ICONEN = {

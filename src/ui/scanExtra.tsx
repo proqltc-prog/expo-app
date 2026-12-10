@@ -9,8 +9,8 @@ import { wisselKeuze, type HistoriekItem } from '@/lib/scanHistoriek';
 import { telWinst, vergelijk, type VergelijkRij, type VergelijkSleutel } from '@/lib/vergelijk';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
-const PAPIER = '#F8F8F4';
+const KLEUR = '#16736F';
+const PAPIER = '#F5F9F8';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E3E3DC';

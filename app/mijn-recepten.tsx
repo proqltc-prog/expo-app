@@ -19,7 +19,7 @@ import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
 // WEEK-321: dit is de tab "Onze gerechten" (in de plaats van Scan). Zelfde opbouw als In huis en Boodschappen:
 // lichte achtergrond, één rij met uitleg en icoon, de zoekbalk, witte kaartjes. Terracotta + huisje = de gerechten van het gezin.
 
-const PAPIER = '#F8F8F4';
+const PAPIER = '#F5F9F8';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const RAND = '#E4E8E1';

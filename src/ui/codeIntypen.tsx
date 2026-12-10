@@ -6,7 +6,7 @@ import { controleerCode, type CodeFout } from '@/lib/streepjescode';
 import { useTaal } from '@/ui/taal';
 import type { Sleutel } from '@/i18n';
 
-const KLEUR = '#0F6B66';
+const KLEUR = '#16736F';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const ORANJE = '#B54708';

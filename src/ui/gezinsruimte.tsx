@@ -37,7 +37,7 @@ import { useTaal } from '@/ui/taal';
 import { aangemeldAls, meldAanMetGoogle } from '@/opslag/aanmelden';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD, VELD_FOUT } from '@/ui/invoerStijl';
 
-const KLEUR = '#2e7d4f';
+const KLEUR = '#16736F';
 const GEVAAR = '#c62828';
 
 // WEEK-104: het gezin krijgt een standaardnaam (GEZINSNAAM_STANDAARD); getoond wordt hij vertaald (WEEK-243).
@@ -521,7 +521,7 @@ const s = StyleSheet.create({
   actieKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderWidth: 1, borderColor: '#f1c4c4', borderRadius: 10, paddingHorizontal: 12 },
   verlaatTekst: { color: GEVAAR, fontWeight: '600', flexShrink: 1 },
   annuleerKnop: { alignItems: 'center', padding: 8 },
-  vraagAccount: { gap: 10, borderWidth: 1, borderColor: '#D5DBD3', borderRadius: 10, padding: 12, backgroundColor: '#F8F8F4' },
+  vraagAccount: { gap: 10, borderWidth: 1, borderColor: '#D5DBD3', borderRadius: 10, padding: 12, backgroundColor: '#F5F9F8' },
   knopLijn: { borderWidth: 1.5, borderColor: ACCENT, borderRadius: 12, padding: 12, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
   knopLijnTekst: { color: ACCENT_TEKST, fontWeight: '700', fontSize: 16 },
   bevestig: { gap: 10, borderWidth: 1, borderColor: '#f1c4c4', borderRadius: 10, padding: 12 },
