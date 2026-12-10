@@ -1,6 +1,7 @@
 // Bereiding (WEEK-81): de voorbereidingsstappen van een bevestigd gerecht, om te raadplegen tijdens het koken.
 // WEEK-327: modern: één kaart per stap (vegen of tikken op de rand), een stappenbalk bovenaan, sluiten met ✕,
 // en na de laatste stap een ✓ met de vraag of het gerecht op "gekookt" mag.
+import { PALET } from '@/lib/thema';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Modal,
@@ -43,14 +44,14 @@ import { bewaarSterren, laadBeoordelingen } from '@/opslag/beoordelingen';
 import { sterrenNaKoken, type Beoordeling } from '@/lib/beoordeling';
 import { inTaal } from '@/lib/planner/vertaal';
 
-const PETROL = '#16736F';
-const PETROL_ZACHT = '#D8F0EE';
-const ORANJE = '#DB6A35';
-const PAPIER = '#F5F9F8';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E4E8E1';
-const GROEN = '#16736F';
+const PETROL = PALET.petrol;
+const PETROL_ZACHT = PALET.petrolZacht;
+const ORANJE = PALET.oranje;
+const PAPIER = PALET.papier;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
+const GROEN = PALET.petrol;
 
 export default function Bereiding() {
   const { t, taal } = useTaal();
@@ -509,7 +510,7 @@ const s = StyleSheet.create({
   segmentHuidig: { backgroundColor: ORANJE },
   sluit: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: LIJN },
   titelRij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  teller: { fontSize: 13, fontWeight: '800', color: ORANJE, letterSpacing: 0.4 },
+  teller: { fontSize: 13, fontWeight: '800', color: PALET.oranjeTekst, letterSpacing: 0.4 },
   titel: { fontSize: 22, fontWeight: '800', color: INKT, lineHeight: 27 },
   chip: { fontSize: 12, fontWeight: '700', color: PETROL, backgroundColor: PETROL_ZACHT, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 9, overflow: 'hidden' },
   pager: { flex: 1 },

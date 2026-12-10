@@ -1,6 +1,7 @@
-// WEEK-378: Boodschappen en In huis visueler. Eén kleurtaal (oranje = nog kopen, groen = in huis), een eigen icoon en
+// WEEK-378: Boodschappen en In huis visueler. Eén kleurtaal (oranje = nog kopen, petrol = in huis), een eigen icoon en
 // kleur per categorie, voortgang, wat al in huis ligt bij een product op de lijst, en per product in huis een bolletje
 // met label (nodig voor het weekmenu, bijna vervallen, vervallen). Pure logica zonder React Native.
+import { PALET } from '@/lib/thema';
 import type { Afdeling } from '@/data/ingredienten';
 import { omrekenVoor, pastBij, teltVoorIngredient, teltVoorRecepten, verdeelFrigo, type FrigoItem } from './frigo';
 import { itemsUitPlan } from './lijst';
@@ -9,37 +10,37 @@ import { WEEKDAGEN, type DagCode, type PlanDag } from './planner/types';
 
 // ── Kleurtaal ────────────────────────────────────────────────────────────────
 
-/** Oranje = nog kopen; blauw = in huis (WEEK-394, was groen); rood = vervallen. Overal dezelfde tinten. */
+/** WEEK-395: petrol = in huis; oranje = nog kopen of bijna vervallen; rood (signaal) = vervallen. */
 export const KLEUREN = {
-  kopen: '#DB6A35',
-  kopenZacht: '#FCE6DA',
-  kopenDonker: '#9A3F05',
-  inHuis: '#3468B5', // WEEK-394: blauw, de kleur van In huis
-  inHuisZacht: '#E0EAF8',
-  inHuisDonker: '#1F4580',
-  bijna: '#D97706',
-  bijnaZacht: '#FDF0D5',
-  bijnaDonker: '#8A4B03',
-  vervallen: '#C2362B',
-  vervallenZacht: '#FBE4E1',
-  vervallenDonker: '#7F1D16',
-  neutraal: '#9AA39D',
-  neutraalZacht: '#EEF1EC',
+  kopen: PALET.oranje,
+  kopenZacht: PALET.oranjeZacht,
+  kopenDonker: PALET.oranjeTekst,
+  inHuis: PALET.petrol,
+  inHuisZacht: PALET.petrolZacht,
+  inHuisDonker: PALET.petrolDonker,
+  bijna: PALET.oranje,
+  bijnaZacht: PALET.oranjeZacht,
+  bijnaDonker: PALET.oranjeTekst,
+  vervallen: PALET.fout,
+  vervallenZacht: PALET.foutZacht,
+  vervallenDonker: PALET.foutDonker,
+  neutraal: PALET.grijsLicht,
+  neutraalZacht: PALET.mist,
 } as const;
 
-/** Een eigen icoon (MaterialCommunityIcons, herkenbare voeding) en zachte kleur per winkelafdeling. */
+/** Een eigen icoon (MaterialCommunityIcons, herkenbare voeding) per winkelafdeling; WEEK-395: allemaal in petrol. */
 export type AfdelingStijl = { icoon: string; kleur: string; zacht: string };
 
 const AFDELING_STIJL: Record<Afdeling | 'overig', AfdelingStijl> = {
-  'groenten-fruit': { icoon: 'food-apple-outline', kleur: '#3F7D20', zacht: '#E7F3DC' },
-  'vlees-vis': { icoon: 'food-drumstick-outline', kleur: '#B4472B', zacht: '#FBE6DF' },
-  'zuivel-eieren': { icoon: 'cheese', kleur: '#2F6FA6', zacht: '#E2EEF8' },
-  brood: { icoon: 'bread-slice-outline', kleur: '#9A6400', zacht: '#FBEFD6' },
-  'droge-voeding': { icoon: 'pasta', kleur: '#8A5A2B', zacht: '#F4EADF' },
-  'conserven-sauzen': { icoon: 'bottle-tonic-outline', kleur: '#7A3E8E', zacht: '#F1E5F5' },
-  diepvries: { icoon: 'snowflake', kleur: '#1E7F93', zacht: '#DDF1F5' },
-  dranken: { icoon: 'bottle-soda-outline', kleur: '#6D4AA8', zacht: '#ECE6F7' },
-  overig: { icoon: 'tag-outline', kleur: '#5E6B63', zacht: '#EEF1EC' },
+  'groenten-fruit': { icoon: 'food-apple-outline', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  'vlees-vis': { icoon: 'food-drumstick-outline', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  'zuivel-eieren': { icoon: 'cheese', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  brood: { icoon: 'bread-slice-outline', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  'droge-voeding': { icoon: 'pasta', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  'conserven-sauzen': { icoon: 'bottle-tonic-outline', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  diepvries: { icoon: 'snowflake', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  dranken: { icoon: 'bottle-soda-outline', kleur: PALET.petrol, zacht: PALET.petrolZacht },
+  overig: { icoon: 'tag-outline', kleur: PALET.grijs, zacht: PALET.mist },
 };
 
 /** De stijl van een afdeling; een onbekende of ontbrekende afdeling krijgt de stijl van "overig". */
@@ -47,8 +48,8 @@ export function afdelingStijl(afdeling: string | undefined): AfdelingStijl {
   return afdeling && Object.prototype.hasOwnProperty.call(AFDELING_STIJL, afdeling) ? AFDELING_STIJL[afdeling as Afdeling] : AFDELING_STIJL.overig;
 }
 
-/** De stijl van een gerecht op de lijst (per gerecht gegroepeerd): de kleur van "nog kopen". */
-export const GERECHT_STIJL: AfdelingStijl = { icoon: 'silverware-fork-knife', kleur: KLEUREN.kopen, zacht: KLEUREN.kopenZacht };
+/** De stijl van een gerecht op de lijst (per gerecht gegroepeerd); WEEK-395: in petrol, zoals de afdelingen. */
+export const GERECHT_STIJL: AfdelingStijl = { icoon: 'silverware-fork-knife', kleur: PALET.petrol, zacht: PALET.petrolZacht };
 
 // ── Voortgang ────────────────────────────────────────────────────────────────
 
@@ -212,7 +213,7 @@ export function toonKleur(toon: InHuisToon): { kleur: string; zacht: string; tek
     case 'nodig':
       return { kleur: KLEUREN.inHuis, zacht: KLEUREN.inHuisZacht, tekst: KLEUREN.inHuisDonker };
     default:
-      return { kleur: KLEUREN.neutraal, zacht: KLEUREN.neutraalZacht, tekst: '#4A554E' };
+      return { kleur: KLEUREN.neutraal, zacht: KLEUREN.neutraalZacht, tekst: PALET.grijs };
   }
 }
 

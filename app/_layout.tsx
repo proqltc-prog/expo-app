@@ -15,15 +15,19 @@ import { ROUTE_WELKOM, welkomNodig } from '@/lib/welkom';
 import { gaatNaarMenu, sluitAppOp, terugBestemming } from '@/lib/terugknop';
 import { IN_HUIS_ICOON } from '@/lib/frigoSheets';
 import { KookwekkerAlarm } from '@/ui/kookwekker';
-import { HOOFD, TAB_KLEUREN } from '@/lib/thema';
+import { PALET } from '@/lib/thema';
 
-const KLEUR = HOOFD;
+const KLEUR = PALET.petrol;
 
-// WEEK-394: elk tabblad een eigen kleur: de kopbalk in een zachte tint, het actieve tabblad in de kleur zelf.
-function tabKleur(naam: keyof typeof TAB_KLEUREN) {
-  const { kleur, zacht } = TAB_KLEUREN[naam];
-  return { headerStyle: { backgroundColor: zacht }, headerShadowVisible: false, tabBarActiveTintColor: kleur, tabBarActiveBackgroundColor: zacht };
-}
+// WEEK-395: elk tabblad dezelfde drie kleuren: titel en actief tabblad in petrol, de kopbalk loopt over in de pagina.
+const TAB_STIJL = {
+  headerStyle: { backgroundColor: PALET.papier },
+  sceneStyle: { backgroundColor: PALET.papier },
+  headerTintColor: KLEUR,
+  headerShadowVisible: false,
+  tabBarActiveTintColor: KLEUR,
+  tabBarActiveBackgroundColor: PALET.petrolZacht,
+} as const;
 
 /** Instellingen (WEEK-39): taal en gezinsruimte, bereikbaar via een icoon op het menu. Licht op zolang het gezin niet ingesteld is (WEEK-268). */
 function InstellingenKnop() {
@@ -59,7 +63,7 @@ function TabBladen({ startNaam }: { startNaam: 'index' | 'welkom' }) {
     <Tabs
       initialRouteName="index"
       screenOptions={{
-        tabBarActiveTintColor: KLEUR,
+        ...TAB_STIJL,
         headerTitleStyle: { fontWeight: '700' },
       }}
     >
@@ -67,11 +71,11 @@ function TabBladen({ startNaam }: { startNaam: 'index' | 'welkom' }) {
       <Tabs.Screen name="welkom" options={{ headerShown: false, tabBarStyle: { display: 'none' }, href: null }} />
       {/* Tussenpagina na aanmelden met Google (WEEK-231): zonder tabbalk en koptekst. */}
       <Tabs.Screen name="aangemeld" options={{ headerShown: false, tabBarStyle: { display: 'none' }, href: null }} />
-      <Tabs.Screen name="index" options={{ ...tabKleur('index'), tabBarIcon: ({ color, size }) => <Ionicons name="restaurant-outline" size={size} color={color} />, title: t('tab.menu.titel'), tabBarLabel: t('tab.menu'), headerRight: () => <InstellingenKnop /> }} />
-      <Tabs.Screen name="lijst" options={{ ...tabKleur('lijst'), tabBarIcon: ({ color, size }) => <Ionicons name="cart-outline" size={size} color={color} />, title: t('tab.lijst.titel'), tabBarLabel: t('tab.lijst') }} />
-      <Tabs.Screen name="frigo" options={{ ...tabKleur('frigo'), tabBarIcon: ({ color, size }) => <Ionicons name={IN_HUIS_ICOON} size={size} color={color} />, title: t('tab.frigo.titel'), tabBarLabel: t('tab.frigo') }} />
+      <Tabs.Screen name="index" options={{ tabBarIcon: ({ color, size }) => <Ionicons name="restaurant-outline" size={size} color={color} />, title: t('tab.menu.titel'), tabBarLabel: t('tab.menu'), headerRight: () => <InstellingenKnop /> }} />
+      <Tabs.Screen name="lijst" options={{ tabBarIcon: ({ color, size }) => <Ionicons name="cart-outline" size={size} color={color} />, title: t('tab.lijst.titel'), tabBarLabel: t('tab.lijst') }} />
+      <Tabs.Screen name="frigo" options={{ tabBarIcon: ({ color, size }) => <Ionicons name={IN_HUIS_ICOON} size={size} color={color} />, title: t('tab.frigo.titel'), tabBarLabel: t('tab.frigo') }} />
       {/* WEEK-321: de eigen gerechten hebben een eigen tab, in de plaats van Scan. */}
-      <Tabs.Screen name="mijn-recepten" options={{ ...tabKleur('mijn-recepten'), tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={color} />, title: t('mijn.titel'), tabBarLabel: t('tab.gerechten') }} />
+      <Tabs.Screen name="mijn-recepten" options={{ tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" size={size} color={color} />, title: t('mijn.titel'), tabBarLabel: t('tab.gerechten') }} />
       {/* WEEK-321: scannen gebeurt vanuit Boodschappen en In huis; het scanscherm heeft geen eigen tab meer. */}
       <Tabs.Screen name="scan" options={{ title: t('tab.scan.titel'), href: null, headerLeft: () => <ScanKopTerug /> }} />
       {/* Gezinsprofiel (WEEK-39): geen eigen tabblad meer, bereikbaar via het instellingen-icoon. */}

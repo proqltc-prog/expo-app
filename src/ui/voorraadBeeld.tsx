@@ -1,5 +1,6 @@
 // WEEK-378: gedeelde bouwstenen voor Boodschappen en In huis: categorie-icoon, voortgangsbalk, geanimeerd vinkvak,
-// groepkop met teller en statuslabel. De kleuren komen uit src/lib/voorraadBeeld.ts (oranje = kopen, groen = in huis).
+// groepkop met teller en statuslabel. De kleuren komen uit src/lib/voorraadBeeld.ts (oranje = nog kopen, petrol = in huis).
+import { PALET } from '@/lib/thema';
 import { ComponentProps, ReactNode, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -8,8 +9,8 @@ import { KLEUREN, toonKleur, type AfdelingStijl, type InHuisToon, type Voortgang
 type McNaam = ComponentProps<typeof MaterialCommunityIcons>['name'];
 type IonNaam = ComponentProps<typeof Ionicons>['name'];
 const NATIEF = Platform.OS !== 'web';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 /** Rond-vierkant icoon in de kleur van de categorie. `ion`: een Ionicons-naam (lijstcategorieën); anders MaterialCommunityIcons. */
 export function GroepIcoon({ stijl, ion, grootte = 30, achtergrond }: { stijl: AfdelingStijl; ion?: string; grootte?: number; achtergrond?: string }) {
@@ -21,7 +22,7 @@ export function GroepIcoon({ stijl, ion, grootte = 30, achtergrond }: { stijl: A
   );
 }
 
-/** Voortgangsbalk "12 van 43 gekocht": groeit vloeiend mee; helemaal gekocht wordt hij groen. */
+/** Voortgangsbalk "12 van 43 gekocht": groeit vloeiend mee; helemaal gekocht wordt hij petrol. */
 export function VoortgangBalk({ v, tekst, klaarTekst, onder }: { v: Voortgang; tekst: string; klaarTekst: string; onder?: ReactNode }) {
   const breedte = useRef(new Animated.Value(v.fractie)).current;
   useEffect(() => {
@@ -46,7 +47,7 @@ export function VoortgangBalk({ v, tekst, klaarTekst, onder }: { v: Voortgang; t
   );
 }
 
-/** Vinkvak: oranje rand = nog kopen; afgevinkt wordt het groen (in huis) met een korte veer-animatie. */
+/** Vinkvak: grijze rand = nog kopen; afgevinkt wordt het petrol (in huis) met een korte veer-animatie. */
 export function VinkVak({ aan, grootte = 24 }: { aan: boolean; grootte?: number }) {
   const schaal = useRef(new Animated.Value(1)).current;
   const eerste = useRef(true);
@@ -66,7 +67,7 @@ export function VinkVak({ aan, grootte = 24 }: { aan: boolean; grootte?: number 
       style={[
         s.vink,
         { width: grootte, height: grootte, borderRadius: grootte * 0.28, transform: [{ scale: schaal }] },
-        aan ? { backgroundColor: KLEUREN.inHuis, borderColor: KLEUREN.inHuis } : { borderColor: KLEUREN.kopen },
+        aan ? { backgroundColor: KLEUREN.inHuis, borderColor: KLEUREN.inHuis } : { borderColor: PALET.grijsLicht },
       ]}
     >
       {aan && <Ionicons name="checkmark" size={grootte * 0.72} color="#fff" />}
@@ -182,7 +183,7 @@ const s = StyleSheet.create({
   balkBlok: { flex: 1, minWidth: 0, gap: 5 },
   balkTekstRij: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   balkTekst: { fontSize: 13, fontWeight: '700', color: INKT, flexShrink: 1 },
-  balkSpoor: { height: 8, borderRadius: 4, backgroundColor: '#ECEFEA', overflow: 'hidden' },
+  balkSpoor: { height: 8, borderRadius: 4, backgroundColor: PALET.rand, overflow: 'hidden' },
   balkVulling: { height: 8, borderRadius: 4 },
   vink: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', flexShrink: 0 },
   kop: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingLeft: 8, paddingRight: 10, borderRadius: 14 },

@@ -1,3 +1,4 @@
+import { PALET } from '@/lib/thema';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import type { Toestemming } from '@/lib/prijsstatistiek';
@@ -38,13 +39,13 @@ import { heroHoogte } from '@/lib/welkomFotos';
 import { WELKOM_FOTO } from '@/ui/welkomFotos';
 import { VELD } from '@/ui/invoerStijl';
 
-// WEEK-289: zelfde huisstijl als de startpagina en Aan de slag (petrol, oranje accent, warme crème).
-const KLEUR = '#16736F';
-const KLEUR_ZACHT = '#D8F0EE';
-const ORANJE = '#E8710A';
-const PAPIER = '#FBF6EE';
-const INKT = '#17201A';
-const ZACHTE_RAND = '#EDE3D3';
+// WEEK-289: zelfde huisstijl als de startpagina en Aan de slag (petrol, oranje accent, wit-groen).
+const KLEUR = PALET.petrol;
+const KLEUR_ZACHT = PALET.petrolZacht;
+const ORANJE = PALET.oranje;
+const PAPIER = PALET.papier;
+const INKT = PALET.inkt;
+const ZACHTE_RAND = PALET.rand;
 
 const FOUT_MAX: Record<ProfielFout, number | undefined> = {
   volwassenen: MAX_VOLWASSENEN,
@@ -230,10 +231,10 @@ export default function ProfielScherm() {
   return (
     <ScrollView style={s.scherm} contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       {popup}
-      {/* WEEK-289: sfeerfoto bovenaan (het gezin samen aan het werk) die zacht overloopt in de crème; de kop ligt erover. */}
+      {/* WEEK-289: sfeerfoto bovenaan (het gezin samen aan het werk) die zacht overloopt in de achtergrond; de kop ligt erover. */}
       <View style={[s.hero, { height: Math.round(heroHoogte(schermHoogte) * 0.75) }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Image source={WELKOM_FOTO.huishouden} style={s.vulFoto} resizeMode="cover" />
-        <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(251,246,238,0)', PAPIER]} locations={[0, 0.35, 0.75, 1]} style={StyleSheet.absoluteFill} />
+        <Image source={WELKOM_FOTO.huishouden} style={[s.vulFoto, s.heroRand]} resizeMode="cover" />
+        <LinearGradient colors={['rgba(23,32,26,0.30)', 'rgba(23,32,26,0)', 'rgba(245,249,248,0)', PAPIER]} locations={[0, 0.35, 0.75, 0.98]} style={StyleSheet.absoluteFill} />
       </View>
       <View style={s.kopBlok}>
         <View style={s.badge}>
@@ -382,7 +383,7 @@ export default function ProfielScherm() {
                 setStatistiek(nieuw);
                 void zetToestemming(nieuw);
               }}
-              trackColor={{ true: '#16736F', false: '#C9CFC7' }}
+              trackColor={{ true: PALET.petrol, false: PALET.randDonker }}
               thumbColor="#fff"
               accessibilityLabel={t('statistiek.profielSchakelaar')}
             />
@@ -408,24 +409,26 @@ const s = StyleSheet.create({
   scherm: { backgroundColor: PAPIER },
   container: { paddingBottom: 40 },
   vulFoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  hero: { width: '100%', overflow: 'hidden', backgroundColor: KLEUR_ZACHT },
+  // WEEK-395: de foto stopt net voor de rand, zodat er onder het verloop geen dun lijntje overblijft.
+  heroRand: { height: '99%' },
+  hero: { width: '100%', overflow: 'hidden', backgroundColor: PAPIER },
   kopBlok: { alignItems: 'center', gap: 8, paddingHorizontal: 24, marginTop: -34 },
-  badge: { width: 66, height: 66, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6, shadowColor: '#3A2A12', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  badge: { width: 66, height: 66, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6, shadowColor: PALET.inkt, shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   titel: { fontSize: 32, fontWeight: '900', color: INKT, textAlign: 'center', lineHeight: 37, letterSpacing: -0.8 },
   scheiding: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
-  scheidingLijn: { width: 44, height: 1.5, borderRadius: 1, backgroundColor: '#E6D8C2' },
-  intro: { fontSize: 17, color: '#3E4A43', textAlign: 'center', maxWidth: 340, lineHeight: 25, fontWeight: '500' },
+  scheidingLijn: { width: 44, height: 1.5, borderRadius: 1, backgroundColor: PALET.randDonker },
+  intro: { fontSize: 17, color: PALET.grijs, textAlign: 'center', maxWidth: 340, lineHeight: 25, fontWeight: '500' },
   blokken: { paddingHorizontal: 16, gap: 12, marginTop: 24 },
-  kop: { fontWeight: '700', fontSize: 15, color: '#333', marginTop: 10 },
+  kop: { fontWeight: '700', fontSize: 15, color: PALET.inkt, marginTop: 10 },
   deelKop: { fontSize: 15, fontWeight: '800', color: INKT, paddingHorizontal: 4, marginTop: 2 },
   deelScheiding: { height: 1, backgroundColor: ZACHTE_RAND, marginVertical: 4 },
   kaart: { backgroundColor: '#fff', borderRadius: 14, padding: 4, gap: 12 },
   rij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { fontSize: 16 },
-  waarom: { backgroundColor: '#F4EFE6', borderRadius: 14, padding: 14, gap: 6 },
+  waarom: { backgroundColor: PALET.mist, borderRadius: 14, padding: 14, gap: 6 },
   waromInBlok: { marginTop: 12 },
-  waromKop: { fontWeight: '700', fontSize: 15, color: '#333' },
-  totaal: { color: '#777', fontSize: 13 },
+  waromKop: { fontWeight: '700', fontSize: 15, color: PALET.inkt },
+  totaal: { color: PALET.grijs, fontSize: 13 },
   taalRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   vinkje: { color: KLEUR, fontWeight: '800', fontSize: 16 },
   teller: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -436,16 +439,16 @@ const s = StyleSheet.create({
   // WEEK-329: het gewone invoerveld van de app (src/ui/invoerStijl).
   veld: { ...VELD },
   rijVelden: { flexDirection: 'row', gap: 8 },
-  hint: { color: '#777', fontSize: 13 },
-  info: { backgroundColor: '#F4EFE6', borderRadius: 12, padding: 12, gap: 4 },
-  fout: { color: '#c62828' },
+  hint: { color: PALET.grijs, fontSize: 13 },
+  info: { backgroundColor: PALET.mist, borderRadius: 12, padding: 12, gap: 4 },
+  fout: { color: PALET.fout },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1.5, borderColor: KLEUR, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 6, minHeight: 36, justifyContent: 'center' },
   chipActief: { backgroundColor: KLEUR },
   chipTekst: { color: KLEUR, fontWeight: '600' },
   chipTekstActief: { color: '#fff' },
   afmeldKnop: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderWidth: 1.5, borderColor: KLEUR, borderRadius: 18, paddingHorizontal: 14, minHeight: 40 },
-  verwijderLink: { color: '#5E6B63', fontSize: 13, textDecorationLine: 'underline', marginTop: 4 },
+  verwijderLink: { color: PALET.grijs, fontSize: 13, textDecorationLine: 'underline', marginTop: 4 },
   knop: { backgroundColor: KLEUR, borderRadius: 16, paddingVertical: 17, alignItems: 'center', marginTop: 12 },
   knopTekst: { color: '#fff', fontWeight: '700', fontSize: 17 },
 });

@@ -1,4 +1,4 @@
-import { PAPIER } from '@/lib/thema';
+import { PALET } from '@/lib/thema';
 import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -35,13 +35,11 @@ import { laadLosVoorstellen, onthoudLosVoorstel } from '@/opslag/losVoorstellen'
 import { andereWeergave, kiesMissieZin, lijstVoortgang, missieVolbracht, teKopen, toonGroepering, weergaveVoorSheet, ZOEKEN_STANDAARD_OPEN } from '@/lib/lijstKop';
 import { MissieVolbracht } from '@/ui/missieVolbracht';
 
-const KLEUR = '#16736F';
+const KLEUR = PALET.petrol;
 // Het thema van de frigo en het weekmenu: petrol voor de winkels, oranje voor de boodschappen (WEEK-76).
-const PETROL = '#16736F';
-const ORANJE = '#DB6A35';
-const ORANJE_ZACHT = '#FCE6DA';
-const MIST = '#EEF1EC';
-const MUTED = '#5E6B63';
+const PETROL = PALET.petrol;
+const MIST = PALET.mist;
+const MUTED = PALET.grijs;
 
 type Hoofd = 'winkels' | 'boodschappen';
 type IoniconNaam = ComponentProps<typeof Ionicons>['name'];
@@ -70,7 +68,7 @@ function GerechtRegel({ lijst, frigo, dag, recept }: { lijst: LijstItem[]; frigo
 export default function Lijst() {
   const { t, tn, taal } = useTaal();
   // WEEK-177: uitleg via een infoknop rechtsboven in de koptekst; de tekst geldt voor beide tabbladen.
-  const { popup } = usePaginaInfo({ pagina: 'lijst', kleur: ORANJE, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'lijst', kleur: PETROL, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [items, setItems] = useState<LijstItem[]>([]);
   // WEEK-327: Missie volbracht. doorGebruiker: enkel na een eigen vinkje (niet bij openen of een wijziging van het gezin).
   const [missie, setMissie] = useState<{ aantal: number; zin: number } | null>(null);
@@ -280,7 +278,7 @@ export default function Lijst() {
 
   // WEEK-286: één compacte regel (teller, groepering, zoekicoon) die mee scrolt; het zoekveld klapt open onder de regel.
   // WEEK-378: één kleurtaal: op de boodschappenlijst is alles oranje (nog kopen).
-  const accent = KLEUREN.kopen;
+  const accent = PETROL; // WEEK-395: petrol = aanklikbaar; oranje telt wat nog te kopen is
   const tabVoortgang = maakVoortgang(open, totaal);
   const gezinRegel = gezin ? (
     <Text style={[s.gedeeld, status === 'offline' && s.offline]} numberOfLines={1}>
@@ -319,7 +317,7 @@ export default function Lijst() {
           <IcoonKnop
             naam={(weergave === 'recept' ? 'restaurant-outline' : 'grid-outline') as IoniconNaam}
             label={t('lijst.groepWissel', { huidig: t(weergave === 'recept' ? 'lijst.perRecept' : 'lijst.perCategorie') })}
-            kleur={ORANJE}
+            kleur={PETROL}
             onPress={() => kiesWeergave(andereWeergave(weergave))}
           />
         )}
@@ -342,7 +340,7 @@ export default function Lijst() {
         <ProductInvoer
           sheet={sheet}
           accent={accent}
-          accentZacht={KLEUREN.kopenZacht}
+          accentZacht={PALET.petrolZacht}
           staatOp={(code) => staatOpLijst(items, code)}
           onReceptKies={voegReceptToe}
           onLosPlus={openNieuwLos}
@@ -357,7 +355,7 @@ export default function Lijst() {
 
   const hoofdTabs = (['winkels', 'boodschappen'] as const).map((h) => {
     const aan = hoofd === h;
-    const kleur = h === 'winkels' ? PETROL : ORANJE;
+    const kleur = PETROL;
     return (
       <Pressable
         key={h}
@@ -463,7 +461,7 @@ export default function Lijst() {
               );
             }}
             renderItem={({ item }) => {
-              // WEEK-378: ligt er al iets van in huis? Dan in het groen onder de naam.
+              // WEEK-378: ligt er al iets van in huis? Dan in petrol onder de naam.
               const eerste = perId.get(item.ids[0]);
               const inHuis = alInHuisVoorRegel(
                 { naam: eerste?.naam ?? item.naam, code: eerste?.code, eenheid: item.eenheid, afgevinkt: item.afgevinkt, ids: item.ids },
@@ -545,7 +543,7 @@ export default function Lijst() {
                     accessibilityRole="button"
                     accessibilityLabel={t('lijst.scanProduct')}
                   >
-                    <Ionicons name={SCANNER_ICOON as IoniconNaam} size={20} color="#16736F" />
+                    <Ionicons name={SCANNER_ICOON as IoniconNaam} size={20} color={PALET.petrol} />
                   </Pressable>
                 )}
               </Pressable>
@@ -556,7 +554,7 @@ export default function Lijst() {
           />
           {zichtbaar.some((i) => i.afgevinkt) && (
             <Pressable style={s.wis} onPress={() => wijzig((huidig) => huidig.filter((i) => !i.afgevinkt))}>
-              <Text style={{ color: ORANJE, fontWeight: '600' }}>{t('lijst.wissen')}</Text>
+              <Text style={{ color: PALET.oranjeTekst, fontWeight: '600' }}>{t('lijst.wissen')}</Text>
             </Pressable>
           )}
         </>
@@ -566,51 +564,51 @@ export default function Lijst() {
 }
 
 const s = StyleSheet.create({
-  scherm: { flex: 1, paddingHorizontal: 16, backgroundColor: PAPIER }, // WEEK-394: zelfde achtergrond als de andere tabbladen
+  scherm: { flex: 1, paddingHorizontal: 16, backgroundColor: PALET.papier }, // WEEK-394: zelfde achtergrond als de andere tabbladen
   // WEEK-286: compacter, zodat de producten meer plaats krijgen.
   hoofdSchakelaar: { flexDirection: 'row', backgroundColor: MIST, borderRadius: 12, padding: 3, marginTop: 6 },
   hoofdTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 6, borderRadius: 10 },
-  hoofdTabAan: { backgroundColor: '#fff', shadowColor: '#17201A', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  hoofdTabAan: { backgroundColor: '#fff', shadowColor: PALET.inkt, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   hoofdTekst: { color: MUTED, fontWeight: '700', fontSize: 14, flexShrink: 1 },
-  tabTeller: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, borderWidth: 1, borderColor: '#E4E8E1', alignItems: 'center', justifyContent: 'center' },
+  tabTeller: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, borderWidth: 1, borderColor: PALET.rand, alignItems: 'center', justifyContent: 'center' },
   gereedschap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, paddingRight: 2 },
   tellerBlok: { flex: 1, minWidth: 0 },
-  tellerRegel: { color: '#555', fontSize: 14 },
-  groepKnop: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 10, backgroundColor: ORANJE_ZACHT, flexShrink: 0 },
-  groepKnopTekst: { color: ORANJE, fontWeight: '700', fontSize: 13 },
+  tellerRegel: { color: PALET.grijs, fontSize: 14 },
+  groepKnop: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 10, backgroundColor: PALET.petrolZacht, flexShrink: 0 },
+  groepKnopTekst: { color: PETROL, fontWeight: '700', fontSize: 13 },
   tellerTekst: { fontSize: 12, fontWeight: '700', color: MUTED },
   // WEEK-176: de pillen mogen op een smal scherm onder elkaar komen in plaats van af te snijden.
   groepering: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  pil: { borderRadius: 999, paddingVertical: 7, paddingHorizontal: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E4E8E1' },
-  pilAan: { backgroundColor: ORANJE_ZACHT, borderColor: 'transparent' },
-  pilTekst: { color: '#17201A', fontWeight: '600', fontSize: 14 },
-  pilTekstAan: { color: ORANJE },
-  scanKnop: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#eef6f1', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  pil: { borderRadius: 999, paddingVertical: 7, paddingHorizontal: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: PALET.rand },
+  pilAan: { backgroundColor: PALET.petrolZacht, borderColor: 'transparent' },
+  pilTekst: { color: PALET.inkt, fontWeight: '600', fontSize: 14 },
+  pilTekstAan: { color: PETROL },
+  scanKnop: { width: 38, height: 38, borderRadius: 19, backgroundColor: PALET.petrolZacht, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
   scanKnopTekst: { fontSize: 17 },
   streep: { height: 3, borderRadius: 2, marginTop: 6 },
   actieGroep: { flexDirection: 'row', alignItems: 'center', gap: 0, flexShrink: 0 },
   actieKnop: { width: 26, height: 30, alignItems: 'center', justifyContent: 'center' },
   gedeeld: { color: KLEUR, fontSize: 12, marginTop: 2 },
-  offline: { color: '#7a5b00' },
+  offline: { color: PALET.oranjeTekst },
   gekocht: { fontSize: 12, color: KLEUR, marginTop: 2 },
-  kop: { fontWeight: '700', fontSize: 14, color: '#444', marginTop: 14, marginBottom: 4 },
+  kop: { fontWeight: '700', fontSize: 14, color: PALET.inkt, marginTop: 14, marginBottom: 4 },
   // WEEK-378: rechts wat ruimte, zodat het vinkvak nooit onder een schuifbalk of buiten beeld valt.
   sectieRij: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 4, paddingLeft: 2, paddingRight: 6 },
   sectieVink: { padding: 2 },
   inHuisRij: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3, alignSelf: 'flex-start', backgroundColor: KLEUREN.inHuisZacht, borderRadius: 999, paddingVertical: 1, paddingHorizontal: 7 },
   inHuisTekst: { fontSize: 12, fontWeight: '600', color: KLEUREN.inHuisDonker, flexShrink: 1 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 4, paddingRight: 6 },
-  vinkje: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: ORANJE, alignItems: 'center', justifyContent: 'center' },
-  vinkjeAan: { backgroundColor: ORANJE },
+  vinkje: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: PALET.grijsLicht, alignItems: 'center', justifyContent: 'center' },
+  vinkjeAan: { borderColor: PETROL, backgroundColor: PETROL },
   vinkjeTekst: { color: '#fff', fontWeight: '700' },
   tekstBlok: { flex: 1 },
   naam: { fontSize: 16 },
-  recepten: { fontSize: 12, color: '#999', marginTop: 2 },
-  hoeveelheid: { fontSize: 14, color: '#777' },
-  doorgehaald: { textDecorationLine: 'line-through', color: '#aaa' },
+  recepten: { fontSize: 12, color: PALET.grijs, marginTop: 2 },
+  hoeveelheid: { fontSize: 14, color: PALET.grijs },
+  doorgehaald: { textDecorationLine: 'line-through', color: PALET.grijsLicht },
   wis: { alignItems: 'center', padding: 12 },
-  gerecht: { backgroundColor: '#f4faf6', borderRadius: 10, padding: 10, gap: 4, marginBottom: 6 },
+  gerecht: { backgroundColor: PALET.papier, borderRadius: 10, padding: 10, gap: 4, marginBottom: 6 },
   gerechtTitel: { fontWeight: '700', fontSize: 13, color: KLEUR },
-  gerechtTekst: { fontSize: 13, color: '#444' },
-  gerechtKlein: { fontSize: 12, color: '#888' },
+  gerechtTekst: { fontSize: 13, color: PALET.inkt },
+  gerechtKlein: { fontSize: 12, color: PALET.grijs },
 });

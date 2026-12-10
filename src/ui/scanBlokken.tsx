@@ -1,6 +1,7 @@
 // Het resultaat van een gescand product (WEEK-220): Nutri-Score en NOVA (WEEK-299: geen eigen score meer),
 // de voedingstabel gegroepeerd in plus- en minpunten, en de additieven (ingeklapt, met EU-waarschuwing: WEEK-224).
 // Gedeeld door het scanscherm en de productdetails in de frigo.
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,11 +15,10 @@ import { beoordeelIngredienten, novaRedenTekst } from '@/lib/ingredienten';
 import { voedingstabel, type Beoordeling, type Grens, type RijSleutel, type TabelRij } from '@/lib/voedingstabel';
 import { useTaal } from '@/ui/taal';
 
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const LIJN = '#E3E3DC';
-import { ACCENT_TEKST } from '@/ui/kleuren';
-const KLEUR = '#16736F';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const LIJN = PALET.rand;
+const KLEUR = PALET.petrol;
 
 // Kleuren van de officiële Nutri-Score; tekst donker op de lichte vakken voor het contrast.
 const NUTRI: { letter: string; bg: string; tekst: string }[] = [
@@ -40,7 +40,7 @@ const STIJL: Record<Beoordeling, { icoon: keyof typeof Ionicons.glyphMap; bg: st
   goed: { icoon: 'checkmark', bg: '#DCEFE3', tekst: '#1D5A38' },
   gemiddeld: { icoon: 'remove', bg: '#FBEBCF', tekst: '#7A4A06' },
   teVeel: { icoon: 'arrow-up', bg: '#F8DCD3', tekst: '#8A2C14' },
-  info: { icoon: 'information', bg: '#EEEEE8', tekst: MUTED },
+  info: { icoon: 'information', bg: PALET.mist, tekst: MUTED },
 };
 
 // Additieven waar de EU-wet iets over zegt (WEEK-224): rood = niet meer toegelaten, oranje = verplichte waarschuwing.
@@ -258,7 +258,7 @@ export function ScanBlokken({ product: p }: { product: Product }) {
                     const kleur = i.oordeel.soort === 'positief' ? STIJL.goed : i.oordeel.soort === 'negatief' ? STIJL.teVeel : null;
                     return (
                       <View key={`${i.id}-${n}`} style={s.ingredient}>
-                        <View style={[s.ingredientIcoon, { backgroundColor: kleur?.bg ?? '#EEEEE8' }]}>
+                        <View style={[s.ingredientIcoon, { backgroundColor: kleur?.bg ?? PALET.mist }]}>
                           <Ionicons name={i.oordeel.soort === 'positief' ? 'checkmark' : i.oordeel.soort === 'negatief' ? 'close' : 'remove'} size={14} color={kleur?.tekst ?? MUTED} />
                         </View>
                         <Text style={s.additiefTekst}>
@@ -306,7 +306,7 @@ export function ScanBlokken({ product: p }: { product: Product }) {
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={s.additiefTekst}>
-                              <Text style={{ fontWeight: '800', color: ACCENT_TEKST }}>{code} </Text>
+                              <Text style={{ fontWeight: '800', color: PALET.oranjeTekst }}>{code} </Text>
                               {omschrijving ?? ''}
                             </Text>
                             <Text style={[s.euTekst, { color: stijl.tekst }]}>{t(`eu.${regel.status}`)}</Text>
@@ -385,7 +385,7 @@ const s = StyleSheet.create({
   waardeTekst: { fontSize: 13, fontWeight: '700', color: INKT },
   additievenKop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   additief: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingVertical: 4 },
-  additiefCode: { minWidth: 64, fontWeight: '800', color: ACCENT_TEKST },
+  additiefCode: { minWidth: 64, fontWeight: '800', color: PALET.oranjeTekst },
   additiefTekst: { flex: 1, color: INKT },
   plafond: { fontSize: 13, color: INKT, fontWeight: '600' },
   onvoldoende: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FBEBCF', borderRadius: 10, padding: 12 },
@@ -393,7 +393,7 @@ const s = StyleSheet.create({
   onvoldoendeTekst: { fontSize: 13, lineHeight: 19, color: '#7A4A06' },
   efsa: { marginTop: 3, gap: 2 },
   efsaTekst: { fontSize: 12, lineHeight: 17, color: '#7A4A06' },
-  efsaLink: { fontSize: 12, fontWeight: '700', color: '#1D5A38', textDecorationLine: 'underline' },
+  efsaLink: { fontSize: 12, fontWeight: '700', color: PALET.petrol, textDecorationLine: 'underline' },
   euBalk: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, paddingVertical: 7, paddingHorizontal: 10 },
   euBalkTekst: { flex: 1, fontSize: 13, fontWeight: '600' },
   euAdditief: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 8, padding: 10 },

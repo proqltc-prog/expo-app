@@ -1,6 +1,7 @@
 // WEEK-328: de illustraties voor een feestelijk moment (eigen tekeningen, SVG via expo-image; geen extra module).
 // "tas": Missie volbracht op de boodschappenlijst; "pan": Proficiat na de bereiding (met zacht bewegende stoom).
 // De tekening springt zacht in beeld en er twinkelen enkele glinsters rond.
+import { PALET } from '@/lib/thema';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
@@ -14,9 +15,9 @@ const native = Platform.OS !== 'web';
 
 /** Waar de glinsters staan (fractie van de grootte) en hun kleur. */
 const GLINSTERS = [
-  { x: 0.04, y: 0.12, kleur: '#F2B705', grootte: 0.13, vertraging: 0 },
-  { x: 0.84, y: 0.02, kleur: '#DB6A35', grootte: 0.1, vertraging: 350 },
-  { x: 0.88, y: 0.72, kleur: '#F2B705', grootte: 0.09, vertraging: 700 },
+  { x: 0.04, y: 0.12, kleur: PALET.ster, grootte: 0.13, vertraging: 0 },
+  { x: 0.84, y: 0.02, kleur: PALET.oranje, grootte: 0.1, vertraging: 350 },
+  { x: 0.88, y: 0.72, kleur: PALET.ster, grootte: 0.09, vertraging: 700 },
 ];
 
 export function Feestbeeld({ soort, grootte = 180, zichtbaar = true }: { soort: 'tas' | 'pan'; grootte?: number; zichtbaar?: boolean }) {

@@ -1,15 +1,16 @@
 // WEEK-377: sterrenfilter in Zelf kiezen. Een warm, goudkleurig paneel met vijf sterren.
 // Standaard staat geen enkele ster aan (alle gerechten). Tik op ster n: gerechten met minstens n sterren; de sterren
 // tot n veren één voor één op. Nog eens op dezelfde ster (of op het kruisje): filter uit.
+import { PALET } from '@/lib/thema';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { gevuldTot, tikSter, type MinSterren } from '@/lib/sterrenFilter';
 
-const GOUD = '#f5a623';
-const GOUD_DONKER = '#9a6400';
-const ZACHT = '#FFF7E6';
-const RAND = '#F2D49B';
+const GOUD = PALET.ster;
+const GOUD_DONKER = PALET.sterTekst;
+const ZACHT = PALET.sterZacht;
+const RAND = PALET.sterRand;
 const NATIEF = Platform.OS !== 'web';
 
 type Props = {
@@ -75,7 +76,7 @@ export function SterrenFilter({ min, onWijzig, aantal, heeftScores, t }: Props) 
               accessibilityLabel={min === n ? t('kies.sterrenUit') : t('kies.sterrenLabel', { n })}
             >
               <Animated.View style={{ transform: [{ scale: v }] }}>
-                <Ionicons name={aan ? 'star' : 'star-outline'} size={27} color={aan ? GOUD : '#d9b36c'} />
+                <Ionicons name={aan ? 'star' : 'star-outline'} size={27} color={aan ? GOUD : PALET.sterRand} />
               </Animated.View>
             </Pressable>
           );
@@ -103,11 +104,11 @@ const s = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 10,
   },
-  paneelAan: { borderColor: GOUD, backgroundColor: '#FFF1D2' },
+  paneelAan: { borderColor: GOUD, backgroundColor: PALET.sterZacht },
   tekst: { flex: 1, minWidth: 0 },
   titel: { fontSize: 13, fontWeight: '800', color: GOUD_DONKER, letterSpacing: 0.2 },
   statusRij: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  status: { flexShrink: 1, fontSize: 12, color: '#8a6a35' },
+  status: { flexShrink: 1, fontSize: 12, color: PALET.sterTekst },
   statusAan: { color: GOUD_DONKER, fontWeight: '700' },
   teller: { minWidth: 22, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: GOUD, alignItems: 'center', justifyContent: 'center' },
   tellerTekst: { color: '#fff', fontSize: 12, fontWeight: '800' },

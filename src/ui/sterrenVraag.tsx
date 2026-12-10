@@ -4,6 +4,7 @@
 // Na een ster: "Bedankt!" en het venster sluit vanzelf na 2 seconden.
 // WEEK-387: ook om bestaande sterren (van het gezin) aan te passen, vanaf de kaart. Dan staan ze al ingevuld en sluit het
 // venster pas vanzelf na een nieuwe tik; tot dan staat er Sluiten (in plaats van Later).
+import { PALET } from '@/lib/thema';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -11,8 +12,8 @@ import type { Beoordeling } from '@/lib/beoordeling';
 
 /** Na een ster sluit het venster vanzelf na zoveel milliseconden. */
 const SLUIT_NA_MS = 2000;
-const GOUD = '#f5a623';
-const PETROL = '#16736F';
+const GOUD = PALET.ster;
+const PETROL = PALET.petrol;
 
 type Props = {
   /** Naam van het gerecht; undefined = venster dicht. */
@@ -78,8 +79,8 @@ export function SterrenVraag({ naam, beoordeling, t, onSterren, onSluit }: Props
 const s = StyleSheet.create({
   achtergrond: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   venster: { backgroundColor: '#fff', borderRadius: 16, padding: 20, width: '100%', maxWidth: 380, alignItems: 'center', gap: 10 },
-  titel: { fontSize: 18, fontWeight: '700', color: '#222' },
-  naam: { fontSize: 15, color: '#555', textAlign: 'center' },
+  titel: { fontSize: 18, fontWeight: '700', color: PALET.inkt },
+  naam: { fontSize: 15, color: PALET.grijs, textAlign: 'center' },
   sterren: { flexDirection: 'row', marginVertical: 4 },
   ster: { paddingHorizontal: 3 },
   bedankt: { fontSize: 16, fontWeight: '700', color: PETROL, minHeight: 44, textAlignVertical: 'center', marginTop: 6 },

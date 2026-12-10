@@ -1,3 +1,4 @@
+import { PALET } from '@/lib/thema';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { AFDELINGEN, Afdeling } from '@/data/ingredienten';
@@ -11,9 +12,9 @@ import { useTaal } from '@/ui/taal';
 import { popupHoogte } from '@/lib/popupHoogte';
 import { VELD, VELD_FOUT } from '@/ui/invoerStijl';
 
-const ORANJE = '#DB6A35';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const ORANJE = PALET.oranje;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 /** Wat de popup toont en met welke startwaarden (WEEK-182). Eén popup voor frigo en lijst. */
 export type PopupOpties = {
@@ -216,18 +217,18 @@ const s = StyleSheet.create({
   // WEEK-329: het gewone invoerveld van de app (src/ui/invoerStijl).
   veld: { ...VELD, width: '100%' },
   veldFout: { ...VELD_FOUT },
-  fout: { color: '#B23A05', fontSize: 13 },
+  fout: { color: PALET.oranjeTekst, fontSize: 13 },
   rij: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#ccc', borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
-  chipTekst: { color: '#444' },
+  chip: { borderWidth: 1, borderColor: PALET.randDonker, borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
+  chipTekst: { color: PALET.inkt },
   chipTekstAan: { color: '#fff', fontWeight: '700' },
   datumRij: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   datumKnop: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, height: 44, backgroundColor: '#fff' },
   datumTekst: { color: INKT, fontSize: 15 },
   datumLeeg: { color: MUTED },
-  knoppen: { flexDirection: 'row', gap: 10, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#EEF1EC', marginTop: 4 },
+  knoppen: { flexDirection: 'row', gap: 10, paddingTop: 12, borderTopWidth: 1, borderTopColor: PALET.mist, marginTop: 4 },
   knop: { flex: 1, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  knopLicht: { borderWidth: 1, borderColor: '#ccc', backgroundColor: '#fff' },
-  knopLichtTekst: { color: '#444', fontWeight: '700' },
+  knopLicht: { borderWidth: 1, borderColor: PALET.randDonker, backgroundColor: '#fff' },
+  knopLichtTekst: { color: PALET.inkt, fontWeight: '700' },
   knopTekst: { color: '#fff', fontWeight: '700' },
 });

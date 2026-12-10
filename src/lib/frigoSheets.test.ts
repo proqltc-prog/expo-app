@@ -130,7 +130,7 @@ describe('niets verdwijnt automatisch (regressie)', () => {
 
 describe('sheetkleuren (WEEK-75)', () => {
   test('planner-frigo is petrol en losse producten oranje', () => {
-    assert.equal(sheetThema('planner').accent, '#3468B5'); // WEEK-394: blauw van In huis
+    assert.equal(sheetThema('planner').accent, '#16736F'); // WEEK-395: petrol
     assert.equal(sheetThema('los').accent, '#DB6A35'); // WEEK-394: persimmon
   });
   test('de twee sheets hebben verschillende accentkleuren', () => {

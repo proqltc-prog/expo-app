@@ -2,6 +2,7 @@
 // gerecht, Mijn recepten, Nieuw recept, Bereiding, Gezinsprofiel), op de camera van de scanner en in het aanmeldscherm.
 // Met `pad` gaat ze naar een vast pad in de app (zie terugVoor), nooit met de geschiedenis van de browser (WEEK-218);
 // met `onPress` doet ze wat het scherm zelf vraagt (bv. een stap terug in het welkomstscherm).
+import { PALET } from '@/lib/thema';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { router, useGlobalSearchParams } from 'expo-router';
@@ -20,7 +21,7 @@ export const ROND_ICOON = 22;
 export function TerugKnop({
   pad,
   onPress,
-  kleur = '#17201A',
+  kleur = PALET.inkt,
   style,
 }: {
   pad?: string;

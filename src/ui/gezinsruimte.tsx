@@ -1,4 +1,4 @@
-import { ACCENT, ACCENT_KNOP, ACCENT_TEKST } from '@/ui/kleuren';
+import { PALET } from '@/lib/thema';
 // Blok "Gezinsruimte" op het tabblad Gezin (WEEK-8): een gezinsruimte maken, lid worden met een code,
 // de code delen, de leden zien en de gezinsruimte verlaten.
 // WEEK-174: het Google-blok is hier weg; aanmelden gebeurt bij het starten van de app.
@@ -37,8 +37,8 @@ import { useTaal } from '@/ui/taal';
 import { aangemeldAls, meldAanMetGoogle } from '@/opslag/aanmelden';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD, VELD_FOUT } from '@/ui/invoerStijl';
 
-const KLEUR = '#16736F';
-const GEVAAR = '#c62828';
+const KLEUR = PALET.petrol;
+const GEVAAR = PALET.fout;
 
 // WEEK-104: het gezin krijgt een standaardnaam (GEZINSNAAM_STANDAARD); getoond wordt hij vertaald (WEEK-243).
 
@@ -407,7 +407,7 @@ export function GezinsRuimte({ kopTonen = true }: { kopTonen?: boolean } = {}) {
                 accessibilityState={{ expanded: uitlegOpen }}
                 hitSlop={8}
               >
-                <Ionicons name={uitlegOpen ? 'information-circle' : 'information-circle-outline'} size={22} color={ACCENT} />
+                <Ionicons name={uitlegOpen ? 'information-circle' : 'information-circle-outline'} size={22} color={PALET.oranje} />
               </Pressable>
             </View>
             {uitlegOpen && (
@@ -478,17 +478,17 @@ export function GezinsRuimte({ kopTonen = true }: { kopTonen?: boolean } = {}) {
 
 const s = StyleSheet.create({
   // WEEK-282/283
-  beheerderLabel: { backgroundColor: '#E3F2E9', color: '#1F6B3A', fontSize: 12, fontWeight: '700', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
-  naamMelding: { backgroundColor: '#FFF4E5', color: '#7a3a06', borderRadius: 10, padding: 10, fontSize: 13 },
-  kop: { fontWeight: '700', fontSize: 15, color: '#333', marginTop: 10 },
-  kaart: { backgroundColor: '#fff', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#e5e5e5', gap: 14 },
+  beheerderLabel: { backgroundColor: PALET.petrolZacht, color: PALET.petrol, fontSize: 12, fontWeight: '700', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },
+  naamMelding: { backgroundColor: PALET.oranjeZacht, color: PALET.oranjeTekst, borderRadius: 10, padding: 10, fontSize: 13 },
+  kop: { fontWeight: '700', fontSize: 15, color: PALET.inkt, marginTop: 10 },
+  kaart: { backgroundColor: '#fff', borderRadius: 14, padding: 16, borderWidth: 1, borderColor: PALET.rand, gap: 14 },
   kopRij: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  statusPil: { color: KLEUR, backgroundColor: '#e6f2ea', fontSize: 12, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  statusPilOffline: { color: '#7a5b00', backgroundColor: '#fff4d6' },
-  codePaneel: { backgroundColor: '#eef6f1', borderRadius: 12, padding: 12 },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#e6f2ea', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  statusPil: { color: KLEUR, backgroundColor: PALET.petrolZacht, fontSize: 12, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+  statusPilOffline: { color: PALET.oranjeTekst, backgroundColor: PALET.oranjeZacht },
+  codePaneel: { backgroundColor: PALET.petrolZacht, borderRadius: 12, padding: 12 },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: PALET.petrolZacht, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   avatarTekst: { color: KLEUR, fontWeight: '700' },
-  uitleg: { color: '#555' },
+  uitleg: { color: PALET.grijs },
   // WEEK-329: het gewone invoerveld van de app (src/ui/invoerStijl).
   veld: { ...VELD },
   naamVeld: { flex: 1, minWidth: 0 },
@@ -496,34 +496,34 @@ const s = StyleSheet.create({
   codeVeld: { flex: 1, minWidth: 0, letterSpacing: 2, fontWeight: '600' },
   rij: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kiesRij: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  knop: { backgroundColor: ACCENT_KNOP, borderRadius: 12, padding: 14, alignItems: 'center', minHeight: 50, justifyContent: 'center' },
+  knop: { backgroundColor: PALET.petrol, borderRadius: 12, padding: 14, alignItems: 'center', minHeight: 50, justifyContent: 'center' },
   knopTekst: { color: '#fff', fontWeight: '700', fontSize: 16 },
   // Icoonknop: vaste vorm, zodat hij nooit wordt afgesneden (WEEK-176).
-  icoonKnop: { width: 44, height: 44, borderWidth: 1.5, borderColor: ACCENT, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  knopKlein: { borderWidth: 1.5, borderColor: ACCENT, borderRadius: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
-  knopKleinTekst: { color: ACCENT_TEKST, fontWeight: '700' },
+  icoonKnop: { width: 44, height: 44, borderWidth: 1.5, borderColor: PALET.oranje, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  knopKlein: { borderWidth: 1.5, borderColor: PALET.oranje, borderRadius: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
+  knopKleinTekst: { color: PALET.oranjeTekst, fontWeight: '700' },
   knopGevaar: { backgroundColor: GEVAAR, borderRadius: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
   knopGevaarTekst: { color: '#fff', fontWeight: '700' },
   uit: { opacity: 0.6 },
-  gedeeld: { fontSize: 18, fontWeight: '700', color: '#1d2420', flexShrink: 1 },
+  gedeeld: { fontSize: 18, fontWeight: '700', color: PALET.inkt, flexShrink: 1 },
   status: { color: KLEUR, fontSize: 13 },
-  statusOffline: { color: '#7a5b00' },
+  statusOffline: { color: PALET.oranjeTekst },
   // WEEK-294: geen hoofdletters meer.
-  label: { color: '#3E4A43', fontSize: 14, fontWeight: '700' },
-  verplicht: { color: '#8A958E', fontSize: 13, fontWeight: '500' },
+  label: { color: PALET.grijs, fontSize: 14, fontWeight: '700' },
+  verplicht: { color: PALET.grijsLicht, fontSize: 13, fontWeight: '500' },
   gezinsUitleg: { borderWidth: 1, borderColor: KLEUR, borderRadius: 10, padding: 12, gap: 10 },
-  uitlegTekst: { color: '#1d2420', fontSize: 14, lineHeight: 20 },
+  uitlegTekst: { color: PALET.inkt, fontSize: 14, lineHeight: 20 },
   uitlegKnop: { alignSelf: 'flex-start', borderWidth: 1.5, borderColor: KLEUR, borderRadius: 10, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
-  code: { flex: 1, minWidth: 0, fontSize: 26, fontWeight: '700', letterSpacing: 4, color: '#1f5c3a' },
+  code: { flex: 1, minWidth: 0, fontSize: 26, fontWeight: '700', letterSpacing: 4, color: PALET.petrolDonker },
   lid: { fontSize: 15 },
   lidNaam: { flex: 1, minWidth: 0 },
   // Verlaten en opheffen: volle breedte, icoon + tekst, altijd goed zichtbaar.
-  actieKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderWidth: 1, borderColor: '#f1c4c4', borderRadius: 10, paddingHorizontal: 12 },
+  actieKnop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderWidth: 1, borderColor: PALET.foutRand, borderRadius: 10, paddingHorizontal: 12 },
   verlaatTekst: { color: GEVAAR, fontWeight: '600', flexShrink: 1 },
   annuleerKnop: { alignItems: 'center', padding: 8 },
-  vraagAccount: { gap: 10, borderWidth: 1, borderColor: '#D5DBD3', borderRadius: 10, padding: 12, backgroundColor: '#F5F9F8' },
-  knopLijn: { borderWidth: 1.5, borderColor: ACCENT, borderRadius: 12, padding: 12, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
-  knopLijnTekst: { color: ACCENT_TEKST, fontWeight: '700', fontSize: 16 },
-  bevestig: { gap: 10, borderWidth: 1, borderColor: '#f1c4c4', borderRadius: 10, padding: 12 },
+  vraagAccount: { gap: 10, borderWidth: 1, borderColor: PALET.randDonker, borderRadius: 10, padding: 12, backgroundColor: PALET.papier },
+  knopLijn: { borderWidth: 1.5, borderColor: PALET.oranje, borderRadius: 12, padding: 12, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
+  knopLijnTekst: { color: PALET.oranjeTekst, fontWeight: '700', fontSize: 16 },
+  bevestig: { gap: 10, borderWidth: 1, borderColor: PALET.foutRand, borderRadius: 10, padding: 12 },
   fout: { color: GEVAAR },
 });

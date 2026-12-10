@@ -1,5 +1,6 @@
 // WEEK-353: één zoekveld in In huis met aanvulling: gekende ingrediënten (tellen mee voor de gerechten), wat het gezin
 // eerder toevoegde, en "toevoegen als nieuw product". Een ingrediënt kies je met een hoeveelheid in zijn vaste eenheid.
+import { PALET } from '@/lib/thema';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,8 +14,8 @@ import { TwijfelMelding } from '@/ui/twijfelMelding';
 import { useTaal } from '@/ui/taal';
 import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
 
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
 
 type Props = {
   accent: string;
@@ -168,7 +169,7 @@ function InHuisKnoppen({ naam, kleur, onWijzig, onVerwijder }: { naam: string; k
         <Ionicons name="create-outline" size={20} color={kleur} />
       </Pressable>
       <Pressable style={s.knop} onPress={onVerwijder} accessibilityRole="button" accessibilityLabel={t('frigo.verwijder', { naam })} hitSlop={10}>
-        <Ionicons name="trash-outline" size={20} color="#B42318" />
+        <Ionicons name="trash-outline" size={20} color={PALET.fout} />
       </Pressable>
     </View>
   );
@@ -181,7 +182,7 @@ const s = StyleSheet.create({
   veldFlex: { flex: 1 },
   getal: { flex: 1, minWidth: 110, maxWidth: 170 },
   lijst: { maxHeight: 300, borderRadius: 10 },
-  rij: { borderWidth: 1, borderColor: '#E4E8E1', borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
+  rij: { borderWidth: 1, borderColor: PALET.rand, borderRadius: 10, backgroundColor: '#fff', marginBottom: 6, padding: 10, gap: 8 },
   rijKop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rijKop1: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   knoppen: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },

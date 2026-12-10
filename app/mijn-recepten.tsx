@@ -1,5 +1,5 @@
+import { PALET, SOORT_KLEUR } from '@/lib/thema';
 import { LIJST_ALLES_TEKENEN } from '@/lib/lijst';
-import { ACCENT, ACCENT_KNOP, ACCENT_ZACHT } from '@/ui/kleuren';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,16 +19,15 @@ import { LEEG_VELD, PLACEHOLDER_KLEUR, VELD } from '@/ui/invoerStijl';
 // WEEK-321: dit is de tab "Onze gerechten" (in de plaats van Scan). Zelfde opbouw als In huis en Boodschappen:
 // lichte achtergrond, één rij met uitleg en icoon, de zoekbalk, witte kaartjes. Terracotta + huisje = de gerechten van het gezin.
 
-const PAPIER = '#F5F9F8';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const RAND = '#E4E8E1';
-const SOORT_KLEUR: Record<Soort, string> = { vegetarisch: '#4caf50', vis: '#1e88e5', vlees: '#e53935' };
+const PAPIER = PALET.papier;
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const RAND = PALET.rand;
 
 export default function MijnRecepten() {
   const { t, tn, taal } = useTaal();
   // WEEK-321: zoals elke tab een info-icoon rechtsboven.
-  const { popup } = usePaginaInfo({ pagina: 'gerechten', kleur: ACCENT_KNOP, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'gerechten', kleur: PALET.petrol, infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   const [lijst, setLijst] = useState<EigenRecept[]>([]);
   // WEEK-259: vanuit een recept terug naar dit scherm, met hetzelfde terugpad (bv. naar Kies een gerecht).
   const { terug } = useLocalSearchParams<{ terug?: string }>();
@@ -64,7 +63,7 @@ export default function MijnRecepten() {
         {/* WEEK-321: een receptenboekje met een plusje (hetzelfde boekje als de tab): een gerecht toevoegen. */}
         {magBeheren && (
           <Pressable style={s.nieuw} onPress={nieuw} accessibilityRole="button" accessibilityLabel={t('mijn.nieuwKnop')} hitSlop={6}>
-            <Ionicons name="book-outline" size={22} color={ACCENT} />
+            <Ionicons name="book-outline" size={22} color={PALET.oranje} />
             <View style={s.plusje}>
               <Ionicons name="add" size={13} color="#fff" />
             </View>
@@ -120,7 +119,7 @@ export default function MijnRecepten() {
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <View style={s.leeg}>
-            <Ionicons name="home-outline" size={28} color={ACCENT} />
+            <Ionicons name="home-outline" size={28} color={PALET.oranje} />
             <Text style={s.leegTekst}>{lijst.length ? t('mijn.geenTreffer') : t('mijn.leeg')}</Text>
           </View>
         }
@@ -132,7 +131,7 @@ export default function MijnRecepten() {
             accessibilityLabel={item.naam}
           >
             <View style={s.huis}>
-              <Ionicons name="home" size={16} color={ACCENT} />
+              <Ionicons name="home" size={16} color={PALET.oranje} />
             </View>
             <View style={s.tekstBlok}>
               <Text style={s.naam}>{item.naam}</Text>
@@ -154,11 +153,11 @@ const s = StyleSheet.create({
   kop: { gap: 10, marginBottom: 2 },
   gereedschap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, paddingRight: 2 },
   uitleg: { flex: 1, minWidth: 0, color: MUTED, fontWeight: '600' },
-  nieuw: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: ACCENT, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  plusje: { position: 'absolute', right: -2, top: -2, width: 18, height: 18, borderRadius: 9, backgroundColor: ACCENT, borderWidth: 1.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  nieuw: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: PALET.oranje, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  plusje: { position: 'absolute', right: -2, top: -2, width: 18, height: 18, borderRadius: 9, backgroundColor: PALET.oranje, borderWidth: 1.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   // WEEK-329: het gewone invoerveld van de app (src/ui/invoerStijl).
   zoek: { ...VELD },
-  alleenLezen: { backgroundColor: '#FFF4E5', color: '#7a3a06', borderRadius: 10, padding: 10, fontSize: 13 },
+  alleenLezen: { backgroundColor: PALET.oranjeZacht, color: PALET.oranjeTekst, borderRadius: 10, padding: 10, fontSize: 13 },
   filters: { flexDirection: 'row', gap: 8 },
   filter: { flex: 1, minHeight: 36, borderRadius: 18, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   filterTekst: { fontSize: 13, fontWeight: '600' },
@@ -166,7 +165,7 @@ const s = StyleSheet.create({
   leeg: { alignItems: 'center', gap: 8, marginTop: 24, paddingHorizontal: 16 },
   leegTekst: { color: MUTED, textAlign: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, marginTop: 8, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: RAND },
-  huis: { width: 32, height: 32, borderRadius: 16, backgroundColor: ACCENT_ZACHT, alignItems: 'center', justifyContent: 'center' },
+  huis: { width: 32, height: 32, borderRadius: 16, backgroundColor: PALET.oranjeZacht, alignItems: 'center', justifyContent: 'center' },
   tekstBlok: { flex: 1 },
   naam: { fontSize: 16, fontWeight: '600', color: INKT },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },

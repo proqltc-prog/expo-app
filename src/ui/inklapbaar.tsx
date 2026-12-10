@@ -1,13 +1,14 @@
 // Een inklapbare sectie (WEEK-126): een kop met een pijltje; de inhoud is enkel zichtbaar als de sectie open staat.
 // WEEK-289: als witte kaart met een icoon in een zacht rondje, in de stijl van de startpagina en Aan de slag.
+import { PALET } from '@/lib/thema';
 import { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const INKT = '#17201A';
-const KLEUR = '#16736F';
-const KLEUR_ZACHT = '#D8F0EE';
-const ZACHTE_RAND = '#EDE3D3';
+const INKT = PALET.inkt;
+const KLEUR = PALET.petrol;
+const KLEUR_ZACHT = PALET.petrolZacht;
+const ZACHTE_RAND = PALET.rand;
 
 export function Inklapbaar({
   titel,
@@ -31,7 +32,7 @@ export function Inklapbaar({
           </View>
         )}
         <Text style={s.kopTekst}>{titel}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color="#8A958E" />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={PALET.grijsLicht} />
       </Pressable>
       {open ? <View style={s.inhoud}>{children}</View> : null}
     </View>

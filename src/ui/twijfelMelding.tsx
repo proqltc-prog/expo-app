@@ -1,11 +1,12 @@
 // WEEK-368: een korte melding onder een hoeveelheid die niet logisch lijkt (bv. 400 stuks lasagnebladen).
+import { PALET } from '@/lib/thema';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { eenheidNaam, hoeveelheidTekst } from '@/i18n';
 import { twijfelHoeveelheid } from '@/lib/hoeveelheidControle';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#B54708';
+const KLEUR = PALET.oranjeTekst;
 
 /** Toont niets als de hoeveelheid logisch lijkt. Met onPress kan de gebruiker tikken om ze te wijzigen. */
 export function TwijfelMelding({ hoeveelheid, eenheid, onPress }: { hoeveelheid: number | undefined; eenheid: string | undefined; onPress?: () => void }) {

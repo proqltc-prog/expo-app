@@ -2,6 +2,7 @@
 // licht het op met een zachte, kloppende ring (zonder tekst), zodat duidelijk is dat de gebruiker daar moet tikken.
 // WEEK-385: het echte instellingenicoon (zelfde reeks en lijndikte als de andere iconen), groter, met een tikzone van 44.
 // Na bewaren gaat de ring meteen weg (signaal uit de opslag); bij een wijziging van een ander toestel ook (synchronisatie).
+import { PALET } from '@/lib/thema';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +11,7 @@ import { gezinIcoonOplichten, Profiel } from '@/lib/profiel';
 import { bijProfielBewaard, laadProfiel } from '@/opslag/profiel';
 import { bijWijziging } from '@/opslag/sync';
 
-const OPLICHT = '#F08A24';
+const OPLICHT = PALET.oranje;
 /** WEEK-385: grootte van het tandwiel rechtsboven op het weekmenu. */
 export const GEZIN_ICOON_GROOTTE = 28;
 

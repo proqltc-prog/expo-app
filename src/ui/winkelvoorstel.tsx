@@ -1,5 +1,6 @@
 // De winkelsuggestie op de boodschappenlijst (WEEK-53, WEEK-175). Er is geen eigen winkeldatabank meer:
 // per winkeltype dat de lijst nodig heeft, opent een knop Google Maps bij de postcode uit het profiel.
+import { PALET } from '@/lib/thema';
 import { useCallback, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,7 +12,7 @@ import { laadProfiel } from '@/opslag/profiel';
 import { Sleutel } from '@/i18n';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#16736F';
+const KLEUR = PALET.petrol;
 
 export function WinkelVoorstel({ items }: { items: LijstItem[] }) {
   const { t } = useTaal();
@@ -71,14 +72,14 @@ export function WinkelVoorstel({ items }: { items: LijstItem[] }) {
 }
 
 const s = StyleSheet.create({
-  kaart: { backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#e5e5e5', gap: 10, marginHorizontal: 16, marginBottom: 12 },
+  kaart: { backgroundColor: '#fff', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: PALET.rand, gap: 10, marginHorizontal: 16, marginBottom: 12 },
   kopRij: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kopTekst: { flex: 1, minWidth: 0, gap: 2 },
-  kop: { fontWeight: '700', fontSize: 15, color: '#333' },
-  samenvatting: { color: '#777', fontSize: 13 },
+  kop: { fontWeight: '700', fontSize: 15, color: PALET.inkt },
+  samenvatting: { color: PALET.grijs, fontSize: 13 },
   lijst: { gap: 8 },
-  zoekRij: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fafcfa', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#e8f1eb' },
+  zoekRij: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: PALET.papier, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: PALET.rand },
   emoji: { fontSize: 22 },
-  zoekTekst: { flex: 1, minWidth: 0, fontSize: 15, fontWeight: '600', color: '#222' },
-  uitleg: { color: '#666', fontSize: 12 },
+  zoekTekst: { flex: 1, minWidth: 0, fontSize: 15, fontWeight: '600', color: PALET.inkt },
+  uitleg: { color: PALET.grijs, fontSize: 12 },
 });

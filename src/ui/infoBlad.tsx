@@ -2,6 +2,7 @@
 // Bovenaan titel en één zin; daaronder per knop één regel: links het icoon zoals op het scherm (zelfde vorm en kleur),
 // rechts een korte titel en één korte zin. Groepen staan in een zacht vlak, zodat je in één oogopslag ziet wat bij elkaar hoort.
 // Sluiten: Begrepen, het kruisje, naast het venster tikken of de terugknop.
+import { PALET } from '@/lib/thema';
 import { ComponentProps, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,9 +13,9 @@ import { SchuifMetMeer } from '@/ui/schuifMetMeer';
 
 type IonNaam = ComponentProps<typeof Ionicons>['name'];
 const NATIEF = Platform.OS !== 'web';
-const INKT = '#17201A';
-const MUTED = '#5E6B63';
-const VLAK = '#F4F6F3';
+const INKT = PALET.inkt;
+const MUTED = PALET.grijs;
+const VLAK = PALET.mist;
 const KOLOM = 68;
 
 /** Het icoon van een regel, in de vorm zoals op het scherm. */
@@ -41,7 +42,7 @@ function RegelIcoon({ r, kleur }: { r: InfoRegelBeeld; kleur: string }) {
     case 'tegel':
       return <View style={[s.vak, { backgroundColor: r.zacht ?? `${k}1A` }]}>{icoon(20, k)}</View>;
     case 'vink':
-      return <View style={[s.vink, { borderColor: KLEUREN.kopen }]} />;
+      return <View style={[s.vink, { borderColor: PALET.grijsLicht }]} />;
     case 'pil':
       return (
         <View style={[s.pil, { borderColor: k }]}>
@@ -160,7 +161,7 @@ const s = StyleSheet.create({
   groepKop: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase', color: MUTED, marginBottom: 6, marginLeft: 4 },
   groep: { backgroundColor: VLAK, borderRadius: 18, paddingHorizontal: 4 },
   regel: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingRight: 10 },
-  regelLijn: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#DDE2DE' },
+  regelLijn: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: PALET.rand },
   kolom: { width: KOLOM, alignItems: 'center', justifyContent: 'center' },
   tekstVak: { flex: 1, minWidth: 0, gap: 1 },
   regelTitel: { fontSize: 15, fontWeight: '700', color: INKT },

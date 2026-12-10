@@ -48,7 +48,7 @@ describe('WEEK-378: kleurtaal en categoriestijl', () => {
     assert.deepEqual(afdelingStijl('__proto__'), afdelingStijl('overig'), 'geen rare objectsleutels');
   });
   test('oranje = kopen, groen = in huis; een gerecht op de lijst is oranje', () => {
-    assert.equal(GERECHT_STIJL.kleur, KLEUREN.kopen);
+    assert.equal(GERECHT_STIJL.kleur, KLEUREN.inHuis); // WEEK-395: petrol
     assert.notEqual(KLEUREN.kopen, KLEUREN.inHuis);
     assert.equal(toonKleur('nodig').kleur, KLEUREN.inHuis);
     assert.equal(toonKleur('bijna').kleur, KLEUREN.bijna);
