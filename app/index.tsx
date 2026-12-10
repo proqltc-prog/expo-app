@@ -47,13 +47,13 @@ import { kooktijdNaarDb, stijlNaarDb } from '@/lib/planner/brug';
 import { KOOKTIJD_BEREIK, KooktijdCode } from '@/lib/kooktijd';
 import { alleDagenAfgerond, bevestigPlanDag, magDagVerwijderen, magDagWijzigen, magZelfKiezen, blokkadeNieuwPlan, openBevestigdeDagen, planZonderHoeveelheden, zichtbaarWeekmenu } from '@/lib/planner/dagBevestigen';
 
-const PETROL = '#0F6B66';
-const PETROL_ZACHT = '#D5EDEA';
+const PETROL = '#16736F';
+const PETROL_ZACHT = '#D8F0EE';
 // WEEK-376: dezelfde goudkleur als de sterren (src/ui/sterrenVraag.tsx).
 const GOUD = '#f5a623';
-const ORANJE = '#E8680F';
-const ORANJE_ZACHT = '#FDE8D6';
-const PAPIER = '#F8F8F4';
+const ORANJE = '#DB6A35';
+const ORANJE_ZACHT = '#FCE6DA';
+const PAPIER = '#F5F9F8';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E4E8E1';

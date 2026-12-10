@@ -43,9 +43,9 @@ import { WebScanner, type WebScanFout } from '@/ui/webScanner';
 import { CodeIntypen } from '@/ui/codeIntypen';
 
 // Thema (WEEK-71): dezelfde kleuren als frigo en lijst. Petrol voor de hoofdacties, oranje voor afwijzen.
-const KLEUR = '#0F6B66';
-const PAPIER = '#F8F8F4';
-const ORANJE = '#E8680F';
+const KLEUR = '#16736F';
+const PAPIER = '#F5F9F8';
+const ORANJE = '#DB6A35';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E4E8E1';
@@ -63,7 +63,7 @@ type Status =
 // WEEK-177: de uitleg zit in de koptekst; de popup hangt in de wrapper, zodat elke weergave hem kan tonen.
 export default function Scan() {
   const { t } = useTaal();
-  const { popup } = usePaginaInfo({ pagina: 'scan', kleur: '#2e7d4f', infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
+  const { popup } = usePaginaInfo({ pagina: 'scan', kleur: '#16736F', infoLabel: t('pagina.infoKnop'), sluitLabel: t('pagina.sluiten') });
   return (
     <>
       <ScanInhoud />

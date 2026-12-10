@@ -6,7 +6,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRIVACY_URL } from '@/lib/privacy';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
+const KLEUR = '#16736F';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 

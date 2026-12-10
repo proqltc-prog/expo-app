@@ -15,7 +15,7 @@ const native = Platform.OS !== 'web';
 /** Waar de glinsters staan (fractie van de grootte) en hun kleur. */
 const GLINSTERS = [
   { x: 0.04, y: 0.12, kleur: '#F2B705', grootte: 0.13, vertraging: 0 },
-  { x: 0.84, y: 0.02, kleur: '#E8680F', grootte: 0.1, vertraging: 350 },
+  { x: 0.84, y: 0.02, kleur: '#DB6A35', grootte: 0.1, vertraging: 350 },
   { x: 0.88, y: 0.72, kleur: '#F2B705', grootte: 0.09, vertraging: 700 },
 ];
 

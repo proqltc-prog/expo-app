@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const INKT = '#17201A';
-const KLEUR = '#0F6B66';
-const KLEUR_ZACHT = '#D5EDEA';
+const KLEUR = '#16736F';
+const KLEUR_ZACHT = '#D8F0EE';
 const ZACHTE_RAND = '#EDE3D3';
 
 export function Inklapbaar({

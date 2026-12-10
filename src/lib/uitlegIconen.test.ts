@@ -91,7 +91,7 @@ describe('WEEK-384: uitlegvensters (korte regels per knop)', () => {
     assert.equal(b.voet, '[info.scan.voet]');
     assert.deepEqual(b.groepen[0].regels.map((r) => r.id), ['intypen', 'historiek', 'vergelijken', 'delen']);
     assert.equal(b.groepen[0].regels[0].icoon, 'keypad-outline');
-    assert.equal(b.groepen[0].regels[0].kleur, '#2e7d4f');
+    assert.equal(b.groepen[0].regels[0].kleur, '#16736F'); // WEEK-394: hoofdkleur
   });
   it('een venster zonder voet heeft er ook geen veld voor', () => {
     const b = infoBeeld('bereiding', (k) => k);

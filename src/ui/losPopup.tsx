@@ -11,7 +11,7 @@ import { useTaal } from '@/ui/taal';
 import { popupHoogte } from '@/lib/popupHoogte';
 import { VELD, VELD_FOUT } from '@/ui/invoerStijl';
 
-const ORANJE = '#E8680F';
+const ORANJE = '#DB6A35';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 

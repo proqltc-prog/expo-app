@@ -13,12 +13,12 @@ import { BORDEN_BOVEN, heroHoogte, merkDelen, START_KENMERKEN, uitlegFoto, WEEKP
 import { WEEK_BORD, WELKOM_FOTO } from '@/ui/welkomFotos';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
-const KLEUR_ZACHT = '#D5EDEA';
+const KLEUR = '#16736F';
+const KLEUR_ZACHT = '#D8F0EE';
 // WEEK-289: warme crème als achtergrond, oranje als warme accentkleur.
 const PAPIER = '#FBF6EE';
 const ORANJE = '#E8710A';
-const GROEN = '#2E7D4F';
+const GROEN = '#16736F';
 const ACCENTEN = [KLEUR, ORANJE, GROEN];
 const ZACHTE_RAND = '#EDE3D3';
 // Plan je week: deze dag staat uitgelicht als volle pil, zoals vandaag in een agenda-app.

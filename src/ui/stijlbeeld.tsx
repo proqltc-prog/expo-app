@@ -46,14 +46,14 @@ function Gerecht({ vorm }: { vorm: Vorm }) {
         <>
           <Blok x={68} y={66} w={64} h={28} kleur="#3E4A44" onder />
           <Blok x={88} y={70} w={8} h={8} r={4} kleur="#F4F1E4" />
-          <Blok x={104} y={68} w={8} h={8} r={4} kleur="#E8680F" />
+          <Blok x={104} y={68} w={8} h={8} r={4} kleur="#DB6A35" />
         </>
       );
     case 'kom':
       return (
         <>
           <Blok x={70} y={66} w={60} h={30} kleur="#FFFFFF" rand onder />
-          <Blok x={88} y={70} w={10} h={10} r={5} kleur="#E8680F" />
+          <Blok x={88} y={70} w={10} h={10} r={5} kleur="#DB6A35" />
           <Blok x={104} y={72} w={8} h={8} r={4} kleur="#2F7D3C" />
         </>
       );
@@ -68,8 +68,8 @@ function Gerecht({ vorm }: { vorm: Vorm }) {
       return (
         <>
           <Blok x={60} y={62} w={80} h={52} r={26} kleur="#E9C58A" />
-          <Blok x={80} y={70} w={40} h={5} r={2} kleur="#E8680F" />
-          <Blok x={80} y={80} w={40} h={5} r={2} kleur="#E8680F" />
+          <Blok x={80} y={70} w={40} h={5} r={2} kleur="#DB6A35" />
+          <Blok x={80} y={80} w={40} h={5} r={2} kleur="#DB6A35" />
         </>
       );
     case 'pastaBasil':
@@ -119,7 +119,7 @@ function Gerecht({ vorm }: { vorm: Vorm }) {
           <Blok x={70} y={88} w={60} h={14} r={7} kleur="#F2A7BE" />
           <Blok x={72} y={78} w={56} h={14} r={7} kleur="#F7C6D4" />
           <Blok x={74} y={68} w={52} h={14} r={7} kleur="#F2A7BE" />
-          <Blok x={94} y={58} w={12} h={12} r={6} kleur="#E8680F" />
+          <Blok x={94} y={58} w={12} h={12} r={6} kleur="#DB6A35" />
         </>
       );
     case 'salade':

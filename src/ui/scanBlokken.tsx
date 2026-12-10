@@ -18,7 +18,7 @@ const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const LIJN = '#E3E3DC';
 import { ACCENT_TEKST } from '@/ui/kleuren';
-const KLEUR = '#0F6B66';
+const KLEUR = '#16736F';
 
 // Kleuren van de officiële Nutri-Score; tekst donker op de lichte vakken voor het contrast.
 const NUTRI: { letter: string; bg: string; tekst: string }[] = [

@@ -10,7 +10,7 @@ import { laadWelkomGezien } from '@/opslag/welkom';
 import { StatistiekUitleg } from '@/ui/statistiekUitleg';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
+const KLEUR = '#16736F';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 

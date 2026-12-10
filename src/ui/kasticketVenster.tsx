@@ -11,8 +11,8 @@ import { leesKasticketUitFoto } from '@/opslag/kasticket';
 import { kiesFoto, type FotoBron } from '@/opslag/receptFoto';
 import { useTaal } from '@/ui/taal';
 
-const KLEUR = '#0F6B66';
-const ZACHT = '#D5EDEA';
+const KLEUR = '#16736F';
+const ZACHT = '#D8F0EE';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 const ORANJE = '#B54708';

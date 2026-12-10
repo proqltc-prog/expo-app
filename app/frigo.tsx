@@ -1,3 +1,4 @@
+import { IN_HUIS, IN_HUIS_ZACHT } from '@/lib/thema';
 import { ComponentProps, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,10 +44,10 @@ import { wijzigInHuis, zetLijstNaFrigo } from '@/opslag/lijstBijPlan';
 
 
 // Het goedgekeurde thema van het weekmenu: petrol voor acties, oranje voor aandacht, papier als achtergrond.
-const KLEUR = '#0F6B66';
-const PAPIER = '#F8F8F4';
-const ORANJE = '#E8680F';
-const ORANJE_ZACHT = '#FDE8D6';
+const KLEUR = IN_HUIS; // WEEK-394: In huis krijgt een eigen kleur, koel blauw
+const PAPIER = '#F5F9F8';
+const ORANJE = '#DB6A35';
+const ORANJE_ZACHT = '#FCE6DA';
 const INKT = '#17201A';
 const MUTED = '#5E6B63';
 type IoniconNaam = ComponentProps<typeof Ionicons>['name'];
@@ -637,7 +638,7 @@ const s = StyleSheet.create({
   sinds: { fontSize: 12, color: MUTED, marginTop: 2 },
   hoeveelheid: { fontSize: 14, color: '#777' },
   potlood: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: ORANJE_ZACHT },
-  potloodRecept: { backgroundColor: '#D5EDEA' },
+  potloodRecept: { backgroundColor: IN_HUIS_ZACHT },
   weg: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f1f1' },
   wegTekst: { fontSize: 18, color: '#888', fontWeight: '700', lineHeight: 20 },
   rijLink: { color: KLEUR, fontWeight: '600', fontSize: 13, marginBottom: 6 },

@@ -31,13 +31,13 @@ export type UitlegScherm = { icoon: string; kleur: string; titel: string; tekst:
 
 /** De uitlegschermen, in volgorde: weekplanner, huishouden, frigo, lijst, scanner, seizoen en winkels. */
 export const UITLEG_SCHERMEN: readonly UitlegScherm[] = [
-  { icoon: 'calendar-outline', kleur: '#0F6B66', titel: 'uitleg.weekplan.titel', tekst: 'uitleg.weekplan.tekst' },
+  { icoon: 'calendar-outline', kleur: '#16736F', titel: 'uitleg.weekplan.titel', tekst: 'uitleg.weekplan.tekst' },
   { icoon: 'people-outline', kleur: '#7A5AA6', titel: 'uitleg.huishouden.titel', tekst: 'uitleg.huishouden.tekst' },
   // WEEK-239: "In huis" krijgt dezelfde doos als de tab onderaan.
   { icoon: 'archive-outline', kleur: '#2E7D9A', titel: 'uitleg.frigo.titel', tekst: 'uitleg.frigo.tekst' },
-  { icoon: 'cart-outline', kleur: '#E8680F', titel: 'uitleg.lijst.titel', tekst: 'uitleg.lijst.tekst' },
+  { icoon: 'cart-outline', kleur: '#DB6A35', titel: 'uitleg.lijst.titel', tekst: 'uitleg.lijst.tekst' },
   // WEEK-321: de tab Gerechten in de plaats van Scan; scannen staat nu in de uitleg van de boodschappenlijst.
-  { icoon: 'book-outline', kleur: '#2E7D4F', titel: 'uitleg.gerechten.titel', tekst: 'uitleg.gerechten.tekst' },
+  { icoon: 'book-outline', kleur: '#16736F', titel: 'uitleg.gerechten.titel', tekst: 'uitleg.gerechten.tekst' },
   { icoon: 'leaf-outline', kleur: '#6B8F2A', titel: 'uitleg.seizoen.titel', tekst: 'uitleg.seizoen.tekst' },
   { icoon: 'storefront-outline', kleur: '#B5562A', titel: 'uitleg.winkels.titel', tekst: 'uitleg.winkels.tekst' },
 ];
