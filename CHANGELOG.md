@@ -8,6 +8,13 @@ Alle wijzigingen aan Gezond Boodschappen. Versies volgen [Semantic Versioning](h
 
 Elke versie verwijst naar zijn Jira-workitem(s) en Confluence-pagina.
 
+## [0.198.1] – 2026-12-11
+
+### Verbeterd
+- **WEEK-396** – De boodschappenlijst toont nu ook wat een gerecht in totaal nodig heeft als een deel al in huis ligt: "600 g nodig, 500 g al in huis". Rechts blijft staan wat nog te kopen is. De berekening is niet gewijzigd.
+  - Jira: [WEEK-396](https://proqltc-1791495894841.atlassian.net/browse/WEEK-396)
+  - Confluence: [WEEK-396 – Nodig en al in huis](https://proqltc-1791495894841.atlassian.net/wiki/spaces/WEEK/pages/36044801)
+
 ## [0.198.0] – 2026-12-10
 
 ### Verbeterd

@@ -164,6 +164,38 @@ export function alInHuisVoorRegel(
   return iets ? { soort: 'iets' } : undefined;
 }
 
+/** WEEK-396: wat elk gerecht in totaal nodig heeft (voor de voorraad eraf gaat). Sleutel = lijstitem-id. */
+export function nodigPerGerecht(dagen: readonly PlanDag[], sleutel: string | undefined): Map<string, number> {
+  return new Map(itemsUitPlan(dagen, sleutel).flatMap((i) => (i.hoeveelheid === undefined ? [] : [[i.id, i.hoeveelheid] as const])));
+}
+
+/**
+ * WEEK-396: hoeveel heeft deze regel in totaal nodig, om naast "al in huis" te tonen ("600 g nodig, 500 g al in huis")?
+ * Rechts staat immers enkel wat nog te kopen is. Enkel voor een regel van het weekmenu waarvan een deel in huis ligt;
+ * anders undefined, en dan blijft de korte tekst staan (zelf toegevoegd product, onbekende hoeveelheid).
+ */
+export function nodigVoorRegel(
+  ids: readonly string[],
+  inHuis: AlInHuis | undefined,
+  nodig: ReadonlyMap<string, number>,
+): number | undefined {
+  if (inHuis?.soort !== 'hoeveelheid' || !ids.length) return undefined;
+  let totaal = 0;
+  for (const id of ids) {
+    const n = nodig.get(id);
+    if (n === undefined) return undefined;
+    totaal += n;
+  }
+  totaal = rond(totaal);
+  return totaal > inHuis.hoeveelheid ? totaal : undefined;
+}
+
+/**
+ * WEEK-396: past de tekst niet op één regel, dan enkel na de komma afbreken ("600 g nodig," / "500 g al in huis") en
+ * nooit midden in een stuk ("… al in" / "huis"). De andere spaties worden vaste spaties.
+ */
+export const breekNaKomma = (tekst: string) => tekst.replace(/(,?) /g, (_, komma: string) => (komma ? ', ' : '\u00a0'));
+
 // ── Status van een product in huis ───────────────────────────────────────────
 
 export type InHuisToon = 'vervallen' | 'vandaag' | 'bijna' | 'nodig' | 'gewoon';

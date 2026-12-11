@@ -27,7 +27,7 @@ import { LosPopup, PopupOpties } from '@/ui/losPopup';
 import { ProductInvoer } from '@/ui/productInvoer';
 import { SheetSchakelaar } from '@/ui/sheetSchakelaar';
 import { GroepIcoon, GroepKop, VinkVak, VoortgangBalk } from '@/ui/voorraadBeeld';
-import { afdelingStijl, alInHuisVoorRegel, GERECHT_STIJL, inHuisPerGerecht, KLEUREN, sectieVoortgang, voortgang as maakVoortgang, type AfdelingStijl } from '@/lib/voorraadBeeld';
+import { afdelingStijl, alInHuisVoorRegel, breekNaKomma, GERECHT_STIJL, inHuisPerGerecht, KLEUREN, nodigPerGerecht, nodigVoorRegel, sectieVoortgang, voortgang as maakVoortgang, type AfdelingStijl } from '@/lib/voorraadBeeld';
 import { usePaginaInfo } from '@/ui/paginaInfo';
 import { IcoonKnop } from '@/ui/icoonKnop';
 import { LosVoorstel, staatErAl, uitFrigo, uitLijst, voegSamen } from '@/lib/losVoorstellen';
@@ -289,6 +289,8 @@ export default function Lijst() {
   const perId = useMemo(() => new Map(zichtbaar.map((i) => [i.id, i])), [zichtbaar]);
   // WEEK-378: wat in huis ligt, per gerecht toegewezen zoals de lijst zelf rekent (geen dubbel "al in huis").
   const inHuisKaart = useMemo(() => (plan ? inHuisPerGerecht(openBevestigdeDagen(plan), planSleutel(plan), frigo) : new Map()), [plan, frigo]);
+  // WEEK-396: wat elk gerecht in totaal nodig heeft, want rechts staat enkel wat nog te kopen is.
+  const nodigKaart = useMemo(() => (plan ? nodigPerGerecht(openBevestigdeDagen(plan), planSleutel(plan)) : new Map<string, number>()), [plan]);
   const groepStijl = (section: LijstSectie): { stijl: AfdelingStijl; ion?: string } =>
     section.soort === 'recept'
       ? { stijl: GERECHT_STIJL }
@@ -469,6 +471,7 @@ export default function Lijst() {
                 (id) => !!perId.get(id)?.recept,
                 frigo,
               );
+              const nodig = nodigVoorRegel(item.ids, inHuis, nodigKaart);
               return (
               <Pressable
                 style={s.item}
@@ -483,9 +486,16 @@ export default function Lijst() {
                   {inHuis && (
                     <View style={s.inHuisRij}>
                       <Ionicons name={'home-outline' as IoniconNaam} size={12} color={KLEUREN.inHuisDonker} />
-                      <Text style={s.inHuisTekst} numberOfLines={1}>
+                      <Text style={s.inHuisTekst} numberOfLines={2}>
                         {inHuis.soort === 'hoeveelheid'
-                          ? t('lijst.alInHuis', { hoeveelheid: hoeveelheidTekst(taal, inHuis.hoeveelheid, inHuis.eenheid) })
+                          ? nodig === undefined
+                            ? t('lijst.alInHuis', { hoeveelheid: hoeveelheidTekst(taal, inHuis.hoeveelheid, inHuis.eenheid) })
+                            : breekNaKomma(
+                                t('lijst.nodigInHuis', {
+                                  nodig: hoeveelheidTekst(taal, nodig, inHuis.eenheid),
+                                  hoeveelheid: hoeveelheidTekst(taal, inHuis.hoeveelheid, inHuis.eenheid),
+                                }),
+                              )
                           : t('lijst.ookInHuis')}
                       </Text>
                     </View>
@@ -504,34 +514,37 @@ export default function Lijst() {
                   </Text>
                 ) : null}
                 {/* Wijzigen en verwijderen enkel voor eigen items (WEEK-182). Het potlood enkel bij één item. */}
-                <View style={s.actieGroep}>
-                  {!item.afgevinkt && bewerkbaar(item) && item.ids.length === 1 && (
-                    <Pressable
-                      style={s.actieKnop}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        openBewerk(item);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('frigo.bewerkNaam', { naam: item.naam })}
-                    >
-                      <Ionicons name={'pencil-outline' as IoniconNaam} size={18} color={MUTED} />
-                    </Pressable>
-                  )}
-                  {bewerkbaar(item) && (
-                    <Pressable
-                      style={s.actieKnop}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        verwijder(item);
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('lijst.verwijderNaam', { naam: item.naam })}
-                    >
-                      <Ionicons name={'close' as IoniconNaam} size={18} color={MUTED} />
-                    </Pressable>
-                  )}
-                </View>
+                {/* WEEK-396: enkel als er knoppen zijn, anders houdt een lege groep plaats in die de tekst nodig heeft. */}
+                {bewerkbaar(item) && (
+                  <View style={s.actieGroep}>
+                    {!item.afgevinkt && bewerkbaar(item) && item.ids.length === 1 && (
+                      <Pressable
+                        style={s.actieKnop}
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          openBewerk(item);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('frigo.bewerkNaam', { naam: item.naam })}
+                      >
+                        <Ionicons name={'pencil-outline' as IoniconNaam} size={18} color={MUTED} />
+                      </Pressable>
+                    )}
+                    {bewerkbaar(item) && (
+                      <Pressable
+                        style={s.actieKnop}
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          verwijder(item);
+                        }}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('lijst.verwijderNaam', { naam: item.naam })}
+                      >
+                        <Ionicons name={'close' as IoniconNaam} size={18} color={MUTED} />
+                      </Pressable>
+                    )}
+                  </View>
+                )}
                 {/* Per product scannen (WEEK-70): het gescande product gaat enkel naar deze regel. */}
                 {!item.afgevinkt && (
                   <Pressable
@@ -595,7 +608,7 @@ const s = StyleSheet.create({
   // WEEK-378: rechts wat ruimte, zodat het vinkvak nooit onder een schuifbalk of buiten beeld valt.
   sectieRij: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, marginBottom: 4, paddingLeft: 2, paddingRight: 6 },
   sectieVink: { padding: 2 },
-  inHuisRij: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3, alignSelf: 'flex-start', backgroundColor: KLEUREN.inHuisZacht, borderRadius: 999, paddingVertical: 1, paddingHorizontal: 7 },
+  inHuisRij: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3, alignSelf: 'flex-start', backgroundColor: KLEUREN.inHuisZacht, borderRadius: 10, paddingVertical: 1, paddingHorizontal: 7 },
   inHuisTekst: { fontSize: 12, fontWeight: '600', color: KLEUREN.inHuisDonker, flexShrink: 1 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingLeft: 4, paddingRight: 6 },
   vinkje: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: PALET.grijsLicht, alignItems: 'center', justifyContent: 'center' },
