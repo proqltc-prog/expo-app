@@ -400,6 +400,7 @@ export const nl = {
   'lijst.gekochtVoortgang': '{gekocht} van {totaal} gekocht',
   'lijst.allesGekocht': 'Alles gekocht',
   'lijst.alInHuis': '{hoeveelheid} al in huis',
+  'lijst.nodigInHuis': '{nodig} nodig, {hoeveelheid} al in huis',
   'lijst.ookInHuis': 'Al iets in huis',
   'frigo.overzichtInHuis': 'in huis',
   'frigo.overzichtNodig': 'nodig deze week',

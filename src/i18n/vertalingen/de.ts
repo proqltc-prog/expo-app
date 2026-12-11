@@ -399,6 +399,7 @@ export const de: Vertalingen = {
   'lijst.gekochtVoortgang': '{gekocht} von {totaal} gekauft',
   'lijst.allesGekocht': 'Alles gekauft',
   'lijst.alInHuis': '{hoeveelheid} schon zu Hause',
+  'lijst.nodigInHuis': '{nodig} nötig, {hoeveelheid} schon zu Hause',
   'lijst.ookInHuis': 'Schon etwas zu Hause',
   'frigo.overzichtInHuis': 'zu Hause',
   'frigo.overzichtNodig': 'diese Woche nötig',

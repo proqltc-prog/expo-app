@@ -399,6 +399,7 @@ export const fr: Vertalingen = {
   'lijst.gekochtVoortgang': '{gekocht} sur {totaal} achetés',
   'lijst.allesGekocht': 'Tout est acheté',
   'lijst.alInHuis': '{hoeveelheid} déjà à la maison',
+  'lijst.nodigInHuis': 'Il faut {nodig}, {hoeveelheid} déjà à la maison',
   'lijst.ookInHuis': 'Déjà un peu à la maison',
   'frigo.overzichtInHuis': 'à la maison',
   'frigo.overzichtNodig': 'utile cette semaine',
